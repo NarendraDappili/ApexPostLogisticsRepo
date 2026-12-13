@@ -74,7 +74,7 @@ The screenshot is from a re-run of 5.0 on 13 December, after the gate "Apex" (§
 - **The coverage agrees with Week 5.** SonarQube's line coverage (96.7 %, from coverlet) matches Week 5's 96.6 % (from the Microsoft collector). The overall 92.1 % is lower because SonarQube also counts branches (82.0 %).
 - **The 23 Reqnroll scenarios** ran and passed but are not among the 1,300 imported tests. Their test methods live in the generated `*.feature.cs` files, which are excluded, so SonarQube has no source file to attach the results to.
 - **No method is over the cognitive complexity threshold** (S3776, 15 per method). The most complex methods are found in §3 another way.
-- **SonarQube Community does not scan dependencies.** NuGet's audit found the one dependency vulnerability of this baseline, a transitive `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145), which broke the zero-warning build. It is recorded and fixed under A2 in SECURITY-FINDINGS.md.
+- **SonarQube Community does not scan dependencies.** NuGet's audit found the one dependency vulnerability of this baseline, a transitive `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145), which broke the zero-warning build. It is recorded and fixed under A2 as SF-01 in [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md#3-findings).
 - The project's history also holds an earlier trial analysis (version "not provided", run while the server was being set up, without a build or tests). It is not the baseline.
 
 ## 2. Quality gate and quality profile

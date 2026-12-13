@@ -1,0 +1,143 @@
+# ApexPost security findings (Week 6, A2: static analysis)
+
+This file covers the static security review of the whole solution. It looks for SQL injection, cross-site scripting (XSS), insecure storage and hardcoded secrets, including in the Git history. It also covers dependency vulnerabilities. Every finding is in [the table in section 3](#3-findings) with its tool, its location, a severity and one of three outcomes: fixed, false positive or accepted risk. Fixes have a test that fails without them.
+
+The code-quality side of the SonarQube work is in [QUALITY-REPORT.md](QUALITY-REPORT.md). The API's security design (JWT bearer tokens, roles, partner keys and HTTPS) is in [SECURITY.md](SECURITY.md). All evidence files are indexed in [docs/week6/README.md](docs/week6/README.md).
+
+## 1. Tools and how they were run
+
+| Tool | What it checks | How it ran | Evidence |
+|---|---|---|---|
+| SonarQube Community 26.11 | 34 vulnerability rules in the quality profile "ApexPost way", for example S2077 (SQL from strings), S2068 and S6418 (hardcoded credentials and secrets), S5344 (password hashing), S2092 and S3330 (cookie flags). It also checks security hotspots | `scripts/sonar/Invoke-SonarAnalysis.ps1` on every step. The quality gate "Apex" fails on any new issue and on any unreviewed hotspot. After the S3 fixes: 0 vulnerabilities, 0 hotspots, 0 new issues, gate passed | [docs/week6/sonar/s3-sast](docs/week6/sonar/s3-sast/summary.md) |
+| .NET security analyzers (CA2100, CA3xxx, CA5xxx) | SQL built from strings, weak cryptography, insecure randomness, missing HTTP verb attributes, insecure deserialization and others | Every rule is on in every project through the root [Directory.Build.props](Directory.Build.props) (`AnalysisModeSecurity=All`). CI builds with `-warnaserror`, so a new finding fails the build | This file, section 3 |
+| `dotnet list package --vulnerable --include-transitive` | Known CVEs in direct and transitive NuGet packages | Run on the baseline, after the fix and again for S3. NuGet audit also runs on every restore | [docs/week6/security/](docs/week6/security) |
+| gitleaks 8.30 (Docker, `--redact`) | Secrets in every commit of the history, and in the files on disk | `gitleaks git` over all 135 commits, and `gitleaks dir` over `src`, `tests`, `docs`, `scripts`, `tools` and `.github`. False positives are recorded in [.gitleaks.toml](.gitleaks.toml) | [docs/week6/security/gitleaks-s3.md](docs/week6/security/gitleaks-s3.md) |
+| Manual review | The four categories below, read file by file where a scanner has no rule (data at rest, logs, key storage) | Section 2 | Section 2 and the tests named there |
+
+**Severity scale.** A Sonar issue keeps Sonar's severity. A CVE keeps its advisory's severity. Everything else is rated by what an attacker would gain in this app:
+
+- **High** means another user's session or data.
+- **Medium** means weaker protection that still needs a second weakness to exploit.
+- **Low** means hardening, or a demo-only path.
+
+## 2. Review by category
+
+### SQL injection: no real instance
+
+**What runs raw SQL.** There are two places, and in both the input becomes a parameter, never SQL text:
+
+- [AuditedSetBasedWrites.cs:65](src/ApexPost.Infrastructure/Auditing/AuditedSetBasedWrites.cs#L65) uses `SqlQueryRaw` with a typed `SqlParameter` (`@CategoryCode`, `varchar(n)`).
+- [EfStockAdjustments.cs:21](src/ApexPost.Infrastructure/Persistence/StoredProcedures/EfStockAdjustments.cs#L21) and [EfBranchReportQueries.cs:20, 31 and 42](src/ApexPost.Infrastructure/Queries/EfBranchReportQueries.cs#L20) call the stored procedures through `SqlQuery($"EXEC …")`. EF Core turns each interpolated value into a `DbParameter`.
+
+**The procedures.** They use their parameters directly, and none of them builds SQL with `EXEC` or `sp_executesql`. The `EXEC(N'…')` lines in the migrations folder are EF Core's generated idempotent script, not runtime code.
+
+**Everything else** goes through LINQ, which is always parameterized.
+
+**Tests.** [SqlInjectionTests](tests/ApexPost.Infrastructure.IntegrationTests/Sql/SqlInjectionTests.cs) runs against a real SQL Server and records each command that EF sends:
+
+| Test | Payload | What it shows |
+|---|---|---|
+| `The_raw_price_query_treats_an_injected_category_as_a_value_that_matches_no_product` | `' OR 1=1 --`, `x' OR 'a'='a` and `'; DELETE dbo.Products--` | No product is repriced and the price is unchanged. The command text stays `WHERE CategoryCode = @CategoryCode`, the payload is not in it, and the payload is the value of `@CategoryCode` |
+| `The_stored_procedure_call_stores_an_injected_reason_verbatim_and_runs_nothing_else` | `Count'); DROP TABLE dbo.StockAdjustments; --` as the adjustment reason | The stock changes as asked and the reason is stored exactly as typed. The `EXEC` text contains no `DROP TABLE`, and the payload is a parameter value |
+
+**Scanners.** SonarQube S2077 reports nothing.
+
+- The .NET analyzers report one CA2100 warning, in a test helper (SF-11). It is a false positive.
+- A labelled injection demo, caught by a scanner and then fixed, is on `week6-vuln-demo` (step S4, SF-D1).
+
+### Cross-site scripting: no real instance
+
+- **Encoding.** Every value on every page goes through Razor's HTML encoding. The solution has no `Html.Raw`, `HtmlString` or `MarkupString`, and `wwwroot/js/site.js` is empty, so no script writes HTML.
+- **Content Security Policy.** `SecurityHeadersMiddleware` sends `script-src 'self'`, so an injected inline script would not run even if one got through. It also sends `nosniff`, `X-Frame-Options: DENY` and a `Referrer-Policy`.
+- **Test.** `A_stored_script_in_a_staff_name_is_shown_as_text_and_the_policy_forbids_inline_script` in [AuthenticationTests](tests/ApexPost.Web.IntegrationTests/AuthenticationTests.cs) stores `<script>alert('xss')</script><img src=x onerror=alert(1)>` as a staff name.
+  - The page shows it as encoded text.
+  - The response carries `script-src 'self'`.
+- **Demo.** A labelled demo, caught and fixed, is on `week6-vuln-demo` (step S4, SF-D2).
+
+### Insecure storage: two fixed, three accepted
+
+**Data-protection keys (SF-05, fixed).**
+
+- **What they protect.** These keys sign and encrypt the sign-in cookie, the antiforgery tokens and TempData. Anyone who can read them can forge a signed-in session.
+- **The finding.** The Web app wrote them to `App_Data/data-protection-keys` as plain XML, and each key file said "Warning: the key below is in an unencrypted form".
+- **The fix.** On Windows they are now encrypted at rest with DPAPI ([Program.cs:108-109](src/ApexPost.Web/Program.cs#L108-L109)). Only the Windows account that runs the app can decrypt them.
+- **The test.** `On_windows_the_data_protection_keys_are_encrypted_at_rest` reads the key file that the app writes.
+  - It expects `<encryptedSecret decryptorType=` and the DPAPI decryptor, and no "unencrypted form".
+  - It failed with the DPAPI line removed.
+- **History.** The folder is git-ignored. `git log --all` shows that no key file was ever committed: commit 2682064 tracked only the JSON files.
+- **The old key.** The plain key a developer already has on disk stays readable until it is deleted (SF-06).
+
+**Password hashing work factor (SF-07, fixed).**
+
+- **The finding.** `Pbkdf2PasswordHasher` used 210,000 iterations of PBKDF2-HMAC-SHA256. OWASP's Password Storage Cheat Sheet gives 600,000 for SHA-256; 210,000 is its figure for SHA-512.
+- **The fix.** New hashes use 600,000 ([Pbkdf2PasswordHasher.cs:20](src/ApexPost.Infrastructure/Security/Pbkdf2PasswordHasher.cs#L20)).
+- **Old hashes.** Each stored hash records its own iteration count (`PBKDF2-SHA256$iterations$salt$hash`), so hashes made with 210,000 still verify.
+- **The test.** `The_default_work_factor_meets_the_owasp_figure_for_sha256_and_older_hashes_still_verify` checks the new default and that an old 210,000 hash still verifies.
+
+**Courier offline database (SF-08, accepted risk).**
+
+- **The finding.** The courier app keeps unsent scans in Couchbase Lite 4.1 Community, which is not encrypted ([CourierDatabase.cs:39](src/ApexPost.Courier.Offline/Storage/CourierDatabase.cs#L39)). Database encryption exists only in the Enterprise edition.
+- **What it holds.** A scan holds a tracking number, scan type, courier ID, depot or location name, time and a free-text note of at most 500 characters. It holds no recipient name, address, password or token.
+- **Where tokens are.** The access token is held in memory only (`InMemoryTokenStore`).
+- **The mitigation.** The device's own disk encryption is the control.
+
+**Logs (SF-14, accepted risk).**
+
+- **What is logged.** Request logs contain the path only. Data-change audits log column names, never values.
+- **The finding.** Security events (failed sign-ins, refused requests) log the client IP address ([AuditTrailLogger.cs:29](src/ApexPost.Infrastructure/Auditing/AuditTrailLogger.cs#L29)), and an IP address is personal data under GDPR.
+- **Why it is kept.** It is needed to investigate an attack, so it is kept on purpose. Only Auditors and Administrators can see security events, on the audit log screen.
+
+### Hardcoded secrets: none real, in code or in history
+
+**Configuration files.** The six `appsettings*.json` files contain no secret.
+
+- The connection strings for development are in user-secrets, outside the repository.
+- CI generates the SQL Server `sa` password with `openssl rand` on each run and masks it.
+- The tests generate their JWT signing keys with `RandomNumberGenerator.GetBytes(32)`.
+- `TestPassword = "test-only-password"` and the partner key in `PartnerApiTests` are fictional constants that only work against the test host.
+
+**The Git history.** gitleaks reported 244 matches across all 135 commits, every one of them false. None is a credential, so nothing needed rotating.
+
+- 242 are the `key` fields of the Sonar exports under `docs/week6/sonar/` (SF-03).
+- 2 are the truncated example token in an older SECURITY.md (SF-04).
+
+Both cases are recorded in [.gitleaks.toml](.gitleaks.toml), and a rescan with it finds nothing.
+
+**The files on disk.** gitleaks found one more match in the working tree, the plain local key file described above (SF-06). It is git-ignored and was never committed.
+
+**SonarQube.** Sonar's one secret finding (S6418, SF-02) is the user-secrets ID, which is not a secret.
+
+**The token endpoint.** `/dev/token` signs a token for any role. It is mapped only in Development ([Api/Program.cs:91-95](src/ApexPost.Api/Program.cs#L91-L95)), and `Outside_development_there_is_no_token_endpoint` in [DevelopmentTokenTests](tests/ApexPost.Api.IntegrationTests/Security/DevelopmentTokenTests.cs) shows that it answers 404 in Production and Staging.
+
+## 3. Findings
+
+"Fix commit" is the commit that made the change. For a false positive it is the commit that recorded the reason; for an accepted risk it is a dash.
+
+| ID | Tool | Category | File:line | Severity | Status | Fix commit | Reasoning |
+|---|---|---|---|---|---|---|---|
+| SF-01 | `dotnet list package --vulnerable` (NuGet audit) | Vulnerable dependency | [ApexPost.Api.csproj:26](src/ApexPost.Api/ApexPost.Api.csproj#L26) (the test projects get the pin through their reference to the API) | High | Fixed | a83b068 | Transitive `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145, GHSA-jhxf-6qff-p2jg, denial of service) came in through JwtBearer. It is pinned to the patched 10.0.16. The S3 rescan finds no vulnerable package in any of the 18 projects ([vulnerable-packages-s3.txt](docs/week6/security/vulnerable-packages-s3.txt)) |
+| SF-02 | SonarQube S6418 | Hardcoded secrets | [ApexPostDesignTimeDbContextFactory.cs:17](src/ApexPost.Infrastructure/Persistence/ApexPostDesignTimeDbContextFactory.cs#L17) | Blocker (Sonar) | False positive | 8af4ed7 | `WebUserSecretsId` is the UserSecretsId of ApexPost.Web: the name of the folder that holds the local user-secrets file, the same GUID that is in ApexPost.Web.csproj. It grants nothing. The secret itself is in that file, outside the repository. Resolved on the server with this reason by `scripts/sonar/Resolve-FalsePositives.ps1` |
+| SF-03 | gitleaks `generic-api-key` (history) | Hardcoded secrets | `docs/week6/sonar/*/issues.json` and `gate.json`, 242 matches | None | False positive | S3 | The values are the `key` fields of Sonar's exported issues and gate conditions: server-side IDs (UUIDs) that identify a record and grant no access. The exports are allowlisted by path in `.gitleaks.toml` |
+| SF-04 | gitleaks `generic-api-key` (history) | Hardcoded secrets | SECURITY.md:82 in commits 0cb619e and 29fcb06 | None | False positive | S3 | `"accessToken": "eyJhbGciOiJIUzI1NiIs..."` is a 25-character example: the start of a JWT header (`{"alg":"HS256",`) with no payload or signature. That exact text is allowlisted in `.gitleaks.toml` |
+| SF-05 | Manual review, confirmed by gitleaks `dir` | Insecure storage | [ApexPost.Web/Program.cs:108](src/ApexPost.Web/Program.cs#L108) | High | Fixed | S3 | Data-protection keys, which sign the session cookie, were stored unencrypted. On Windows they are now protected with DPAPI. Test: `On_windows_the_data_protection_keys_are_encrypted_at_rest` |
+| SF-06 | gitleaks `dir` (working tree) | Insecure storage | `src/ApexPost.Web/App_Data/data-protection-keys/key-9a5f8baa-….xml:2` (local, git-ignored) | Medium | Fixed (key rotated) | S3 | This is the plain key written before SF-05, on the developer machine only, and never committed. It is rotated by deleting it: the app writes a new, DPAPI-protected key on start. The only effect is that existing sign-ins end |
+| SF-07 | Manual review (OWASP Password Storage Cheat Sheet) | Insecure storage | [Pbkdf2PasswordHasher.cs:20](src/ApexPost.Infrastructure/Security/Pbkdf2PasswordHasher.cs#L20) | Medium | Fixed | S3 | PBKDF2-HMAC-SHA256 went from 210,000 to 600,000 iterations. Old hashes still verify, because the count is stored in each hash. Existing hashes are not upgraded when a user signs in: they move to 600,000 when the password is next set. Test: `The_default_work_factor_meets_the_owasp_figure_for_sha256_and_older_hashes_still_verify` |
+| SF-08 | Manual review | Insecure storage | [CourierDatabase.cs:39](src/ApexPost.Courier.Offline/Storage/CourierDatabase.cs#L39) | Low | Accepted risk | – | Couchbase Lite Community cannot encrypt. The database holds scans: tracking number, courier ID, location, time and a short note. It holds no recipient data, password or token, and the token is kept in memory. The device's disk encryption is the control. Revisit if notes start carrying personal data or the Enterprise edition is licensed |
+| SF-09 | .NET analyzers CA5394 | Insecure randomness | [ShipmentTour.cs:27](src/ApexPost.Client.Consumer/ShipmentTour.cs#L27) | Low | Fixed | S3 | The demo consumer made tracking numbers with `Random.Shared`, which is predictable. A guessable tracking number lets someone look up a stranger's parcel, so it now uses `RandomNumberGenerator.GetInt32` |
+| SF-10 | .NET analyzers CA5395 (×3) | Missing HTTP verb (CSRF surface) | [HomeController.cs:9, 15 and 21](src/ApexPost.Web/Controllers/HomeController.cs#L9) | Low | Fixed | S3 | Index, Privacy and Error accepted every HTTP verb, although none of them changes anything. Accepting only GET keeps the surface to what is needed. They are now `[HttpGet]`. Test: `The_public_pages_render_for_a_visitor_and_the_error_page_shows_only_a_request_id` expects 405 for a POST to each |
+| SF-11 | .NET analyzers CA2100 | SQL injection | [TrackingPersistenceTests.cs:353](tests/ApexPost.Infrastructure.IntegrationTests/Sql/TrackingPersistenceTests.cs#L353) | None | False positive | S3 | A test helper runs SQL text read from the repository's own scripts, or DDL built from a user name the test itself generated. No request input reaches it. It is suppressed on that one method with this justification; the rule stays on everywhere else |
+| SF-14 | Manual review | Insecure storage (personal data in logs) | [AuditTrailLogger.cs:29](src/ApexPost.Infrastructure/Auditing/AuditTrailLogger.cs#L29) | Low | Accepted risk | – | Security events log the client IP address, which is personal data. It is kept on purpose, to investigate attacks, and only Auditors and Administrators can see security events. No other log holds personal data |
+| SF-15 | Manual review | Insecure storage | [ApexPost.Web/Program.cs:109](src/ApexPost.Web/Program.cs#L109) | Low | Accepted risk | – | DPAPI exists only on Windows, so on Linux the key ring stays unencrypted. The app is developed and run on Windows. A Linux host would protect the ring with a certificate (`ProtectKeysWithCertificate`) or store it in a key vault |
+| SF-D1 | To be filled in by S4 | SQL injection (labelled demo) | `week6-vuln-demo` | – | Fixed on the demo branch | S4 | There is no real instance, so S4 adds a labelled one, shows a scanner catching it and fixes it. The branch is never merged |
+| SF-D2 | To be filled in by S4 | XSS (labelled demo) | `week6-vuln-demo` | – | Fixed on the demo branch | S4 | As SF-D1, for cross-site scripting |
+
+SF-12 and SF-13 are not used. They were set aside for real SQL injection and XSS findings, and the review in section 2 found none.
+
+## 4. Suppressions and allowlists
+
+| Where | What | Why |
+|---|---|---|
+| [TrackingPersistenceTests.cs:353](tests/ApexPost.Infrastructure.IntegrationTests/Sql/TrackingPersistenceTests.cs#L353) | `[SuppressMessage("Security", "CA2100")]` on one test method | SF-11 |
+| [.gitleaks.toml](.gitleaks.toml) | Path `^docs/week6/sonar/.+\.json$` | SF-03. The default rules still apply to every other file |
+| [.gitleaks.toml](.gitleaks.toml) | The exact text `eyJhbGciOiJIUzI1NiIs...` | SF-04. A real token would be longer, so it would still be reported |
+| SonarQube server | S6418 resolved as false positive, with a comment | SF-02, through `scripts/sonar/Resolve-FalsePositives.ps1` |

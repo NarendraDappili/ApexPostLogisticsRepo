@@ -5,7 +5,7 @@ This folder holds the evidence for the Week 6 deliverables. The deliverables the
 | Deliverable | Brief | Evidence in this folder |
 |---|---|---|
 | [QUALITY-REPORT.md](../../QUALITY-REPORT.md) | A1 SonarQube | [sonar/](sonar) (exported results of each analysis), `screenshots/sonar-*.png` |
-| SECURITY-FINDINGS.md | A2 SAST, A3 Burp | [security/](security) (scanner output), `screenshots/burp-*.png` |
+| [SECURITY-FINDINGS.md](../../SECURITY-FINDINGS.md) | A2 SAST, A3 Burp | [security/](security) (scanner output), `screenshots/burp-*.png` |
 | DEBUGGING-LOG.md | A4 debugging | `screenshots/debug-*.png` |
 | OBSERVABILITY.md | A5 logging and telemetry | `screenshots/obs-*.png` |
 | MOBILE-SECURITY.md | courier client security | — |
@@ -20,8 +20,11 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [sonar/baseline/summary.md](sonar/baseline/summary.md) | The SonarQube baseline (version 5.0) in numbers; the JSON files next to it hold every issue |
 | [sonar/baseline-apexpost-way/summary.md](sonar/baseline-apexpost-way/summary.md) | The same 5.0 code measured with the profile "ApexPost way" (adds cognitive complexity): the "before" column of the comparison |
 | [sonar/after-fixes/summary.md](sonar/after-fixes/summary.md) | Version 6.0 after the S2 fixes: the gate "Apex" passes on the new code |
+| [sonar/s3-sast/summary.md](sonar/s3-sast/summary.md) | Version 6.0 again after the S3 security fixes: 0 vulnerabilities, 0 hotspots, 0 new issues, and the gate still passes |
 | [security/vulnerable-packages-before.txt](security/vulnerable-packages-before.txt) | `dotnet list package --vulnerable --include-transitive` before the fix: `Microsoft.Bcl.Cryptography` 10.0.2 (high, CVE-2026-128145) in four projects |
 | [security/vulnerable-packages-after.txt](security/vulnerable-packages-after.txt) | The same command after pinning 10.0.16: no vulnerable package in any of the 18 projects |
+| [security/vulnerable-packages-s3.txt](security/vulnerable-packages-s3.txt) | The same command again in S3, with every .NET security analyzer on: still no vulnerable package |
+| [security/gitleaks-s3.md](security/gitleaks-s3.md) | gitleaks over all 135 commits and the files on disk: what each match was and why none is a secret, then a clean rescan with [.gitleaks.toml](../../.gitleaks.toml) |
 
 ## Screenshots
 
