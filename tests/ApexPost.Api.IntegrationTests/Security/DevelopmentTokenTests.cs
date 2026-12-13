@@ -15,13 +15,16 @@ namespace ApexPost.Api.IntegrationTests.Security;
 [Collection(SqlApiCollection.Name)]
 public sealed class DevelopmentTokenTests(SqlApiFactory factory)
 {
+    private static readonly string[] CourierRoles = ["Courier"];
+    private static readonly string[] AdminRoles = ["Admin"];
+
     [Fact]
     public async Task A_development_token_carries_its_roles_and_courier_id_and_expires_in_an_hour()
     {
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = null;
 
-        using var response = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Kofi Boateng", roles = new[] { "Courier" }, courierId = "CR-1042" });
+        using var response = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Kofi Boateng", roles = CourierRoles, courierId = "CR-1042" });
         var body = await response.JsonAsync();
         var token = new JsonWebToken(body.GetProperty("accessToken").GetString());
 
@@ -42,7 +45,7 @@ public sealed class DevelopmentTokenTests(SqlApiFactory factory)
     {
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = null;
-        using var issued = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Back office", roles = new[] { "Admin" } });
+        using var issued = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Back office", roles = AdminRoles });
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", (await issued.JsonAsync()).GetProperty("accessToken").GetString());
 
         using var response = await client.GetAsync(path);

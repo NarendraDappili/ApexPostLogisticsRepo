@@ -13,26 +13,28 @@ public sealed partial record OpeningHoursSchedule(OpeningTimes? Weekdays, Openin
     public bool IsEmpty => Weekdays is null && Saturday is null && Sunday is null;
 
     /// <summary>The stored text, for example "Mon-Fri 09:00-17:30; Sat 09:00-12:30".</summary>
-    public string ToText()
+    public string ToText() => string.Join("; ", Groups().Select(group => $"{group.Days} {group.Times}"));
+
+    // Saturday with weekday hours joins the weekdays (Mon-Sat, or Mon-Sun if Sunday has them too); otherwise the
+    // weekend days are written on their own, together if they share their hours.
+    private IEnumerable<(string Days, OpeningTimes Times)> Groups()
     {
-        var segments = new List<string>();
-        if (Weekdays is not null && Weekdays == Saturday && Weekdays == Sunday) segments.Add($"Mon-Sun {Weekdays}");
-        else if (Weekdays is not null && Weekdays == Saturday)
+        if (Weekdays is not null && Weekdays == Saturday)
         {
-            segments.Add($"Mon-Sat {Weekdays}");
-            if (Sunday is not null) segments.Add($"Sun {Sunday}");
+            yield return (Weekdays == Sunday ? "Mon-Sun" : "Mon-Sat", Weekdays);
+            if (Sunday is not null && Sunday != Weekdays) yield return ("Sun", Sunday);
+            yield break;
         }
-        else
+
+        if (Weekdays is not null) yield return ("Mon-Fri", Weekdays);
+        if (Saturday is not null && Saturday == Sunday)
         {
-            if (Weekdays is not null) segments.Add($"Mon-Fri {Weekdays}");
-            if (Saturday is not null && Saturday == Sunday) segments.Add($"Sat-Sun {Saturday}");
-            else
-            {
-                if (Saturday is not null) segments.Add($"Sat {Saturday}");
-                if (Sunday is not null) segments.Add($"Sun {Sunday}");
-            }
+            yield return ("Sat-Sun", Saturday);
+            yield break;
         }
-        return string.Join("; ", segments);
+
+        if (Saturday is not null) yield return ("Sat", Saturday);
+        if (Sunday is not null) yield return ("Sun", Sunday);
     }
 
     /// <summary>Reads text in the format <see cref="ToText"/> writes, or returns null for any other text.</summary>
@@ -42,19 +44,25 @@ public sealed partial record OpeningHoursSchedule(OpeningTimes? Weekdays, Openin
         OpeningTimes? weekdays = null, saturday = null, sunday = null;
         foreach (var segment in text.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
-            var match = SegmentPattern().Match(segment);
-            if (!match.Success) return null;
-            if (!TimeOnly.TryParseExact(match.Groups["opens"].Value, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var opens)
-                || !TimeOnly.TryParseExact(match.Groups["closes"].Value, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var closes)
-                || closes <= opens) return null;
-            var times = new OpeningTimes(opens, closes);
-            var days = match.Groups["days"].Value;
+            if (ParseSegment(segment) is not { } group) return null;
+            var (days, times) = group;
             if (days.StartsWith("Mon", StringComparison.Ordinal) && !Assign(ref weekdays, times)) return null;
             if (days is "Mon-Sat" or "Mon-Sun" or "Sat" or "Sat-Sun" && !Assign(ref saturday, times)) return null;
             if (days is "Mon-Sun" or "Sun" or "Sat-Sun" && !Assign(ref sunday, times)) return null;
         }
         return new OpeningHoursSchedule(weekdays, saturday, sunday);
     }
+
+    // One "<days> HH:mm-HH:mm" group, or null if it does not match or closes before it opens.
+    private static (string Days, OpeningTimes Times)? ParseSegment(string segment)
+    {
+        var match = SegmentPattern().Match(segment);
+        if (!match.Success || !TryParseTime(match.Groups["opens"].Value, out var opens) || !TryParseTime(match.Groups["closes"].Value, out var closes) || closes <= opens) return null;
+        return (match.Groups["days"].Value, new OpeningTimes(opens, closes));
+    }
+
+    private static bool TryParseTime(string text, out TimeOnly time) =>
+        TimeOnly.TryParseExact(text, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
 
     // A day group given twice ("Sat 09:00-12:00; Sat 13:00-16:00") is not a format this schedule can show.
     private static bool Assign(ref OpeningTimes? slot, OpeningTimes times)

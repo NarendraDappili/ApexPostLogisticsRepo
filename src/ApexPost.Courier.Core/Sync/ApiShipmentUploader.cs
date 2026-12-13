@@ -35,33 +35,45 @@ public sealed partial class ApiShipmentUploader(ApexApiClient api, CourierSessio
                 continue;
             }
 
-            try
-            {
-                var result = await api.UploadScansAsync(group.Key.TrackingNumber, batch, cancellationToken);
-                var rejected = (result.Rejections ?? [])
-                    .Where(rejection => rejection.ScanId is not null)
-                    .GroupBy(rejection => rejection.ScanId, StringComparer.Ordinal)
-                    .ToDictionary(rejection => rejection.Key, rejection => rejection.First().Reason, StringComparer.Ordinal);
-                outcomes.AddRange(batch.Select(scan => rejected.TryGetValue(scan.Id.Value, out var reason)
-                    ? new ScanUploadOutcome(scan.Id, ScanUploadStatus.Rejected, string.IsNullOrWhiteSpace(reason) ? "Rejected by the server." : reason)
-                    : new ScanUploadOutcome(scan.Id, ScanUploadStatus.Accepted)));
-            }
-            catch (ApexApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-            {
-                outcomes.AddRange(batch.Select(scan => new ScanUploadOutcome(scan.Id, ScanUploadStatus.Rejected, exception.Message)));
-            }
-            catch (ApexApiException exception) when (exception.StatusCode == HttpStatusCode.BadRequest)
-            {
-                outcomes.AddRange(RejectNamedScans(batch, exception));
-            }
-            catch (ApexApiException exception) when (exception.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Conflict || (int)exception.StatusCode < 300)
-            {
-                // Not the scans' fault, and not a reason to stop: they stay Pending for a later sync.
-                logger.LogWarning("{Count} scan(s) for {TrackingNumber} stay Pending: {Reason}", batch.Count, group.Key.TrackingNumber, exception.Message);
-            }
+            outcomes.AddRange(await UploadBatchAsync(group.Key.TrackingNumber, batch, cancellationToken));
         }
 
         return outcomes;
+    }
+
+    /// <summary>One shipment's scans in one request. Any exception not caught here stops the whole upload.</summary>
+    private async Task<IEnumerable<ScanUploadOutcome>> UploadBatchAsync(string trackingNumber, List<ShipmentScan> batch, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Outcomes(batch, await api.UploadScansAsync(trackingNumber, batch, cancellationToken));
+        }
+        catch (ApexApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            return batch.Select(scan => new ScanUploadOutcome(scan.Id, ScanUploadStatus.Rejected, exception.Message));
+        }
+        catch (ApexApiException exception) when (exception.StatusCode == HttpStatusCode.BadRequest)
+        {
+            return RejectNamedScans(batch, exception);
+        }
+        catch (ApexApiException exception) when (exception.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Conflict || (int)exception.StatusCode < 300)
+        {
+            // Not the scans' fault, and not a reason to stop: they stay Pending for a later sync.
+            logger.LogWarning("{Count} scan(s) for {TrackingNumber} stay Pending: {Reason}", batch.Count, trackingNumber, exception.Message);
+            return [];
+        }
+    }
+
+    // Every scan the server did not list as rejected is accepted: stored now, or already stored before.
+    private static IEnumerable<ScanUploadOutcome> Outcomes(List<ShipmentScan> batch, ScanUploadResult result)
+    {
+        var rejected = (result.Rejections ?? [])
+            .Where(rejection => rejection.ScanId is not null)
+            .GroupBy(rejection => rejection.ScanId, StringComparer.Ordinal)
+            .ToDictionary(rejection => rejection.Key, rejection => rejection.First().Reason, StringComparer.Ordinal);
+        return batch.Select(scan => rejected.TryGetValue(scan.Id.Value, out var reason)
+            ? new ScanUploadOutcome(scan.Id, ScanUploadStatus.Rejected, string.IsNullOrWhiteSpace(reason) ? "Rejected by the server." : reason)
+            : new ScanUploadOutcome(scan.Id, ScanUploadStatus.Accepted));
     }
 
     /// <summary>

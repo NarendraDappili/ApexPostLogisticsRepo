@@ -112,7 +112,4 @@ if (app.Environment.IsDevelopment())
 // developer enter a token cannot itself require one.
 app.UseAuthentication();
 app.UseAuthorization();
-app.Run();
-
-/// <summary>The API host. Public so the integration tests can start it with WebApplicationFactory.</summary>
-public partial class Program;
+await app.RunAsync();

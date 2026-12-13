@@ -19,7 +19,7 @@ try
 }
 catch (OptionsValidationException exception)
 {
-    Console.Error.WriteLine(exception.Message);
+    await Console.Error.WriteLineAsync(exception.Message);
     return 3;
 }
 
@@ -32,7 +32,7 @@ using (host)
     }
     catch (CourierDatabaseInUseException exception)
     {
-        Console.Error.WriteLine(exception.Message);
+        await Console.Error.WriteLineAsync(exception.Message);
         return 2;
     }
 

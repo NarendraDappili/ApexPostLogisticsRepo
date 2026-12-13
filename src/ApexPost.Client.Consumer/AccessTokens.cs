@@ -12,6 +12,7 @@ namespace ApexPost.Client.Consumer;
 public sealed class AccessTokens(IConfiguration configuration, IHttpClientFactory httpClients, TimeProvider clock)
 {
     public const string DevelopmentTokenClient = "apexpost-dev-token";
+    private static readonly string[] ConsumerRoles = ["Courier", "Admin"];
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private string? _token;
@@ -29,7 +30,7 @@ public sealed class AccessTokens(IConfiguration configuration, IHttpClientFactor
                 using var response = await httpClients.CreateClient(DevelopmentTokenClient).PostAsJsonAsync("dev/token", new
                 {
                     name = "ApexPost client consumer",
-                    roles = new[] { "Courier", "Admin" },
+                    roles = ConsumerRoles,
                     courierId = configuration["ApexPostApi:CourierId"],
                 }, cancellationToken);
                 if (!response.IsSuccessStatusCode)

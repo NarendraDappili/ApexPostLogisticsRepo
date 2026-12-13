@@ -126,7 +126,7 @@ public sealed class ApexApiClientHttpTests
         var exception = await Record.ExceptionAsync(() => Client(handler).UploadScansAsync("APX-30000001", [Scan()], leaving.Token));
 
         // Assert
-        Assert.IsAssignableFrom<OperationCanceledException>(exception);
+        Assert.IsType<OperationCanceledException>(exception, exactMatch: false);
         Assert.IsNotType<ApiUnavailableException>(exception);
     }
 
