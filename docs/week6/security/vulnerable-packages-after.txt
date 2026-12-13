@@ -1,0 +1,30 @@
+MSBuild server unavailable: could not connect to the server within the timeout window; the server may have failed to start. Falling back to an in-process build.
+  Determining projects to restore...
+  Restored E:\Project Folder\tests\ApexPost.Specs\ApexPost.Specs.csproj (in 2.66 sec).
+  Restored E:\Project Folder\tests\ApexPost.UnitTests\ApexPost.UnitTests.csproj (in 2.55 sec).
+  Restored E:\Project Folder\tests\ApexPost.Api.IntegrationTests\ApexPost.Api.IntegrationTests.csproj (in 2.44 sec).
+  Restored E:\Project Folder\src\ApexPost.Api\ApexPost.Api.csproj (in 2.6 sec).
+  14 of 18 projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+The given project `ApexPost.Api` has no vulnerable packages given the current sources.
+The given project `ApexPost.Application` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client.Consumer` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Core` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline.Harness` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier` has no vulnerable packages given the current sources.
+The given project `ApexPost.Domain` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web` has no vulnerable packages given the current sources.
+The given project `ApexPost.UnitTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Api.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Specs` has no vulnerable packages given the current sources.

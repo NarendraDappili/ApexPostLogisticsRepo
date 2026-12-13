@@ -1,0 +1,37 @@
+{
+    "gate":  "Sonar way",
+    "analysis":  {
+                     "key":  "596e8417-2b5d-4b75-809c-bc7f669f41ec",
+                     "date":  "2026-12-12T12:38:04+0000",
+                     "events":  [
+                                    {
+                                        "key":  "3d37ef61-9b32-4dcc-ab27-a1e8201004e0",
+                                        "category":  "VERSION",
+                                        "name":  "5.0"
+                                    }
+                                ],
+                     "projectVersion":  "5.0",
+                     "manualNewCodePeriodBaseline":  false,
+                     "revision":  "d2facfeed179a7d5fd5797c979c34c214254b485",
+                     "detectedCI":  "undetected"
+                 },
+    "status":  {
+                   "status":  "OK",
+                   "conditions":  [
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "new_violations",
+                                          "comparator":  "GT",
+                                          "errorThreshold":  "0",
+                                          "actualValue":  "0"
+                                      }
+                                  ],
+                   "ignoredConditions":  false,
+                   "period":  {
+                                  "mode":  "PREVIOUS_VERSION",
+                                  "date":  "2026-12-12T12:08:59+0000",
+                                  "parameter":  "not provided"
+                              },
+                   "caycStatus":  "compliant"
+               }
+}
