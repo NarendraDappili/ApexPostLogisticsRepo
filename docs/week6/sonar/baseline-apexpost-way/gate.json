@@ -1,0 +1,60 @@
+{
+    "gate":  "Apex",
+    "analysis":  {
+                     "key":  "8dd29f99-61ea-4ad5-8469-f63a9fd2b994",
+                     "date":  "2026-12-13T17:13:35+0000",
+                     "events":  [
+                                    {
+                                        "key":  "f9aff78c-5d10-4843-94ef-f55767c88d90",
+                                        "category":  "QUALITY_PROFILE",
+                                        "name":  "Use \"ApexPost way\" (cs)",
+                                        "qualityProfile":  {
+
+                                                           }
+                                    },
+                                    {
+                                        "key":  "ac196126-46a0-47d7-85a1-9d431133cb73",
+                                        "category":  "QUALITY_PROFILE",
+                                        "name":  "Stop using \"Sonar way core\" (cs)",
+                                        "qualityProfile":  {
+
+                                                           }
+                                    },
+                                    {
+                                        "key":  "73815ece-1a5e-4031-b971-f1de70c3fede",
+                                        "category":  "VERSION",
+                                        "name":  "5.0"
+                                    }
+                                ],
+                     "projectVersion":  "5.0",
+                     "manualNewCodePeriodBaseline":  false,
+                     "revision":  "ca8d8c61d4952416c7b39d98cedd72e85c8acf08",
+                     "detectedCI":  "undetected"
+                 },
+    "status":  {
+                   "status":  "OK",
+                   "conditions":  [
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "coverage",
+                                          "comparator":  "LT",
+                                          "errorThreshold":  "90",
+                                          "actualValue":  "92.1"
+                                      },
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "new_violations",
+                                          "comparator":  "GT",
+                                          "errorThreshold":  "0",
+                                          "actualValue":  "0"
+                                      }
+                                  ],
+                   "ignoredConditions":  false,
+                   "period":  {
+                                  "mode":  "PREVIOUS_VERSION",
+                                  "date":  "2026-12-12T12:08:59+0000",
+                                  "parameter":  "not provided"
+                              },
+                   "caycStatus":  "over-compliant"
+               }
+}

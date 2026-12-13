@@ -147,7 +147,7 @@ public sealed class ScanUploadServiceTests
 
         var exception = await Assert.ThrowsAsync<ScanUploadConflictException>(() => service.UploadScansAsync("APX-24000001", [Scan(TrackingScanType.Pickup, Scanned)]));
 
-        Assert.IsAssignableFrom<ConflictException>(exception);
+        Assert.IsType<ConflictException>(exception, exactMatch: false);
         Assert.Same(conflict, exception.InnerException);
         Assert.Contains("Send the upload again", exception.Message);
     }

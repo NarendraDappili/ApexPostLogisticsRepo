@@ -8,6 +8,8 @@ namespace ApexPost.UnitTests.Infrastructure.Simulation;
 /// <summary>The simulated courier and identity provider the demo runs against; no database or network is used.</summary>
 public sealed class SimulatedExternalServiceTests
 {
+    private static readonly string[] CourierStatuses = ["Accepted at counter", "In transit", "Out for delivery", "Delivered"];
+
     [Fact]
     public async Task The_courier_reports_the_same_status_for_the_same_shipment_every_time()
     {
@@ -17,7 +19,7 @@ public sealed class SimulatedExternalServiceTests
         var again = await courier.GetStatusAsync(new ShipmentId("shp-stable-1"));
 
         Assert.Equal(first, again);
-        Assert.Contains(first, new[] { "Accepted at counter", "In transit", "Out for delivery", "Delivered" });
+        Assert.Contains(first, CourierStatuses);
     }
 
     [Fact]

@@ -90,39 +90,9 @@ public sealed class OutboxService
                 continue;
             }
 
-            // Mark the stored copy, not the one read before the upload: the courier may have corrected or deleted
-            // the scan while the upload was in flight, and writing the old copy back would undo that.
-            var current = _scans.GetById(sent.Id);
-            if (current is null || current.SyncStatus != SyncStatus.Pending)
-            {
-                _logger.LogInformation("Scan {ScanId} was deleted or already marked during the upload; left as it is", sent.Id);
-                continue;
-            }
+            if (!TryMarkStoredCopy(sent, outcome)) continue;
 
-            if (current.Location != sent.Location || current.Notes != sent.Notes)
-            {
-                // The server judged the old text. Keep the corrected scan Pending so the next run sends it again; a
-                // rejected scan is then judged afresh, an accepted one comes back as Duplicate (OFFLINE-DESIGN.md).
-                _logger.LogInformation("Scan {ScanId} was corrected during the upload; it stays Pending", sent.Id);
-                continue;
-            }
-
-            var rejected = outcome.Status == ScanUploadStatus.Rejected;
-            if (rejected) current.MarkFailed();
-            else current.MarkSynced();
-
-            try
-            {
-                _scans.Update(current);
-            }
-            catch (Exception exception) when (exception is ScanNotFoundException or InvalidOperationException)
-            {
-                // Lost a race with the courier editing or deleting the scan; the next run looks at it again.
-                _logger.LogInformation(exception, "Scan {ScanId} changed while it was being marked; it stays as it is", sent.Id);
-                continue;
-            }
-
-            if (rejected)
+            if (outcome.Status == ScanUploadStatus.Rejected)
             {
                 tally.Failed++;
                 tally.Rejections.Add(outcome);
@@ -132,6 +102,44 @@ public sealed class OutboxService
             {
                 tally.Synced++;
             }
+        }
+    }
+
+    /// <summary>
+    /// Marks the stored copy Failed or Synced, not the one read before the upload: the courier may have corrected or
+    /// deleted the scan while the upload was in flight, and writing the old copy back would undo that. Returns false
+    /// when the scan is left as it is.
+    /// </summary>
+    private bool TryMarkStoredCopy(ShipmentScan sent, ScanUploadOutcome outcome)
+    {
+        var current = _scans.GetById(sent.Id);
+        if (current is null || current.SyncStatus != SyncStatus.Pending)
+        {
+            _logger.LogInformation("Scan {ScanId} was deleted or already marked during the upload; left as it is", sent.Id);
+            return false;
+        }
+
+        if (current.Location != sent.Location || current.Notes != sent.Notes)
+        {
+            // The server judged the old text. Keep the corrected scan Pending so the next run sends it again; a
+            // rejected scan is then judged afresh, an accepted one comes back as Duplicate (OFFLINE-DESIGN.md).
+            _logger.LogInformation("Scan {ScanId} was corrected during the upload; it stays Pending", sent.Id);
+            return false;
+        }
+
+        if (outcome.Status == ScanUploadStatus.Rejected) current.MarkFailed();
+        else current.MarkSynced();
+
+        try
+        {
+            _scans.Update(current);
+            return true;
+        }
+        catch (Exception exception) when (exception is ScanNotFoundException or InvalidOperationException)
+        {
+            // Lost a race with the courier editing or deleting the scan; the next run looks at it again.
+            _logger.LogInformation(exception, "Scan {ScanId} changed while it was being marked; it stays as it is", sent.Id);
+            return false;
         }
     }
 

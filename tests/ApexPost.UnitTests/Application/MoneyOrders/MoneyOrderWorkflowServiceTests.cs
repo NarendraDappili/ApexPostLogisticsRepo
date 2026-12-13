@@ -28,6 +28,21 @@ public sealed class MoneyOrderWorkflowServiceTests
         Assert.NotNull(await orders.FindByIdAsync(new("MO-1")));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task CreateAsync_AmountNotPositive_IsRefusedForTheRequestWithoutStoringAnOrder(decimal amount)
+    {
+        var orders = new InMemoryMoneyOrderRepository();
+        var service = CreateService(orders, 100m);
+
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.CreateAsync(Request(amount)));
+
+        Assert.Equal("request", exception.ParamName);
+        Assert.StartsWith("Money-order amount must be positive.", exception.Message, StringComparison.Ordinal);
+        Assert.Null(await orders.FindByIdAsync(new("MO-1")));
+    }
+
     [Fact]
     public async Task CreateAsync_FlatPlusPercentagePolicy_RoundsTheFeeToCents()
     {

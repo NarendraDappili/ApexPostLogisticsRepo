@@ -87,10 +87,10 @@ public sealed class DemoDataSeeder(ApexPostDbContext db, IPasswordHasher passwor
         return new DemoData(categories, zones, branches, counters, staff, products, inventory, rates, history.Shipments, history.MoneyOrders, history.Transactions);
     }
 
-    private static StaffMember[] CreateStaff(IReadOnlyList<Branch> branches)
+    private static StaffMember[] CreateStaff(Branch[] branches)
     {
         var staff = new List<StaffMember>();
-        for (var branchIndex = 0; branchIndex < branches.Count; branchIndex++)
+        for (var branchIndex = 0; branchIndex < branches.Length; branchIndex++)
         {
             staff.Add(Member($"STF-CLERK-{branchIndex + 1:00}-A", $"Demo Clerk {branchIndex + 1:00}A", StaffRole.CounterClerk, branches[branchIndex]));
             staff.Add(Member($"STF-CLERK-{branchIndex + 1:00}-B", $"Demo Clerk {branchIndex + 1:00}B", StaffRole.CounterClerk, branches[branchIndex]));
@@ -125,7 +125,7 @@ public sealed class DemoDataSeeder(ApexPostDbContext db, IPasswordHasher passwor
     /// and every branch has one turned-away money order for the auditor view.
     /// </summary>
     private static (List<Shipment> Shipments, List<MoneyOrder> MoneyOrders, List<CounterTransaction> Transactions) CreateHistory(
-        IReadOnlyList<Branch> branches, IReadOnlyList<StaffMember> staff, IReadOnlyList<Product> products, IReadOnlyList<ZoneCode> zones, IReadOnlyList<ShippingRate> rates, DateTimeOffset now)
+        Branch[] branches, StaffMember[] staff, Product[] products, ZoneCode[] zones, ShippingRate[] rates, DateTimeOffset now)
     {
         var shipments = new List<Shipment>();
         var moneyOrders = new List<MoneyOrder>();
@@ -133,34 +133,25 @@ public sealed class DemoDataSeeder(ApexPostDbContext db, IPasswordHasher passwor
         var perDay = HistoricalTransactionCount / HistoryDays;
         for (var index = 0; index < HistoricalTransactionCount; index++)
         {
-            var branch = branches[index % branches.Count];
+            var branch = branches[index % branches.Length];
             var clerks = staff.Where(item => item.Role == StaffRole.CounterClerk && item.AssignedBranchCode == branch.Code).ToArray();
-            var clerk = clerks[index / branches.Count % clerks.Length];
+            var clerk = clerks[index / branches.Length % clerks.Length];
             var manager = staff.First(item => item.Role == StaffRole.BranchManager && item.AssignedBranchCode == branch.Code);
             var transactionId = new CounterTransactionId($"TX-{index + 1:0000}");
-            var product = products[index * 7 % products.Count];
+            var product = products[index * 7 % products.Length];
             var quantity = index % 3 + 1;
             var lines = new List<CounterTransactionLine> { new(product.Id, product.Name, quantity, product.UnitPrice) };
 
             if (index % 2 == 0)
             {
-                var level = (ShippingServiceLevel)(index / 2 % 3);
-                var type = index % 4 == 0 ? ShipmentType.Parcel : ShipmentType.Letter;
-                var shipment = new Shipment(new($"SHP-{index + 1:0000}"), branch.Code, zones[index % zones.Count], new(1.5m), new(30m, 20m, 10m), type, level, transactionId);
-                var price = ShippingPriceCalculator.Calculate(new ShippingPricingRequest(shipment, type, level), rates);
+                var (shipment, line) = HistoricalShipment(index, branch, zones, rates, transactionId);
                 shipments.Add(shipment);
-                lines.Add(new(null, $"{level} {type.ToString().ToLowerInvariant()} {shipment.Id.Value} to {shipment.DestinationZoneCode.Value}", 1, price));
+                lines.Add(line);
             }
 
             if (index % 4 == 1)
             {
-                var amount = new Money(index % 8 == 1 ? 1500m : 300m);
-                var order = new MoneyOrder(new($"MO-{index + 1:0000}"), branch.Code, amount, $"Synthetic Sender {index + 1:000}", $"Synthetic Recipient {index + 1:000}", SeedMoneyOrderPolicy.CalculateFee(amount), new(transactionId.Value));
-                if (order.RequiresVerification(SeedMoneyOrderPolicy.HighValueThreshold))
-                {
-                    order.RecordIdentityVerification(new(order.TransactionContextId, "Passport", MaskedIdentityDocumentReference.FromMaskedValue("****4821"), IdentityVerificationOutcome.Verified));
-                }
-
+                var order = HistoricalMoneyOrder(index, branch, transactionId);
                 moneyOrders.Add(order);
                 lines.Add(new(null, $"Money order {order.Id.Value}", 1, order.Total));
             }
@@ -176,14 +167,39 @@ public sealed class DemoDataSeeder(ApexPostDbContext db, IPasswordHasher passwor
             transactions.Add(transaction);
         }
 
-        foreach (var branch in branches)
+        moneyOrders.AddRange(branches.Select(RefusedMoneyOrder));
+        return (shipments, moneyOrders, transactions);
+    }
+
+    // Every second basket carries a shipment: parcels and letters in turn, through the three service levels.
+    private static (Shipment Shipment, CounterTransactionLine Line) HistoricalShipment(int index, Branch branch, ZoneCode[] zones, ShippingRate[] rates, CounterTransactionId transactionId)
+    {
+        var level = (ShippingServiceLevel)(index / 2 % 3);
+        var type = index % 4 == 0 ? ShipmentType.Parcel : ShipmentType.Letter;
+        var shipment = new Shipment(new($"SHP-{index + 1:0000}"), branch.Code, zones[index % zones.Length], new(1.5m), new(30m, 20m, 10m), type, level, transactionId);
+        var price = ShippingPriceCalculator.Calculate(new ShippingPricingRequest(shipment, type, level), rates);
+        return (shipment, new CounterTransactionLine(null, $"{level} {type.ToString().ToLowerInvariant()} {shipment.Id.Value} to {shipment.DestinationZoneCode.Value}", 1, price));
+    }
+
+    // Every fourth basket carries a money order; every second one of those is high-value and has a verified identity.
+    private static MoneyOrder HistoricalMoneyOrder(int index, Branch branch, CounterTransactionId transactionId)
+    {
+        var amount = new Money(index % 8 == 1 ? 1500m : 300m);
+        var order = new MoneyOrder(new($"MO-{index + 1:0000}"), branch.Code, amount, $"Synthetic Sender {index + 1:000}", $"Synthetic Recipient {index + 1:000}", SeedMoneyOrderPolicy.CalculateFee(amount), new(transactionId.Value));
+        if (order.RequiresVerification(SeedMoneyOrderPolicy.HighValueThreshold))
         {
-            var refused = new MoneyOrder(new($"MO-REFUSED-{branch.Code.Value}"), branch.Code, new(2000m), "Synthetic Sender", "Synthetic Recipient", SeedMoneyOrderPolicy.CalculateFee(new Money(2000m)), new($"TX-REFUSED-{branch.Code.Value}"));
-            refused.RecordIdentityVerification(new(refused.TransactionContextId, "Driving licence", MaskedIdentityDocumentReference.FromMaskedValue("****0000"), IdentityVerificationOutcome.Failed));
-            moneyOrders.Add(refused);
+            order.RecordIdentityVerification(new(order.TransactionContextId, "Passport", MaskedIdentityDocumentReference.FromMaskedValue("****4821"), IdentityVerificationOutcome.Verified));
         }
 
-        return (shipments, moneyOrders, transactions);
+        return order;
+    }
+
+    // Each branch's turned-away money order: the identity check failed, so it never reached a basket.
+    private static MoneyOrder RefusedMoneyOrder(Branch branch)
+    {
+        var refused = new MoneyOrder(new($"MO-REFUSED-{branch.Code.Value}"), branch.Code, new(2000m), "Synthetic Sender", "Synthetic Recipient", SeedMoneyOrderPolicy.CalculateFee(new Money(2000m)), new($"TX-REFUSED-{branch.Code.Value}"));
+        refused.RecordIdentityVerification(new(refused.TransactionContextId, "Driving licence", MaskedIdentityDocumentReference.FromMaskedValue("****0000"), IdentityVerificationOutcome.Failed));
+        return refused;
     }
 
     private sealed record DemoData(

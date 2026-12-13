@@ -404,6 +404,25 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public async Task An_invalid_stock_adjustment_is_a_400_validation_problem_and_changes_no_stock()
+    {
+        await using var factory = new AuthWebApplicationFactory();
+        await factory.SeedAsync();
+        using var manager = factory.CreateClient();
+        await SignInAsync(manager, "STF-MANAGER-01", AuthWebApplicationFactory.TestPassword);
+
+        // [InvalidModelResponse]: the global validation filter answers before the action runs (QUALITY-REPORT.md, S6967).
+        var response = await AdjustStockAsync(manager, "20000", "");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Delta", body, StringComparison.Ordinal);
+        Assert.Contains("Reason", body, StringComparison.Ordinal);
+        Assert.Equal(100, await factory.GetNorthBranchStockAsync());
+    }
+
+    [Fact]
     public async Task Checkout_post_with_several_retail_lines_redirects_and_reduces_stock()
     {
         await using var factory = new AuthWebApplicationFactory();

@@ -94,11 +94,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Events.OnValidatePrincipal = StaffCookieValidator.ValidateAsync;
         options.Events.OnRedirectToAccessDenied = AccessDeniedResponder.RespondAsync;
     });
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(AuthorizationPolicies.BranchManagerOnly, policy => policy.RequireRole("BranchManager"));
-    options.AddPolicy(AuthorizationPolicies.SameBranchOnly, policy => policy.RequireAuthenticatedUser().AddRequirements(new SameBranchRequirement()));
-});
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AuthorizationPolicies.BranchManagerOnly, policy => policy.RequireRole("BranchManager"))
+    .AddPolicy(AuthorizationPolicies.SameBranchOnly, policy => policy.RequireAuthenticatedUser().AddRequirements(new SameBranchRequirement()));
 builder.Services.AddSingleton<IAuthorizationHandler, SameBranchAuthorizationHandler>();
 
 // Local runtime folder for the data-protection key ring only; business data and the audit trail are in SQL Server.
@@ -219,6 +217,4 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
-app.Run();
-
-public partial class Program;
+await app.RunAsync();

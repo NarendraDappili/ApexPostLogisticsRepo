@@ -68,13 +68,7 @@ public sealed class DataChangeAuditInterceptor(
     {
         if (context is null) return;
         var tracker = context.ChangeTracker;
-        if (_pending.TryGetValue(context, out var previous))
-        {
-            // An earlier save of this context failed and is being repeated: its rows are rebuilt below, not doubled.
-            foreach (var stale in previous.Generated.Select(context.Entry).Where(entry => entry.State == EntityState.Added)) stale.State = EntityState.Detached;
-            _pending.Remove(context);
-        }
-
+        DiscardFailedSave(context);
         tracker.DetectChanges();
         var autoDetect = tracker.AutoDetectChangesEnabled;
         tracker.AutoDetectChangesEnabled = false;
@@ -140,6 +134,14 @@ public sealed class DataChangeAuditInterceptor(
         }
     }
 
+    // An earlier save of this context failed and is being repeated: its rows are rebuilt by Capture, not doubled.
+    private void DiscardFailedSave(DbContext context)
+    {
+        if (!_pending.TryGetValue(context, out var previous)) return;
+        foreach (var stale in previous.Generated.Select(context.Entry).Where(entry => entry.State == EntityState.Added)) stale.State = EntityState.Detached;
+        _pending.Remove(context);
+    }
+
     private void Log(DbContext? context)
     {
         if (context is null || !_pending.TryGetValue(context, out var saved)) return;
@@ -154,39 +156,38 @@ public sealed class DataChangeAuditInterceptor(
         var columns = new List<DataChangeColumn>();
         foreach (var property in entry.Properties.Concat(entry.ComplexProperties.SelectMany(complex => complex.Properties)))
         {
-            var metadata = property.Metadata;
-            if (SkippedProperties.Contains(metadata.Name) || IsSurrogate(metadata) || property.IsTemporary) continue;
-            var column = ColumnName(metadata, table);
-            string? oldValue = null, newValue = null;
-            switch (entry.State)
-            {
-                case EntityState.Added:
-                    newValue = Format(metadata, property.CurrentValue);
-                    if (newValue is null) continue;
-                    break;
-                case EntityState.Deleted:
-                    oldValue = Format(metadata, property.OriginalValue);
-                    if (oldValue is null) continue;
-                    break;
-                default:
-                    if (!property.IsModified) continue;
-                    oldValue = Format(metadata, property.OriginalValue);
-                    newValue = Format(metadata, property.CurrentValue);
-                    if (oldValue == newValue) continue;
-                    break;
-            }
-
-            if (SecretColumns.Contains(column))
-            {
-                oldValue = oldValue is null ? null : DataChangeColumn.Hidden;
-                newValue = newValue is null ? null : DataChangeColumn.Hidden;
-            }
-
-            columns.Add(new DataChangeColumn(column, oldValue, newValue));
+            if (IsAudited(property) && Change(entry.State, property, ColumnName(property.Metadata, table)) is { } change) columns.Add(change);
         }
 
         return columns;
     }
+
+    /// <summary>The audit columns, surrogate keys and values the database has not generated yet are never recorded.</summary>
+    private static bool IsAudited(PropertyEntry property) =>
+        !SkippedProperties.Contains(property.Metadata.Name) && !IsSurrogate(property.Metadata) && !property.IsTemporary;
+
+    /// <summary>
+    /// The column's change, or null when there is none to record. An insert has only a new value and a delete only an
+    /// old one; an update has both, and only if the property was modified. Equal sides (including both null) mean the
+    /// column did not change. A secret column keeps whether it had a value, never the value.
+    /// </summary>
+    private static DataChangeColumn? Change(EntityState state, PropertyEntry property, string column)
+    {
+        var metadata = property.Metadata;
+        var (oldValue, newValue) = state switch
+        {
+            EntityState.Added => (null, Format(metadata, property.CurrentValue)),
+            EntityState.Deleted => (Format(metadata, property.OriginalValue), null),
+            _ when property.IsModified => (Format(metadata, property.OriginalValue), Format(metadata, property.CurrentValue)),
+            _ => ((string?)null, (string?)null),
+        };
+        if (oldValue == newValue) return null;
+        return SecretColumns.Contains(column)
+            ? new DataChangeColumn(column, Hidden(oldValue), Hidden(newValue))
+            : new DataChangeColumn(column, oldValue, newValue);
+    }
+
+    private static string? Hidden(string? value) => value is null ? null : DataChangeColumn.Hidden;
 
     // A replaced owned value is a delete and an insert of the same columns; one column change says it better. A secret
     // that changed reads "(hidden)" on both sides, so it is kept: its real values were compared before they were hidden.

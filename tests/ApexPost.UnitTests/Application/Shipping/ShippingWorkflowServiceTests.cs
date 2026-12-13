@@ -50,6 +50,21 @@ public sealed class ShippingWorkflowServiceTests
         Assert.Null(await shipments.FindByIdAsync(new("SHIP-1")));
     }
 
+    [Theory]
+    [InlineData(99, 0, "The shipment type is not supported.")]
+    [InlineData(0, 99, "The service level is not supported.")]
+    public async Task Create_rejects_an_undefined_shipment_type_or_service_level_without_persisting(int type, int level, string message)
+    {
+        var shipments = new InMemoryShipmentRepository();
+        var service = CreateService(shipments, [Rate(ShipmentType.Parcel, ShippingServiceLevel.Standard, "ZONE-A", 10m, 5m)]);
+
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.CreateAsync(Request("SHIP-1", (ShipmentType)type, (ShippingServiceLevel)level, "ZONE-A", 1m)));
+
+        Assert.Equal("request", exception.ParamName);
+        Assert.StartsWith(message, exception.Message, StringComparison.Ordinal);
+        Assert.Null(await shipments.FindByIdAsync(new("SHIP-1")));
+    }
+
     [Fact]
     public async Task Create_rejects_an_unsupported_destination_or_service_rate()
     {
