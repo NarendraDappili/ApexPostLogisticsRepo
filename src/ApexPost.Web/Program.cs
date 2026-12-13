@@ -102,7 +102,11 @@ builder.Services.AddSingleton<IAuthorizationHandler, SameBranchAuthorizationHand
 // Local runtime folder for the data-protection key ring only; business data and the audit trail are in SQL Server.
 var configuredDataDirectory = builder.Configuration["ApexPost:DataDirectory"] ?? "App_Data";
 var dataDirectory = Path.IsPathRooted(configuredDataDirectory) ? configuredDataDirectory : Path.Combine(builder.Environment.ContentRootPath, configuredDataDirectory);
-builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "data-protection-keys")));
+// The keys sign the sign-in cookie and the antiforgery tokens: whoever can read them can forge a session. On Windows
+// they are encrypted at rest with DPAPI for the account the app runs as. On other systems the folder must be
+// protected by its permissions; a production host there would add a certificate or a key vault (SECURITY-FINDINGS.md).
+var dataProtection = builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "data-protection-keys")));
+if (OperatingSystem.IsWindows()) dataProtection.ProtectKeysWithDpapi();
 
 // SQL Server is the system of record. The connection string comes from user-secrets in Development
 // (dotnet user-secrets set "ConnectionStrings:ApexPostDb" "...") and from deployment configuration elsewhere.

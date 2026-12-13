@@ -750,6 +750,49 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public async Task A_stored_script_in_a_staff_name_is_shown_as_text_and_the_policy_forbids_inline_script()
+    {
+        // SECURITY-FINDINGS.md, XSS: stored input comes back HTML-encoded (Razor encodes every @ expression), and the
+        // CSP would block an inline script even if a view ever wrote one unencoded.
+        const string payload = "<script>alert('xss')</script><img src=x onerror=alert(1)>";
+        await using var factory = new AuthWebApplicationFactory();
+        await factory.SeedAsync();
+        using var admin = factory.CreateClient();
+        await SignInAsync(admin, "STF-ADMIN-01", AuthWebApplicationFactory.TestPassword);
+        var token = await GetAntiforgeryTokenAsync(admin, "/StaffAdmin/Create");
+        var created = await admin.PostAsync("/StaffAdmin/Create", new FormUrlEncodedContent([
+            new("__RequestVerificationToken", token), new("StaffId", "STF-XSS-01"), new("Name", payload),
+            new("Email", "xss.check@example.test"), new("Role", "0"), new("BranchCode", "BR-NORTH"), new("Password", "xss-check-password") ]));
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, created.StatusCode);
+
+        var list = await admin.GetAsync("/StaffAdmin");
+        var page = await list.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("<script>alert", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<img src=x", page, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;", page, StringComparison.Ordinal);
+        Assert.Contains("script-src 'self'", list.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task On_windows_the_data_protection_keys_are_encrypted_at_rest()
+    {
+        // SECURITY-FINDINGS.md, insecure storage: the key ring signs the sign-in cookie and the antiforgery tokens.
+        // DPAPI is a Windows API; on other systems the folder's permissions protect it (an accepted, documented risk).
+        if (!OperatingSystem.IsWindows()) return;
+        await using var factory = new AuthWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        // The login form's antiforgery token makes the app create its first key.
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/Account/Login")).StatusCode);
+
+        var key = File.ReadAllText(Assert.Single(Directory.GetFiles(Path.Combine(factory.DataDirectory, "data-protection-keys"), "key-*.xml")));
+        Assert.Contains("<encryptedSecret decryptorType=", key, StringComparison.Ordinal);
+        Assert.Contains("DpapiXmlDecryptor", key, StringComparison.Ordinal);
+        Assert.DoesNotContain("unencrypted form", key, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Administrator_can_add_and_close_a_branch()
     {
         await using var factory = new AuthWebApplicationFactory();
@@ -1103,6 +1146,9 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
     }
 
     public string DatabaseConnectionString => _database.ConnectionString;
+
+    /// <summary>This host's own runtime folder (ApexPost:DataDirectory), which holds the data-protection key ring.</summary>
+    public string DataDirectory => _dataDirectory;
 
     public new HttpClient CreateClient() => base.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
 

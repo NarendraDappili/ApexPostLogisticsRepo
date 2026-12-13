@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using ApexPost.Client;
 
 namespace ApexPost.Client.Consumer;
@@ -23,7 +24,7 @@ public sealed class ShipmentTour(IApexPostClient client, TimeProvider clock)
     /// <param name="cancellationToken">Stops the tour.</param>
     public async Task<int> RunAsync(TextWriter output, string? trackingNumber = null, string courierId = DefaultCourierId, CancellationToken cancellationToken = default)
     {
-        trackingNumber ??= $"APX-9{Random.Shared.Next(0, 10_000_000):D7}";
+        trackingNumber ??= $"APX-9{RandomNumberGenerator.GetInt32(0, 10_000_000):D7}";
         try
         {
             // 1. Create.

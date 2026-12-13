@@ -23,6 +23,12 @@ public sealed class ScreenEdgeCaseTests
         Assert.Contains("<strong>Request ID:</strong>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Exception", page, StringComparison.Ordinal);
         Assert.Contains("no-store", error.Headers.CacheControl?.ToString(), StringComparison.Ordinal);
+        // CA5395: the read-only pages answer GET only (SECURITY-FINDINGS.md).
+        foreach (var path in new[] { "/", "/Home/Privacy", "/Home/Error" })
+        {
+            using var posted = await visitor.PostAsync(path, new FormUrlEncodedContent([]));
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, posted.StatusCode);
+        }
     }
 
     [Fact]

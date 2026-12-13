@@ -15,7 +15,9 @@ public sealed class Pbkdf2PasswordHasher : IPasswordHasher
     private const string Algorithm = "PBKDF2-SHA256";
     private const int SaltSize = 16;
     private const int HashSize = 32;
-    public const int DefaultIterations = 210_000;
+    // OWASP Password Storage Cheat Sheet: 600,000 for PBKDF2-HMAC-SHA256 (210,000 is its figure for SHA-512).
+    // Hashes made with the earlier 210,000 still verify: each stored value carries its own count.
+    public const int DefaultIterations = 600_000;
     private readonly int _iterations;
 
     public Pbkdf2PasswordHasher(int iterations = DefaultIterations)
