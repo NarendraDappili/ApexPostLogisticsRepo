@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches: [ master ]
-  # Step PRs merge into a week branch first (week4-partA, week4/partB, week5-testing, ...), so they are checked on
+  # Step PRs merge into a week branch first (week4-partA, week4/partB, week5-testing, week6-security-admin, ...), so they are checked on
   # Linux before the week reaches master. A '*' never matches '/', so the naming styles need one pattern each.
   pull_request:
-    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*' ]
+    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*', 'week6-*' ]
 
 permissions:
   contents: read

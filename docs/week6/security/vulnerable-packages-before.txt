@@ -1,0 +1,45 @@
+  Determining projects to restore...
+E:\Project Folder\tests\ApexPost.Specs\ApexPost.Specs.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [E:\Project Folder\ApexPost.slnx]
+E:\Project Folder\tests\ApexPost.Api.IntegrationTests\ApexPost.Api.IntegrationTests.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [E:\Project Folder\ApexPost.slnx]
+E:\Project Folder\tests\ApexPost.UnitTests\ApexPost.UnitTests.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [E:\Project Folder\ApexPost.slnx]
+E:\Project Folder\src\ApexPost.Api\ApexPost.Api.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [E:\Project Folder\ApexPost.slnx]
+  All projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+Project `ApexPost.Api` has the following vulnerable packages
+   [net10.0]: 
+   Transitive Package                Resolved   Severity   Advisory URL                                     
+   > Microsoft.Bcl.Cryptography      10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
+The given project `ApexPost.Application` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client.Consumer` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Core` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline.Harness` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier` has no vulnerable packages given the current sources.
+The given project `ApexPost.Domain` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web` has no vulnerable packages given the current sources.
+Project `ApexPost.UnitTests` has the following vulnerable packages
+   [net10.0]: 
+   Transitive Package                Resolved   Severity   Advisory URL                                     
+   > Microsoft.Bcl.Cryptography      10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
+Project `ApexPost.Api.IntegrationTests` has the following vulnerable packages
+   [net10.0]: 
+   Transitive Package                Resolved   Severity   Advisory URL                                     
+   > Microsoft.Bcl.Cryptography      10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
+The given project `ApexPost.Courier.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web.IntegrationTests` has no vulnerable packages given the current sources.
+Project `ApexPost.Specs` has the following vulnerable packages
+   [net10.0]: 
+   Transitive Package                Resolved   Severity   Advisory URL                                     
+   > Microsoft.Bcl.Cryptography      10.0.2     High       https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+
