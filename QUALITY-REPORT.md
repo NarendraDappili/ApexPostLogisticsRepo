@@ -77,14 +77,120 @@ The screenshot is from a re-run of 5.0 on 13 December, after the gate "Apex" (§
 - **SonarQube Community does not scan dependencies.** NuGet's audit found the one dependency vulnerability of this baseline, a transitive `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145), which broke the zero-warning build. It is recorded and fixed under A2 in SECURITY-FINDINGS.md.
 - The project's history also holds an earlier trial analysis (version "not provided", run while the server was being set up, without a build or tests). It is not the baseline.
 
-## 2. Quality gate
+## 2. Quality gate and quality profile
 
-*Step S2.*
+### The gate "Apex"
+
+The gate is created, and kept in step with this table, by [scripts/sonar/New-QualityGate.ps1](scripts/sonar/New-QualityGate.ps1). Running it again changes nothing.
+
+| Condition | Fails when | Why |
+|---|---|---|
+| New issues (`new_violations`) | more than 0 | Stricter than the brief's "no new Critical or Blocker issues": new code adds no issue of any severity. |
+| New security hotspots reviewed | below 100 % | Every hotspot in new code is reviewed (safe, fixed or acknowledged) before the gate passes. |
+| Duplicated lines on new code | above 3 % | New code is not copied and pasted. |
+| Coverage on new code | below 80 % | New code is tested. The brief asks for at least 70 %; Week 5 has 96.7 % line coverage, so 80 % is a fair bar. |
+| Coverage (overall) | below 90 % | The one condition on all code: the 92.1 % Week 5 reached must not erode. |
+
+**Why mostly new code.** A gate on overall numbers either blocks every change because of old issues, or is set so loose that it never fails. A gate on new code asks one thing of each change: leave the code you touched clean. The overall coverage condition is the exception, because that level was earned in Week 5 and is cheap to lose.
+
+**How it was set.** The gate was first made by hand in the SonarQube UI with an overall coverage of 95 %. The baseline failed it at 92.1 %: overall coverage combines lines (96.7 %) and branches (82.0 %), and closing the branch gap is test work, not a gate setting. The limit was lowered to 90 %, which leaves room for a refactor's few untested lines but not for real erosion. The script now records the result.
+
+### The profile "ApexPost way"
+
+In SonarQube 26.x the default C# profile is **"Sonar way core"** (121 rules). It does **not** contain rule S3776, *Cognitive Complexity of methods should not be too high*. Only the larger "extended" and "comprehensive" profiles do. So the baseline's "no S3776 issue" meant the rule never ran.
+
+[scripts/sonar/New-QualityProfile.ps1](scripts/sonar/New-QualityProfile.ps1) creates "ApexPost way": a copy of Sonar way core plus S3776 at SonarSource's own threshold of **15** (122 rules). It assigns the profile to the project. Built-in profiles cannot be edited, hence the copy. The threshold is not lowered: a method is "too complex" by the standard definition.
+
+To compare like with like, the unchanged 5.0 code was analysed again with the new profile before any fix (export [baseline-apexpost-way](docs/week6/sonar/baseline-apexpost-way/summary.md)).
 
 ## 3. Fixes
 
-*Step S2.*
+The starting point is the baseline measured with "ApexPost way": **104 issues** (1 vulnerability, 103 code smells; technical debt 237 min). That is the 97 of §1 plus the 7 methods S3776 now reports. Every fix keeps the whole suite green, and every fix that changes behaviour has a test that fails without it.
+
+### Every Blocker and Critical issue
+
+| Severity, rule | Where | Decision | Evidence |
+|---|---|---|---|
+| Blocker vulnerability, S6418 hard-coded secret | `ApexPostDesignTimeDbContextFactory.cs:17` | **False positive.** `WebUserSecretsId` is the UserSecretsId of ApexPost.Web (the same GUID as in `ApexPost.Web.csproj`), the name of the folder that holds a developer's local secrets file. It grants nothing; the secret itself stays in that file, outside the repository. | Marked in SonarQube with this reason by [Resolve-FalsePositives.ps1](scripts/sonar/Resolve-FalsePositives.ps1) |
+| Blocker, S2699 test without assertion | `DemoSeedHostedServiceTests.Stopping_the_seeder_does_nothing` | **Fixed.** The test now proves what its name says: stopping completes at once, opens no database scope and logs nothing. | the test itself |
+| Critical, S6967 ModelState not checked | `MoneyOrdersController.Verify` (POST) | **Fixed.** The global validation filter re-showed an invalid form itself, which skipped the action's own redisplay: the order's transaction, amount, fee and total were missing from the page. The action is now `[HandlesInvalidModel]` and checks `ModelState.IsValid` itself, reloading the order summary as its other error path does. The document number is still never echoed. | `An_incomplete_verification_form_is_shown_again_with_the_order_details_and_without_the_number` fails without the fix |
+| Critical, S6967 (×2) | `CatalogueController.RevisePrices`, `AdjustStock` | **False positive.** Both are `[InvalidModelResponse]`: the global `ValidationActionFilter` (Order −1000, on every MVC action) answers an invalid model with 400 ValidationProblemDetails before the action body runs, so a check inside could never be reached. SonarQube does not see filters. | `An_invalid_price_revision_is_a_400_validation_problem_not_a_server_error`; new: `An_invalid_stock_adjustment_is_a_400_validation_problem_and_changes_no_stock` |
+| Critical, S3776 cognitive complexity (×7) | see the next table | **Fixed**, all seven. | the existing tests of each method, unchanged and green |
+
+### Cognitive complexity (S3776, threshold 15)
+
+Each method was over 15 because one method did two jobs: a loop plus the detailed decision about one item. In each case that decision moved into a small, named method. No behaviour changed, so the tests that already covered these methods are the proof: they were not edited and still pass.
+
+| Method | Before | What moved out |
+|---|---|---|
+| `DataChangeAuditInterceptor.Columns` | **26** | `IsAudited` (which properties are recorded) and `Change` (the column's old and new value). The three "nothing to record" cases (an insert with no value, a delete with no value, an update that changed nothing) became one test: both sides equal. |
+| `DemoDataSeeder.CreateHistory` | 20 | `HistoricalShipment`, `HistoricalMoneyOrder`, `RefusedMoneyOrder` |
+| `OpeningHoursSchedule.ToText` | 19 | The nested if/else became `Groups()`, a flat list of (days, times) groups. |
+| `OutboxService.Apply` | 19 | `TryMarkStoredCopy`: marking one scan, with its three "leave it as it is" cases |
+| `OpeningHoursSchedule.TryParse` | 18 | `ParseSegment` and `TryParseTime` |
+| `ApiShipmentUploader.UploadAsync` | 18 | `UploadBatchAsync` (one shipment's request and its four answers) and `Outcomes` |
+| `DataChangeAuditInterceptor.Capture` | 16 | `DiscardFailedSave` |
+
+### Code smells
+
+| Rule | Count | Fix |
+|---|---|---|
+| S6966 await the async version | 25 | `await app.RunAsync()` in the API and Web hosts; `await ...WriteLineAsync` in the async methods of the courier harness and console hosts. |
+| CA2208 wrong parameter name | 4 | `nameof(request.Amount)` named a property, not a parameter. Now `nameof(request)` with a message that says what is wrong. Users see the same text as before, because `ExceptionProblemMapping` strips the parameter name. One new unit test per guard. |
+| CA1512 use the throw helper | 1 | `ArgumentOutOfRangeException.ThrowIfNegative(rate)` in `FixedRateTaxPolicy`, with a test. |
+| CA1861 constant array argument | 5 | `static readonly` arrays instead of a new array on every call. |
+| CA1859 concrete types | 5 | The seeder's private methods take the arrays they are always given; `GetSafeRouteValues` returns its `Dictionary`. |
+| xUnit2032 ambiguous `IsAssignableFrom` | 4 | `Assert.IsType<T>(value, exactMatch: false)`. |
+| ASP0027 unnecessary `public partial class Program` | 2 | Removed. Since .NET 10 the web SDK generates it, and WebApplicationFactory still finds it. |
+| ASP0025 use `AddAuthorizationBuilder` | 1 | Done; the same two policies. |
+
+### Not changed, and why
+
+No rule was switched off and nothing is suppressed in code. These issues are left open on purpose:
+
+| Rule | Count | Why it stays |
+|---|---|---|
+| CA1873 potentially expensive logging argument | 22 | Arguments such as `batch.Count` or an ID are cheap. The real fix, source-generated `LoggerMessage` methods throughout, is worth doing with the structured logging of A5 (Serilog). |
+| SYSLIB1045 use `GeneratedRegex` | 12 | All in test code, where a regex runs a handful of times. Production code already uses `GeneratedRegex`. |
+| S6964 value-type property can be under-posted | 9 | Reviewed one by one. Five are on `MoneyOrderSummaryViewModel`, a display-only record that is never bound from a request. The other four are enums (`PaymentMethod`, `ShipmentType`, `ServiceLevel`, the staff form's `Role`): the forms always post them from a select list, and a crafted request that leaves one out binds value 0, which is the most basic choice of each (`Cash`, `Letter`, `Standard`, `CounterClerk`, the lowest role). Leaving a field out can therefore never raise a privilege or a price. |
+| CA1822 could be static | 2 | Reqnroll driver methods, called through the injected driver instance. |
 
 ## 4. After the fixes
 
-*Step S2, and the final run in S13.*
+Analysed on 13 December 2026 as version **6.0**, with the gate "Apex" and the profile "ApexPost way". The full export is [docs/week6/sonar/after-fixes/](docs/week6/sonar/after-fixes/summary.md).
+
+![SonarQube overview after the fixes](docs/week6/screenshots/sonar-dashboard-after.png)
+
+![The quality gate "Apex" passing on the new code](docs/week6/screenshots/sonar-quality-gate-after.png)
+
+**Before and after.** The "before" column is the same 5.0 code measured with the same profile, so the two columns compare like with like.
+
+| Measure | Before (5.0) | After (6.0) | Change |
+|---|---|---|---|
+| Quality gate "Apex" | Passed (no new code to judge) | **Passed**, on 320 new lines | |
+| Bugs | 0 (A) | 0 (A) | |
+| Vulnerabilities | 1 (security **E**) | **0 (security A)** | false positive resolved with its reason |
+| Security hotspots | 0 | 0 | |
+| Code smells | 103 | **45** | −58 |
+| Blocker / Critical issues | 2 / 10 | **0 / 0** | every one fixed or justified |
+| Methods over cognitive complexity 15 | 7 | **0** | |
+| Cognitive complexity (all code) | 1,200 | 1,160 | −40 |
+| Technical debt | 237 min | **45 min** | −81 % |
+| Debt ratio | 0.1 % | 0.0 % | |
+| Coverage | 92.1 % (lines 96.7 %, branches 82.0 %) | 92.1 % (lines 96.6 %, branches 82.1 %) | held |
+| Duplications | 2.1 % | 2.0 % | |
+| Tests imported (all pass) | 1,300 | 1,308 | +8 new tests |
+
+**New code (the gate's view).**
+
+| Condition | Limit | Actual | Status |
+|---|---|---|---|
+| New issues | 0 | 0 | OK |
+| Coverage on new code | ≥ 80 % | 88.6 % | OK |
+| Duplicated lines on new code | ≤ 3 % | 0.0 % | OK |
+| New security hotspots reviewed | 100 % | none in new code | OK |
+| Coverage (overall) | ≥ 90 % | 92.1 % | OK |
+
+The remaining 45 issues are exactly the four rules §3 leaves open on purpose (CA1873 22, SYSLIB1045 12, S6964 9, CA1822 2). None is a bug, a vulnerability or a Blocker/Critical issue. All 23 Reqnroll scenarios still pass as well; they are not in the imported count (see §1).
+
+*The final run of the week (S13) re-checks this table.*

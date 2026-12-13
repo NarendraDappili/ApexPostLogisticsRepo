@@ -18,6 +18,8 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | File | Shows |
 |---|---|
 | [sonar/baseline/summary.md](sonar/baseline/summary.md) | The SonarQube baseline (version 5.0) in numbers; the JSON files next to it hold every issue |
+| [sonar/baseline-apexpost-way/summary.md](sonar/baseline-apexpost-way/summary.md) | The same 5.0 code measured with the profile "ApexPost way" (adds cognitive complexity): the "before" column of the comparison |
+| [sonar/after-fixes/summary.md](sonar/after-fixes/summary.md) | Version 6.0 after the S2 fixes: the gate "Apex" passes on the new code |
 | [security/vulnerable-packages-before.txt](security/vulnerable-packages-before.txt) | `dotnet list package --vulnerable --include-transitive` before the fix: `Microsoft.Bcl.Cryptography` 10.0.2 (high, CVE-2026-128145) in four projects |
 | [security/vulnerable-packages-after.txt](security/vulnerable-packages-after.txt) | The same command after pinning 10.0.16: no vulnerable package in any of the 18 projects |
 
@@ -26,6 +28,8 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | File | Shows |
 |---|---|
 | `screenshots/sonar-dashboard-before.png` | The SonarQube overview of the baseline (version 5.0), before any fix |
+| `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
+| `screenshots/sonar-quality-gate-after.png` | The quality gate "Apex" passing on the new code, with its conditions |
 
 ## What is never committed here
 
