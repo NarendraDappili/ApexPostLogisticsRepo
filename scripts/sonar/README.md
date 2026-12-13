@@ -32,12 +32,20 @@ These scripts run a local SonarQube Community analysis of the whole solution, in
    ```
 
    This switches to Standard Experience (bugs, vulnerabilities, code smells), creates the project `ApexPost_Project`, and sets its new code period to "previous version".
+6. Create the quality gate and the quality profile, and assign them to the project:
+
+   ```powershell
+   .\scripts\sonar\New-QualityGate.ps1      # the gate "Apex" (QUALITY-REPORT.md section 2)
+   .\scripts\sonar\New-QualityProfile.ps1   # "ApexPost way": Sonar way core plus cognitive complexity (S3776, threshold 15)
+   ```
+
+   Both scripts are safe to run again. They take effect at the next analysis.
 
 ## Each analysis
 
 ```powershell
-.\scripts\sonar\Invoke-SonarAnalysis.ps1 -Version 5.0     # the baseline: the code as Week 5 left it (run once)
-.\scripts\sonar\Export-SonarReport.ps1 -Name baseline
+.\scripts\sonar\Invoke-SonarAnalysis.ps1 -Version 5.0     # the baseline: the code as Week 5 left it
+.\scripts\sonar\Export-SonarReport.ps1 -Name baseline     # with the default profile; with "ApexPost way": baseline-apexpost-way
 
 .\scripts\sonar\Invoke-SonarAnalysis.ps1 -Version 6.0     # every analysis after Week 6 changes
 .\scripts\sonar\Export-SonarReport.ps1 -Name after-fixes  # or: final
