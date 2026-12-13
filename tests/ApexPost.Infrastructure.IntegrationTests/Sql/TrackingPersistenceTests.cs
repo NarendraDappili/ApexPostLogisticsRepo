@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Application.Abstractions;
 using ApexPost.Application.Tracking;
 using ApexPost.Domain.Entities;
@@ -347,6 +348,9 @@ public sealed class TrackingPersistenceTests(SqlServerTestDatabase database)
     private static TrackedShipment Shipment(string trackingNumber, string city = "Portside", decimal weightKg = 5m) =>
         new(new TrackingNumber(trackingNumber), new Recipient("Ama Mensah", "+44 20 7946 0000", "12 Harbour Road", city), weightKg);
 
+    // CA2100 does not apply: the SQL is a script from the repository or DDL built from a test-generated user name.
+    // DDL identifiers cannot be SQL parameters, and nothing here comes from a request (SECURITY-FINDINGS.md).
+    [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Test-only SQL from the repository or test-generated names; no request input.")]
     private static async Task ExecuteAsync(SqlConnection connection, string sql)
     {
         await using var command = new SqlCommand(sql, connection);
