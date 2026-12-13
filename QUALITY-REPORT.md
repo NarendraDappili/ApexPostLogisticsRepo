@@ -36,9 +36,11 @@ Analysed on 12 December 2026 as project version **5.0**: the code exactly as Wee
 
 ![SonarQube overview of the baseline](docs/week6/screenshots/sonar-dashboard-before.png)
 
+The screenshot is from a re-run of 5.0 on 13 December, after the gate "Apex" (§2) was assigned. Apart from the gate, its numbers are identical to the exported baseline. The only code difference is the package pin from §1's last observation, which changes no measure.
+
 | Measure | Baseline |
 |---|---|
-| Quality gate | **Passed** (built-in "Sonar way") |
+| Quality gate | **Passed**: built-in "Sonar way" at export; custom "Apex" in the re-run (overall coverage 92.1 % ≥ 90 %, no new issues) |
 | Bugs | 0 (reliability **A**) |
 | Vulnerabilities | 1 (security **E**, because the one vulnerability is rated Blocker) |
 | Security hotspots | 0 |
@@ -68,7 +70,7 @@ Analysed on 12 December 2026 as project version **5.0**: the code exactly as Wee
 | Critical (code smell) | S6967 (same rule) | `src/ApexPost.Web/Controllers/MoneyOrdersController.cs:64` | (same) |
 
 **What the baseline says:**
-- **Passing the built-in gate proves nothing yet.** "Sonar way" only judges new code, and the baseline has none. That is why §2 defines a gate of our own.
+- **Passing the built-in gate proves nothing yet.** "Sonar way" only judges new code, and the baseline has none. That is why §2 defines a gate of our own, "Apex", which also checks overall coverage (at least 90 %).
 - **The coverage agrees with Week 5.** SonarQube's line coverage (96.7 %, from coverlet) matches Week 5's 96.6 % (from the Microsoft collector). The overall 92.1 % is lower because SonarQube also counts branches (82.0 %).
 - **The 23 Reqnroll scenarios** ran and passed but are not among the 1,300 imported tests. Their test methods live in the generated `*.feature.cs` files, which are excluded, so SonarQube has no source file to attach the results to.
 - **No method is over the cognitive complexity threshold** (S3776, 15 per method). The most complex methods are found in §3 another way.
