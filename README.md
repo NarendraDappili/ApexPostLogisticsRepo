@@ -424,7 +424,7 @@ dotnet run --project src/ApexPost.Api --launch-profile https       # https://loc
 dotnet run --project src/ApexPost.Admin --launch-profile https     # https://localhost:7249
 ```
 
-The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. A full guide comes with the admin screens (S9).
+The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. **Screens:** a dashboard with the count of shipments per status; the shipments list with status and city filters, paging and "open by tracking number"; each shipment's details with its scan history; and forms to create, edit and delete a shipment (delete asks first). The status is not set here: it changes as couriers scan the parcel. Every refusal from the API is shown in plain words: a form's errors next to their fields, and 403, 404 and 409 with the API's reason. A full guide, ADMIN-PANEL.md, comes in S9.
 
 ## Tests
 

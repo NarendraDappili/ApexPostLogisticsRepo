@@ -1,0 +1,49 @@
+@* Puts the API's validation errors (ValidationProblemDetails, keyed by JSON field names such as "recipientName") next
+   to the form's own inputs, as if the form had found them. A message goes away when its field is edited. *@
+@implements IDisposable
+
+@code {
+    private ValidationMessageStore? _messages;
+    private EditContext? _context;
+
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    [Parameter]
+    public ApiError? Error { get; set; }
+
+    /// <summary>The JSON names of the fields this form has an input for.</summary>
+    public static IReadOnlyCollection<string> FieldsOf(object model) =>
+        [.. model.GetType().GetProperties().Select(property => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(property.Name))];
+
+    protected override void OnParametersSet()
+    {
+        if (CurrentEditContext is null) throw new InvalidOperationException($"{nameof(ServerValidation)} must be inside an EditForm.");
+        if (!ReferenceEquals(_context, CurrentEditContext))
+        {
+            if (_context is not null) _context.OnFieldChanged -= ClearField;
+            _context = CurrentEditContext;
+            _messages = new ValidationMessageStore(_context);
+            _context.OnFieldChanged += ClearField;
+        }
+
+        _messages!.Clear();
+        if (Error is not null)
+        {
+            var properties = _context.Model.GetType().GetProperties().ToDictionary(property => property.Name, StringComparer.OrdinalIgnoreCase);
+            foreach (var (field, errors) in Error.FieldErrors)
+            {
+                if (properties.TryGetValue(field, out var property)) _messages.Add(_context.Field(property.Name), errors);
+            }
+        }
+
+        _context.NotifyValidationStateChanged();
+    }
+
+    private void ClearField(object? sender, FieldChangedEventArgs args) => _messages?.Clear(args.FieldIdentifier);
+
+    public void Dispose()
+    {
+        if (_context is not null) _context.OnFieldChanged -= ClearField;
+    }
+}

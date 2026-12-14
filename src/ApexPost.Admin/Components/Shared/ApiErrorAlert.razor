@@ -1,0 +1,37 @@
+@* Shows an API failure (ApiError): a title in plain words, the API's explanation, the errors of fields the page has no
+   input for, and the reference to quote. role="alert" makes a screen reader announce it. *@
+@if (Error is not null)
+{
+    <div class="alert @(Error.Status is 403 or 404 ? "alert-warning" : "alert-danger")" role="alert" data-status="@(Error.Status?.ToString() ?? "network")">
+        <strong>@Error.Title</strong>
+        @if (!string.IsNullOrWhiteSpace(Error.Detail))
+        {
+            <div>@Error.Detail</div>
+        }
+        @if (OtherFieldErrors.Count > 0)
+        {
+            <ul class="mb-0 mt-1">
+                @foreach (var message in OtherFieldErrors)
+                {
+                    <li>@message</li>
+                }
+            </ul>
+        }
+        @if (!string.IsNullOrEmpty(Error.TraceId))
+        {
+            <div class="small mt-1">Reference: <code>@Error.TraceId</code></div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public ApiError? Error { get; set; }
+
+    /// <summary>The fields whose errors a form shows next to its inputs (JSON names); the rest are listed here.</summary>
+    [Parameter]
+    public IReadOnlyCollection<string> FieldsShownByForm { get; set; } = [];
+
+    private List<string> OtherFieldErrors => Error is null ? [] :
+        [.. Error.FieldErrors.Where(entry => !FieldsShownByForm.Contains(entry.Key, StringComparer.OrdinalIgnoreCase)).SelectMany(entry => entry.Value)];
+}

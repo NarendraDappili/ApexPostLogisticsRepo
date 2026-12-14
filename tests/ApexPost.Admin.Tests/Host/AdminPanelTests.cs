@@ -74,11 +74,13 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, home.StatusCode);
         var page = await home.Content.ReadAsStringAsync();
-        Assert.Contains($"<strong id=\"shipment-count\">{StubApi.ShipmentCount}</strong>", page, StringComparison.Ordinal);
+        Assert.Contains($"id=\"count-total\">{StubApi.ShipmentCount}<", page, StringComparison.Ordinal);
         Assert.Contains("Signed in as <strong>back.office.test</strong>", page, StringComparison.Ordinal);
         Assert.DoesNotContain(token, page, StringComparison.Ordinal);
-        var listed = Assert.Single(_host.Api.Requests, request => request.Uri.AbsolutePath == "/api/v2/shipments");
-        Assert.Equal("Bearer " + token, listed.Authorization);
+        // The dashboard asks for the total and for each of the six statuses, every time with the admin's own token.
+        var listed = _host.Api.Requests.Where(request => request.Uri.AbsolutePath == "/api/v2/shipments").ToList();
+        Assert.Equal(7, listed.Count);
+        Assert.All(listed, request => Assert.Equal("Bearer " + token, request.Authorization));
     }
 
     [Fact]
@@ -187,6 +189,37 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
         Assert.Contains(SetCookies(expired), header => IsDeleted(header));
         using var again = await browser.GetAsync("/");
         Assert.Equal("/login", Location(again));
+    }
+
+    [Theory]
+    [InlineData("/shipments", "/login?returnUrl=%2Fshipments")]
+    [InlineData("/shipments?status=Delivered", "/login?returnUrl=%2Fshipments%3Fstatus%3DDelivered")]
+    [InlineData("/shipments/new", "/login?returnUrl=%2Fshipments%2Fnew")]
+    [InlineData("/shipments/APX-24000001", "/login?returnUrl=%2Fshipments%2FAPX-24000001")]
+    [InlineData("/shipments/APX-24000001/edit", "/login?returnUrl=%2Fshipments%2FAPX-24000001%2Fedit")]
+    public async Task Every_admin_page_sends_an_anonymous_visitor_to_sign_in_without_calling_the_api(string path, string expected)
+    {
+        using var browser = _host.CreateBrowser();
+
+        using var response = await browser.GetAsync(path);
+
+        Assert.Equal((HttpStatusCode.Redirect, expected), (response.StatusCode, Location(response)));
+        Assert.Empty(_host.Api.Requests);
+    }
+
+    [Fact]
+    public async Task A_failed_sign_in_after_signing_out_shows_only_the_error()
+    {
+        using var browser = _host.CreateBrowser();
+        const string path = "/login?signedOut=true";
+        var token = AntiforgeryField().Match(await browser.GetStringAsync(path)).Groups[1].Value;
+
+        using var refused = await browser.PostAsync(path, new FormUrlEncodedContent([
+            new("_handler", "login"), new("__RequestVerificationToken", token), new("Input.UserName", TestTokens.AdminUserName), new("Input.Password", WrongPassword)]));
+
+        var page = await refused.Content.ReadAsStringAsync();
+        Assert.Equal(AdminSignIn.Refused, Alert(page));
+        Assert.DoesNotContain("You have signed out.", page, StringComparison.Ordinal);
     }
 
     [Fact]

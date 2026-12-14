@@ -4,30 +4,68 @@
 @inherits AdminPage
 @inject IApexPostClient Api
 
-<PageTitle>ApexPost admin</PageTitle>
+<PageTitle>Dashboard · ApexPost admin</PageTitle>
 
-<h1>ApexPost admin</h1>
+<h1>Dashboard</h1>
 
 <AuthorizeView>
-    <p>Signed in as <strong>@context.User.Identity?.Name</strong>. Your session ends at @(AdminClaims.ExpiresAt(context.User)?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)) UTC.</p>
+    <p class="text-body-secondary">Signed in as <strong>@context.User.Identity?.Name</strong>. Your session ends at @(AdminClaims.ExpiresAt(context.User)?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)) UTC.</p>
 </AuthorizeView>
 
-@if (_shipments is null)
+<ApiErrorAlert Error="Error" />
+
+@if (_counts is null)
 {
-    <p>Loading…</p>
+    @if (Error is null)
+    {
+        <p>Loading…</p>
+    }
 }
 else
 {
-    <p>Shipments: <strong id="shipment-count">@_shipments</strong></p>
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        <div class="col">
+            <a class="card h-100 text-decoration-none" href="/shipments">
+                <div class="card-body">
+                    <div class="text-body-secondary">All shipments</div>
+                    <div class="fs-2 fw-semibold" id="count-total">@_total</div>
+                </div>
+            </a>
+        </div>
+        @foreach (var status in ShipmentStatuses.All)
+        {
+            <div class="col">
+                <a class="card h-100 text-decoration-none" href="@($"/shipments?status={status}")">
+                    <div class="card-body">
+                        <div><StatusBadge Status="status" /></div>
+                        <div class="fs-2 fw-semibold" id="@($"count-{status}")">@_counts[status]</div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+    <a class="btn btn-primary" href="/shipments/new">New shipment</a>
 }
 
 @code {
-    private int? _shipments;
+    private int? _total;
+    private Dictionary<TrackingStatus, int>? _counts;
 
     protected override async Task OnInitializedAsync()
     {
-        // The API answers with the admin's own token; a 401 here means the session is over (AdminPage).
-        var page = await CallApiAsync(cancellationToken => Api.ListShipmentsAsync(page: 1, pageSize: 1, cancellationToken: cancellationToken));
-        _shipments = page?.TotalCount;
+        // One page of one item per status: the API's totalCount is the count. Seven small requests, sent together.
+        var counts = await CallApiAsync(async cancellationToken =>
+        {
+            var total = Api.ListShipmentsAsync(page: 1, pageSize: 1, cancellationToken: cancellationToken);
+            var byStatus = ShipmentStatuses.All.ToDictionary(status => status,
+                status => Api.ListShipmentsAsync(page: 1, pageSize: 1, status: status, cancellationToken: cancellationToken));
+            await Task.WhenAll(byStatus.Values.Append(total));
+            return (Total: total.Result.TotalCount, ByStatus: byStatus.ToDictionary(entry => entry.Key, entry => entry.Value.Result.TotalCount));
+        });
+        if (Error is null && counts.ByStatus is not null)
+        {
+            _total = counts.Total;
+            _counts = counts.ByStatus;
+        }
     }
 }
