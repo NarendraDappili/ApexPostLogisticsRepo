@@ -44,6 +44,12 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 |---|---|
 | [../../tools/observability/docker-compose.yml](../../tools/observability/docker-compose.yml) | The Aspire Dashboard used locally: UI on 18888, OTLP on 4317 (gRPC) and 4318 (HTTP), bound to 127.0.0.1. How to run it is in OBSERVABILITY.md §7.1 |
 
+## Admin panel
+
+| File | Shows |
+|---|---|
+| [admin/live-check-s7.md](admin/live-check-s7.md) | S7 in a real browser (headless Edge) against the real API: sign-in, the interactive page calling the API with the admin's token, sign-out, a tampered cookie and a refused token both ending in "Your session has expired", and no password or token in any log |
+
 ## Screenshots
 
 | File | Shows |
@@ -56,6 +62,9 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/obs-trace.png` | One trace in the Aspire Dashboard from the courier app through the API to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
 | `screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram in the dashboard |
 | `screenshots/obs-trace-logs.png` | The structured logs of the same trace ID, next to the console line ending in `trace=<the same ID>` |
+| `screenshots/admin-login.png` | The admin panel's sign-in page after a wrong password: the one generic message, and the password field empty |
+| `screenshots/admin-home.png` | The panel signed in: "Signed in as", the session's end time, the shipment count from the API, and Sign out |
+| `screenshots/admin-session-expired.png` | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
 
 ## What is never committed here
 

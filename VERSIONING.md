@@ -53,6 +53,7 @@ A new response field counts as non-breaking because clients are expected to igno
 | 6 | The requests do not change: create, replace, status change and scan upload take the same bodies and query parameters, with enums as names or numbers | Non-breaking (no change) | A v1 client's requests work unchanged against v2. Only its reading of responses has to change. |
 | 7 | Errors do not change: the same status codes and the same ProblemDetails bodies | Non-breaking (no change) | |
 | 8 | v2 adds a read-only partner route, `GET /api/v2/partner/shipments/{trackingNumber}`, which takes an `X-Api-Key` header (Part D) | Non-breaking | A new operation; nothing a v1 client calls changes. It is not added to v1, because v1 is deprecated and gets no new features. |
+| 9 | v2 adds the admin sign-in, `POST /api/v2/auth/token`: a user name and password in, a one-hour Admin token out, open to callers without a token (Week 6, B1) | Non-breaking | A new operation, with an empty security requirement in the document so a client sends no token to it. Not in v1, for the reason in row 8; the Week 6 plan's draft said `/api/v1/auth/token`, and was changed for that reason. |
 
 ### Changes inside v1 since Part B
 

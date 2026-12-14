@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    The admin panel (Week 6, Part B): a Blazor Web App, static server rendering plus Interactive Server (ADMIN-PANEL.md).
+    It reaches the data only through the API, with the typed client generated from contracts/v2.json (ApexPost.Client):
+    no reference to EF Core, ApexPost.Infrastructure or SqlClient. Bootstrap comes from the template, the stylesheet
+    only (wwwroot/lib/bootstrap/dist/css/bootstrap.min.css, MIT).
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+    <ProjectReference Include="..\ApexPost.Observability\ApexPost.Observability.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApexPost.Admin.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- NavigationManager.NavigateTo during static rendering ends the response instead of throwing. -->
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+</Project>

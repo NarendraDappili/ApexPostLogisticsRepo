@@ -59,6 +59,12 @@ builder.Services.AddApexPostOpenApi();
 builder.Services.AddApexPostAuthentication(builder.Configuration);
 // The partner route takes an API key instead (PartnerApi:Keys, user-secrets in Development; SECURITY.md).
 builder.Services.AddPartnerApiKeys(builder.Configuration);
+// Week 6, B1: the admin panel's sign-in, POST /api/v2/auth/token. The accounts are user names with PBKDF2 password
+// hashes (AdminAccounts:Accounts, user-secrets in Development); the tokens are signed like every other bearer token;
+// the attempts per client address are rate limited.
+builder.Services.AddAdminAccounts(builder.Configuration);
+builder.Services.AddSingleton<AccessTokenIssuer>();
+builder.Services.AddSignInRateLimit(builder.Configuration);
 // Transport security (SECURITY.md). Outside Development a plain-HTTP request is redirected with 308, which keeps the
 // method and body and tells the client to use the https URL from now on; Development keeps the default 307. HSTS
 // tells browsers to use HTTPS only for a year. No includeSubDomains or preload: those commit every subdomain and
@@ -70,6 +76,8 @@ builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 var app = builder.Build();
 // Read the partner keys now, so a malformed key stops the start rather than the first partner request.
 _ = app.Services.GetRequiredService<PartnerApiKeys>();
+// The same for the admin accounts: a plain password where a hash belongs stops the start, with its reason.
+_ = app.Services.GetRequiredService<AdminAccounts>();
 // Before everything else: the correlation ID, then one structured event per request, which sees the final status
 // code, including the one the exception handler below sets.
 app.UseApexPostRequestLogging();
@@ -91,6 +99,8 @@ app.UseHttpsRedirection();
 // must come after it, so the rewritten path is the one matched.
 app.UseRewriter(new RewriteOptions().AddRewrite("^api/shipments(/.*)?$", "api/v1/shipments$1", skipRemainingRules: true));
 app.UseRouting();
+// After routing, so it knows which endpoint asked for a limit ([EnableRateLimiting] on the admin sign-in).
+app.UseRateLimiter();
 // Mapping an endpoint adds no middleware, so the endpoints below still run after authentication and authorization,
 // which come last before them.
 // A probe for the hosting platform, not part of the client contract, so it stays out of the OpenAPI document (and

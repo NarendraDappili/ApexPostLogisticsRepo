@@ -405,6 +405,27 @@ Every retry and circuit change is logged. **[RESILIENCE.md](RESILIENCE.md)** giv
 
 Its README is also a step-by-step script for the 3–5 minute video: login, scans in airplane mode, automatic sync, 401 and 403, and the circuit breaker opening and recovering. [docs/screenshots/README.md](docs/screenshots/README.md) maps every Week 4 requirement to its picture.
 
+## Admin panel (Week 6)
+
+[`ApexPost.Admin`](src/ApexPost.Admin) is the back office's admin panel, a Blazor Web App that works through the tracking API with the generated `ApexPost.Client`. Admins sign in with a user name and password, which the API checks at `POST /api/v2/auth/token` ([SECURITY.md](SECURITY.md#admin-sign-in-and-the-admin-panels-session)).
+
+**1. Create an admin account, once per machine.** The script asks for the password twice without showing it, and stores only its PBKDF2 hash in the API's user-secrets:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/admin/Set-AdminAccount.ps1 -UserName back.office
+```
+
+Windows blocks `.ps1` files by default. `-ExecutionPolicy Bypass` allows this one script in this one process only, and leaves the machine's setting as it is. A second account takes `-Index 1`. `-HashOnly` prints the settings instead of storing them, for a server's secret store.
+
+**2. Start the API, then the panel:**
+
+```powershell
+dotnet run --project src/ApexPost.Api --launch-profile https       # https://localhost:7245
+dotnet run --project src/ApexPost.Admin --launch-profile https     # https://localhost:7249
+```
+
+The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. A full guide comes with the admin screens (S9).
+
 ## Tests
 
 ```powershell
@@ -418,6 +439,7 @@ In Visual Studio, open **Test Explorer** and choose **Run All**; no set-up is ne
 
 **What the tests need:**
 - **`ApexPost.UnitTests` needs nothing:** no database, no files written, no network.
+- **`ApexPost.Admin.Tests` (Week 6) needs nothing either.** It holds the admin panel's unit tests, its components in bUnit, and the panel in memory with the API replaced by an in-memory handler.
 - **The courier tests need nothing installed.** In `ApexPost.Courier.Offline.IntegrationTests` and `ApexPost.Courier.IntegrationTests`, each test opens its own Couchbase Lite database in a temporary folder.
 - **The Infrastructure, Web and API integration tests need a SQL Server, and find one by themselves:**
   1. `APEXPOST_TEST_SQLSERVER`, if set;
@@ -488,7 +510,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [DESIGN.md](DESIGN.md): architecture, layer diagrams, ER diagram, normalisation, data access patterns, user interface, SOLID mapping, all ADRs.
 - [OFFLINE-DESIGN.md](OFFLINE-DESIGN.md): the courier offline store: save locally first, conflict handling, one process per database.
 - [API-NOTES.md](API-NOTES.md): the tracking API: endpoints and status codes, validation, errors, the idempotent scan upload.
-- [SECURITY.md](SECURITY.md): the tracking API's security: JWT bearer authentication and roles, partner API keys, HTTPS and HSTS, OAuth2 flows (Authorization Code with PKCE, Client Credentials), and moving to a real identity provider.
+- [SECURITY.md](SECURITY.md): the tracking API's security: JWT bearer authentication and roles, partner API keys, the admin sign-in and the admin panel's session (Week 6), HTTPS and HSTS, OAuth2 flows (Authorization Code with PKCE, Client Credentials), and moving to a real identity provider.
 - [RESILIENCE.md](RESILIENCE.md): the courier app's retry, circuit breaker and timeout values and the reasons for them; why the scan upload is safe to retry.
 - [TESTING-STRATEGY.md](TESTING-STRATEGY.md): the Week 5 testing strategy: risk map, test pyramid, xUnit choice, the review of every existing test class, mocks versus real databases, what is not tested. The five-minute viva and the roadmap diagram are in [docs/week5/PRESENTATION.md](docs/week5/PRESENTATION.md).
 - [QUALITY-REPORT.md](QUALITY-REPORT.md): the Week 6 SonarQube analysis: the baseline before any fix, the quality gate, the fixes, and the numbers after them. How to run SonarQube locally is in [scripts/sonar/README.md](scripts/sonar/README.md), and all Week 6 evidence is indexed in [docs/week6/README.md](docs/week6/README.md).

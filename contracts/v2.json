@@ -11,6 +11,85 @@
     "version": "2.0"
   },
   "paths": {
+    "/api/v2/auth/token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign in as an admin and get an access token",
+        "description": "For the admin panel. Send an admin account's user name and password; the answer is a JWT with the Admin role,\nvalid for one hour, to send in the Authorization header as a Bearer token. A wrong user name and a wrong password get the\nsame 401. Five attempts per minute are allowed from one address; more get a 429 with Retry-After.",
+        "operationId": "CreateAccessToken",
+        "requestBody": {
+          "description": "The user name and password.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "500": {
+            "description": "An unexpected server error. Quote the traceId when reporting it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Signed in: the access token and when it expires. Not to be cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The user name or password is missing or too long.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user name or password is incorrect.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts from this address. Wait for the seconds in Retry-After.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [ ]
+      }
+    },
     "/api/v2/partner/shipments/{trackingNumber}": {
       "get": {
         "tags": [
@@ -1322,6 +1401,58 @@
         },
         "description": "A shipment, who it is for, and where it was last scanned."
       },
+      "TokenRequest": {
+        "required": [
+          "userName",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "examples": [
+              "back.office"
+            ],
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string",
+            "description": "The admin account's user name: letters, digits and . _ - @, up to 64 characters."
+          },
+          "password": {
+            "examples": [
+              "a-long-pass-phrase"
+            ],
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string",
+            "description": "The account's password. It is checked against a salted hash and never stored or logged."
+          }
+        },
+        "description": "An admin's user name and password, sent to get an access token."
+      },
+      "TokenResponse": {
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "The JWT to send in the Authorization header as a Bearer token. It carries the Admin role only."
+          },
+          "tokenType": {
+            "type": "string",
+            "description": "Always Bearer."
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "description": "When the token stops being accepted, one hour after it was issued. Sign in again then.",
+            "format": "date-time"
+          }
+        },
+        "description": "An access token for the admin panel."
+      },
       "TrackingScanType": {
         "enum": [
           "Pickup",
@@ -1482,6 +1613,9 @@
     }
   ],
   "tags": [
+    {
+      "name": "Authentication"
+    },
     {
       "name": "Partner"
     },
