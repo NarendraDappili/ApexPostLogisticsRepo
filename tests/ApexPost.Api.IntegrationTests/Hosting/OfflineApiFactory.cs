@@ -17,6 +17,7 @@ public sealed class OfflineApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:ApexPostDb", UnusedConnectionString);
         TestTokens.Configure(builder);
         TestPartnerKeys.Configure(builder);
+        TestAdminAccounts.Configure(builder);
         builder.UseEnvironment("Development");
     }
 

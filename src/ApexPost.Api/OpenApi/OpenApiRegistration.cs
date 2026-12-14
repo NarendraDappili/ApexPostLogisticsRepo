@@ -29,6 +29,7 @@ internal static class OpenApiRegistration
         options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
         options.AddOperationTransformer<UnauthorizedResponseTransformer>();
         options.AddOperationTransformer<PartnerApiKeySecurityTransformer>();
+        options.AddOperationTransformer<AnonymousOperationSecurityTransformer>();
         // Make the document describe the HTTP contract where it differs from the CLR types (see ContractTransformers).
         options.AddSchemaTransformer<EnumSchemaTransformer>();
         options.AddSchemaTransformer<NumberSchemaTransformer>();

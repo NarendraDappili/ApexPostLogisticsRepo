@@ -45,6 +45,13 @@ public sealed class Pbkdf2PasswordHasher : IPasswordHasher
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 
+    /// <summary>
+    /// The iteration count of a stored hash, or null when the value is not a hash in this format (for example a plain
+    /// password put where a hash belongs). Lets a caller check configured hashes at start-up without verifying any.
+    /// </summary>
+    public static int? IterationsOf(string? passwordHash) =>
+        TryParse(passwordHash, out var iterations, out _, out _) ? iterations : null;
+
     private static bool TryParse(string? passwordHash, out int iterations, out byte[] salt, out byte[] hash)
     {
         iterations = 0; salt = []; hash = [];

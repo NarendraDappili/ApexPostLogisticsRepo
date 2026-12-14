@@ -50,6 +50,23 @@ public sealed class Pbkdf2PasswordHasherTests
         Assert.True(current.Verify("stored-before-the-change", older));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("plain-text-password")]
+    [InlineData("PBKDF2-SHA256$abc$c2FsdA==$aGFzaA==")]
+    [InlineData("PBKDF2-SHA256$10000$not-base64$aGFzaA==")]
+    public void A_value_that_is_not_a_hash_has_no_work_factor(string? storedValue)
+    {
+        Assert.Null(Pbkdf2PasswordHasher.IterationsOf(storedValue));
+    }
+
+    [Fact]
+    public void A_hash_tells_its_work_factor()
+    {
+        Assert.Equal(10_000, Pbkdf2PasswordHasher.IterationsOf(_hasher.Hash("any-password")));
+    }
+
     [Fact]
     public void A_hash_made_with_a_different_work_factor_still_verifies()
     {

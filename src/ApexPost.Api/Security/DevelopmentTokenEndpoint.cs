@@ -1,8 +1,3 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
-
 namespace ApexPost.Api.Security;
 
 /// <summary>
@@ -16,40 +11,16 @@ internal static class DevelopmentTokenEndpoint
 {
     public const string Path = "/dev/token";
 
-    /// <summary>As short as a real identity provider's access tokens: a lost token is useless after an hour.</summary>
-    public static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
-
     public static IEndpointConventionBuilder MapDevelopmentTokens(this IEndpointRouteBuilder endpoints) =>
         endpoints.MapPost(Path, Issue).AllowAnonymous().ExcludeFromDescription();
 
-    private static IResult Issue(DevelopmentTokenRequest request, IOptionsMonitor<JwtBearerOptions> bearer, TimeProvider clock)
+    private static IResult Issue(DevelopmentTokenRequest request, AccessTokenIssuer issuer)
     {
         var errors = Validate(request);
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
-        var parameters = bearer.Get(JwtBearerDefaults.AuthenticationScheme).TokenValidationParameters;
-        var key = parameters.IssuerSigningKeys?.FirstOrDefault() ?? parameters.IssuerSigningKey
-            ?? throw new InvalidOperationException("No signing key is configured; run dotnet user-jwts create --project src/ApexPost.Api.");
-        var now = clock.GetUtcNow();
-        var claims = new Dictionary<string, object>
-        {
-            [JwtRegisteredClaimNames.Sub] = request.Name!,
-            [JwtRegisteredClaimNames.Name] = request.Name!,
-            ["role"] = request.Roles!.Distinct(StringComparer.Ordinal).ToArray(),
-        };
-        if (!string.IsNullOrWhiteSpace(request.CourierId)) claims[ApiRoles.CourierIdClaim] = request.CourierId;
-
-        var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = parameters.ValidIssuer ?? parameters.ValidIssuers?.First(),
-            Audience = parameters.ValidAudience ?? parameters.ValidAudiences?.First(),
-            IssuedAt = now.UtcDateTime,
-            NotBefore = now.UtcDateTime,
-            Expires = (now + Lifetime).UtcDateTime,
-            Claims = claims,
-            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
-        });
-        return TypedResults.Ok(new DevelopmentTokenResponse(token, "Bearer", now + Lifetime));
+        var token = issuer.Issue(request.Name!, request.Roles!, request.CourierId);
+        return TypedResults.Ok(new DevelopmentTokenResponse(token.Value, "Bearer", token.ExpiresAtUtc));
     }
 
     private static Dictionary<string, string[]> Validate(DevelopmentTokenRequest request)

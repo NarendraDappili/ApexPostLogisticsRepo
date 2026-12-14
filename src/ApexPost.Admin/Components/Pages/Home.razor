@@ -1,0 +1,33 @@
+@page "/"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+
+<PageTitle>ApexPost admin</PageTitle>
+
+<h1>ApexPost admin</h1>
+
+<AuthorizeView>
+    <p>Signed in as <strong>@context.User.Identity?.Name</strong>. Your session ends at @(AdminClaims.ExpiresAt(context.User)?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)) UTC.</p>
+</AuthorizeView>
+
+@if (_shipments is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <p>Shipments: <strong id="shipment-count">@_shipments</strong></p>
+}
+
+@code {
+    private int? _shipments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The API answers with the admin's own token; a 401 here means the session is over (AdminPage).
+        var page = await CallApiAsync(cancellationToken => Api.ListShipmentsAsync(page: 1, pageSize: 1, cancellationToken: cancellationToken));
+        _shipments = page?.TotalCount;
+    }
+}

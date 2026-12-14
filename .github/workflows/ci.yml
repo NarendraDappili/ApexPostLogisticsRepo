@@ -40,6 +40,11 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/ApexPost.UnitTests --no-build --configuration Release --logger trx --results-directory TestResults
 
+      # The admin panel (Week 6 B1): its components with bUnit, and the panel in memory with the API replaced by an
+      # in-memory handler. Like the unit tests, it needs no database and no network.
+      - name: Admin panel tests (bUnit)
+        run: dotnet test tests/ApexPost.Admin.Tests --no-build --configuration Release --logger trx --results-directory TestResults
+
       # Integration tests create and drop their own databases on a real SQL Server. The container is thrown away
       # with the runner and gets a random password per run, so no credential is stored in the repository.
       - name: Start SQL Server

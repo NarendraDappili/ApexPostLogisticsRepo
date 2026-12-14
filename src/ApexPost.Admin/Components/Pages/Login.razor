@@ -1,0 +1,92 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject AdminSignIn SignIn
+@inject NavigationManager Navigation
+
+@* Static server rendering on purpose: the sign-in sets the authentication cookie, which needs the HTTP response. *@
+<PageTitle>Sign in · ApexPost admin</PageTitle>
+
+<h1>Sign in</h1>
+
+@if (Expired)
+{
+    <div class="alert alert-warning" role="status">Your session has expired. Sign in again to continue.</div>
+}
+@if (SignedOut)
+{
+    <div class="alert alert-info" role="status">You have signed out.</div>
+}
+@if (_error is not null)
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+
+<EditForm Model="Input" FormName="login" OnValidSubmit="SignInAsync" method="post" class="col-md-6 col-lg-4">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label for="userName" class="form-label">User name</label>
+        <InputText id="userName" class="form-control" @bind-Value="Input.UserName" autocomplete="username" />
+        <ValidationMessage For="() => Input.UserName" />
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <InputText id="password" type="password" class="form-control" @bind-Value="Input.Password" autocomplete="current-password" />
+        <ValidationMessage For="() => Input.Password" />
+    </div>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    /// <summary>The page to return to; only a path on this site is followed (ReturnUrls).</summary>
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Expired { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool SignedOut { get; set; }
+
+    private string? _error;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        var result = await SignIn.SignInAsync(Input.UserName!.Trim(), Input.Password!, HttpContext.RequestAborted);
+        // The page is rendered again after a failure: the password must not come back in its HTML.
+        Input.Password = null;
+        if (result.Error is not null)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        // The session lasts as long as the token and is never renewed: one hour, then sign in again. The end is kept in
+        // the encrypted ticket, not as the cookie's expiry, so the browser keeps sending it and the next request can say
+        // "Your session has expired"; the cookie itself goes when the browser closes.
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, result.Principal!,
+            new AuthenticationProperties { ExpiresUtc = result.ExpiresAtUtc, IsPersistent = false, AllowRefresh = false });
+        Navigation.NavigateTo(ReturnUrls.Local(ReturnUrl), forceLoad: true);
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Enter your user name.")]
+        [StringLength(64, ErrorMessage = "A user name has at most 64 characters.")]
+        public string? UserName { get; set; }
+
+        [Required(ErrorMessage = "Enter your password.")]
+        [StringLength(256, ErrorMessage = "A password has at most 256 characters.")]
+        public string? Password { get; set; }
+    }
+}
