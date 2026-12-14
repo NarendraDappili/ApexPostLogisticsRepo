@@ -36,6 +36,15 @@ public sealed class VulnerableDemoTests
         Assert.DoesNotContain("PBKDF2-SHA256$", page, StringComparison.Ordinal);
     }
 
+    // The fix also escapes LIKE's wildcards, so a term is matched literally: % on its own is not every product.
+    [Fact]
+    public async Task A_wildcard_in_the_term_is_matched_literally()
+    {
+        var page = await SearchAsync("%");
+
+        Assert.DoesNotContain("<td>PRD-001</td>", page, StringComparison.Ordinal);
+    }
+
     // SF-D2: the term is shown back on the page, and must be shown as text.
     [Fact]
     public async Task A_script_in_the_term_is_shown_as_text()
