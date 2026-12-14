@@ -378,3 +378,7 @@ FodyWeavers.xsd
 *.dmp
 .env
 .env.*
+
+# Raw Burp Suite exports hold tokens, cookies and keys: only the redacted report (scripts/burp) is committed.
+*.burp
+docs/week6/burp/**/*.xml
