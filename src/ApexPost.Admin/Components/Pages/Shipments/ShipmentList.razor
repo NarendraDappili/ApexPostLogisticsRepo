@@ -1,0 +1,144 @@
+@page "/shipments"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Shipments · ApexPost admin</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="mb-0">Shipments</h1>
+    <a class="btn btn-primary" href="/shipments/new">New shipment</a>
+</div>
+
+@if (Deleted is not null)
+{
+    <div class="alert alert-success" role="status">Shipment <strong>@Deleted</strong> was deleted.</div>
+}
+
+<div class="row g-3 mb-3">
+    @* The filters are in the address, so a filtered list can be bookmarked and the dashboard can link to it. *@
+    <form class="col-lg-8 row g-2 align-items-end" method="get" action="/shipments" id="filters">
+        <div class="col-sm-4">
+            <label class="form-label" for="status-filter">Status</label>
+            <select class="form-select" id="status-filter" name="status">
+                <option value="">Any status</option>
+                @foreach (var status in ShipmentStatuses.All)
+                {
+                    <option value="@status" selected="@(status == ParsedStatus)">@ShipmentStatuses.Label(status)</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label" for="city-filter">City</label>
+            <input class="form-control" id="city-filter" name="city" value="@NormalisedCity" maxlength="80" placeholder="Any city" />
+        </div>
+        <div class="col-sm-4 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+            <a class="btn btn-outline-secondary" id="clear-filters" href="/shipments">Clear</a>
+        </div>
+    </form>
+    <form class="col-lg-4 row g-2 align-items-end" @onsubmit="OpenTrackingNumber" id="open-shipment">
+        <div class="col">
+            <label class="form-label" for="tracking-number">Open by tracking number</label>
+            <input class="form-control" id="tracking-number" @bind="_trackingNumber" placeholder="APX-24000001" maxlength="20" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Open</button>
+        </div>
+        @if (_trackingNumberError is not null)
+        {
+            <div class="col-12 text-danger small" id="tracking-number-error">@_trackingNumberError</div>
+        }
+    </form>
+</div>
+
+<GridMessages @ref="_messages" EmptyText="@(ParsedStatus is null && NormalisedCity is null ? "No shipments yet." : "No shipments match these filters.")" />
+
+<div class="table-responsive">
+    <QuickGrid @ref="_grid" ItemsProvider="_shipments" Pagination="_pagination" ItemKey="shipment => shipment.TrackingNumber" Class="table table-striped align-middle">
+        <TemplateColumn Title="Tracking number">
+            <a href="@($"/shipments/{context.TrackingNumber}")">@context.TrackingNumber</a>
+        </TemplateColumn>
+        <TemplateColumn Title="Status">
+            <StatusBadge Status="context.Status" />
+        </TemplateColumn>
+        <PropertyColumn Title="Recipient" Property="shipment => shipment.Recipient.Name" />
+        <PropertyColumn Title="City" Property="shipment => shipment.Recipient.City" />
+        <PropertyColumn Title="Weight (kg)" Property="shipment => shipment.WeightKg" Format="0.0##" Align="Align.End" />
+        <TemplateColumn Title="Latest scan">
+            @if (context.LatestScan is { } scan)
+            {
+                <span>@ShipmentStatuses.ScanLabel(scan.ScanType), @scan.Location</span>
+                <span class="text-body-secondary small">@scan.ScannedAtUtc.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</span>
+            }
+            else
+            {
+                <span class="text-body-secondary">None yet</span>
+            }
+        </TemplateColumn>
+    </QuickGrid>
+</div>
+
+<Paginator State="_pagination" />
+
+@code {
+    public const int PageSize = 20;
+
+    private readonly PaginationState _pagination = new() { ItemsPerPage = PageSize };
+    private QuickGrid<ShipmentResponse>? _grid;
+    private GridItemsProvider<ShipmentResponse> _shipments = default!;
+    private string? _trackingNumber;
+    private string? _trackingNumberError;
+    private GridMessages? _messages;
+
+    [SupplyParameterFromQuery]
+    public string? Status { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? City { get; set; }
+
+    /// <summary>Set after a delete, to say it worked.</summary>
+    [SupplyParameterFromQuery]
+    public string? Deleted { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // The API pages the list; the grid asks for the page it shows, with the filters in the address.
+        _shipments = async request =>
+        {
+            var page = request.StartIndex / PageSize + 1;
+            var result = await CallApiAsync(cancellationToken => Api.ListShipmentsAsync(page, PageSize, ParsedStatus, NormalisedCity, cancellationToken));
+            _messages?.Show(Error, result?.TotalCount == 0);
+            return result is null
+                ? GridItemsProviderResult.From<ShipmentResponse>([], 0)
+                : GridItemsProviderResult.From([.. result.Items], result.TotalCount);
+        };
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // New filters start again at the first page; moving to it reloads the grid, and so does a refresh.
+        if (_grid is null) return;
+        if (_pagination.CurrentPageIndex != 0) await _pagination.SetCurrentPageIndexAsync(0);
+        else await _grid.RefreshDataAsync();
+    }
+
+    private TrackingStatus? ParsedStatus => Enum.TryParse<TrackingStatus>(Status, ignoreCase: true, out var status) && Enum.IsDefined(status) ? status : null;
+
+    private string? NormalisedCity => string.IsNullOrWhiteSpace(City) ? null : City.Trim();
+
+    private void OpenTrackingNumber()
+    {
+        if (TrackingNumbers.Normalise(_trackingNumber) is { } trackingNumber)
+        {
+            _trackingNumberError = null;
+            Navigation.NavigateTo($"/shipments/{trackingNumber}");
+        }
+        else
+        {
+            _trackingNumberError = "A tracking number is APX- followed by eight digits.";
+        }
+    }
+}

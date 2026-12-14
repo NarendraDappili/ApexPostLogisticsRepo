@@ -1,0 +1,67 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Edit @TrackingNumber · ApexPost admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/shipments">Shipments</a></li>
+        <li class="breadcrumb-item"><a href="@($"/shipments/{TrackingNumber}")">@TrackingNumber</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+</nav>
+
+<h1>Edit @TrackingNumber</h1>
+
+<ApiErrorAlert Error="Error" FieldsShownByForm="_form is null ? [] : ServerValidation.FieldsOf(_form)" />
+
+@if (_form is null)
+{
+    @if (Error is null)
+    {
+        <p>Loading…</p>
+    }
+    else
+    {
+        <p><a href="/shipments">Back to the list</a></p>
+    }
+}
+else
+{
+    <p class="text-body-secondary">The recipient and the weight can change until the shipment is delivered or its delivery fails. The tracking number and the status do not change here.</p>
+    <EditForm Model="_form" OnValidSubmit="SaveAsync" class="col-lg-6" id="shipment-form">
+        <DataAnnotationsValidator />
+        <ServerValidation Error="Error" />
+        <ShipmentFields Model="_form" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Saving…" : "Save changes")</button>
+            <a class="btn btn-outline-secondary" href="@($"/shipments/{TrackingNumber}")">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private ShipmentDetailsForm? _form;
+    private bool _saving;
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var shipment = await CallApiAsync(cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+        _form = shipment is null ? null : ShipmentDetailsForm.From(shipment);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        var saved = await CallApiAsync(cancellationToken => Api.UpdateShipmentAsync(TrackingNumber, _form!.ToUpdateRequest(), cancellationToken));
+        _saving = false;
+        if (saved is not null) Navigation.NavigateTo($"/shipments/{saved.TrackingNumber}?saved=true");
+    }
+}

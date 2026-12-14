@@ -1,0 +1,48 @@
+@page "/shipments/new"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>New shipment · ApexPost admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/shipments">Shipments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New</li>
+    </ol>
+</nav>
+
+<h1>New shipment</h1>
+<p class="text-body-secondary">A new shipment starts in Created status, until a courier picks it up.</p>
+
+<ApiErrorAlert Error="Error" FieldsShownByForm="ServerValidation.FieldsOf(_form)" />
+
+<EditForm Model="_form" OnValidSubmit="CreateAsync" class="col-lg-6" id="shipment-form">
+    <DataAnnotationsValidator />
+    <ServerValidation Error="Error" />
+    <div class="mb-3">
+        <label class="form-label" for="new-tracking-number">Tracking number</label>
+        <InputText class="form-control" id="new-tracking-number" @bind-Value="_form.TrackingNumber" placeholder="APX-24000001" maxlength="20" autocomplete="off" />
+        <ValidationMessage For="() => _form.TrackingNumber" />
+    </div>
+    <ShipmentFields Model="_form" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Creating…" : "Create shipment")</button>
+        <a class="btn btn-outline-secondary" href="/shipments">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    private readonly NewShipmentForm _form = new();
+    private bool _saving;
+
+    private async Task CreateAsync()
+    {
+        _saving = true;
+        var created = await CallApiAsync(cancellationToken => Api.CreateShipmentAsync(_form.ToCreateRequest(), cancellationToken));
+        _saving = false;
+        if (created is not null) Navigation.NavigateTo($"/shipments/{created.TrackingNumber}?created=true");
+    }
+}
