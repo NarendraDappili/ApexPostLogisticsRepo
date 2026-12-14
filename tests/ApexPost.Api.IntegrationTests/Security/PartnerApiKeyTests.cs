@@ -6,6 +6,7 @@ using ApexPost.Api.IntegrationTests.OpenApi;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.TestHost;
 
 namespace ApexPost.Api.IntegrationTests.Security;
 
@@ -167,7 +168,7 @@ public sealed class PartnerApiKeyTests
     {
         await using var factory = logs is null
             ? new OfflineApiFactory()
-            : new OfflineApiFactory().WithWebHostBuilder(builder => builder.ConfigureLogging(logging => logging.AddProvider(logs)));
+            : new OfflineApiFactory().WithWebHostBuilder(builder => builder.ConfigureTestServices(logs.AddTo));
         using var client = factory.CreateClient();
         if (!keepToken) client.DefaultRequestHeaders.Authorization = null;
         using var request = new HttpRequestMessage(HttpMethod.Get, path);

@@ -1117,9 +1117,12 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
     public const string TestPassword = "test-only-password";
     private readonly string _dataDirectory = Path.Combine(Path.GetTempPath(), "ApexPost-WebTests", Guid.NewGuid().ToString("N"));
     private readonly TestDatabase _database = new();
-    private readonly TestLoggerProvider _loggerProvider = new();
+    private readonly TestLogSink _logSink = new();
 
-    public IReadOnlyCollection<string> LogMessages => _loggerProvider.Messages;
+    public IReadOnlyCollection<string> LogMessages => _logSink.Messages;
+
+    /// <summary>Every Serilog event the host wrote, after masking, with all its properties.</summary>
+    public IReadOnlyCollection<Serilog.Events.LogEvent> LogEvents => _logSink.Events;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -1133,9 +1136,9 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
             ["ApexPost:DemoSeed:Enabled"] = "false",
             ["ApexPost:Performance:WarningThresholdMilliseconds"] = "0"
         }));
-        builder.ConfigureLogging(logging => { logging.ClearProviders(); logging.AddProvider(_loggerProvider); });
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<Serilog.Core.ILogEventSink>(_logSink);
             services.PostConfigure<IntegrationSecurityOptions>(options => options.AllowedIps = ["127.0.0.1", "::1"]);
             // A lower PBKDF2 work factor keeps the suite fast; production uses the default.
             services.RemoveAll<IPasswordHasher>();
@@ -1383,17 +1386,24 @@ public sealed class UnavailableAuditStore : IAuditStore
         Task.FromResult<IReadOnlyList<AuditRecord>>([]);
 }
 
-public sealed class TestLoggerProvider : ILoggerProvider
+/// <summary>
+/// A Serilog sink of the test host (ApexPostLogging reads sinks from the services): every event after masking, as
+/// the real sinks get it, and its message ({Message:l}: text and enum values without quotes, as Microsoft's
+/// formatter writes them).
+/// </summary>
+public sealed class TestLogSink : Serilog.Core.ILogEventSink
 {
+    private static readonly Serilog.Formatting.Display.MessageTemplateTextFormatter LiteralMessage = new("{Message:l}", System.Globalization.CultureInfo.InvariantCulture);
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Serilog.Events.LogEvent> _events = new();
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _messages = new();
     public IReadOnlyCollection<string> Messages => _messages.ToArray();
-    public ILogger CreateLogger(string categoryName) => new TestLogger(_messages);
-    public void Dispose() { }
+    public IReadOnlyCollection<Serilog.Events.LogEvent> Events => _events.ToArray();
 
-    private sealed class TestLogger(System.Collections.Concurrent.ConcurrentQueue<string> messages) : ILogger
+    public void Emit(Serilog.Events.LogEvent logEvent)
     {
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => messages.Enqueue(formatter(state, exception));
+        _events.Enqueue(logEvent);
+        using var writer = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+        LiteralMessage.Format(logEvent, writer);
+        _messages.Enqueue(writer.ToString());
     }
 }

@@ -1,0 +1,7 @@
+# Analyzer severities for every project in the repository. Formatting rules are left to each developer's IDE.
+
+[*.cs]
+# Week 6, A5 (OBSERVABILITY.md): a log message is a constant template with named properties, never an interpolated
+# or concatenated string. An interpolated message bakes values into the text, so sinks cannot index them as
+# properties, and the masking in ApexPost.Observability cannot see a secret that was turned into plain text.
+dotnet_diagnostic.CA2254.severity = error

@@ -7,7 +7,7 @@ This folder holds the evidence for the Week 6 deliverables. The deliverables the
 | [QUALITY-REPORT.md](../../QUALITY-REPORT.md) | A1 SonarQube | [sonar/](sonar) (exported results of each analysis), `screenshots/sonar-*.png` |
 | [SECURITY-FINDINGS.md](../../SECURITY-FINDINGS.md) | A2 SAST, A3 Burp | [security/](security) (scanner output), `screenshots/burp-*.png` |
 | DEBUGGING-LOG.md | A4 debugging | `screenshots/debug-*.png` |
-| OBSERVABILITY.md | A5 logging and telemetry | `screenshots/obs-*.png` |
+| [OBSERVABILITY.md](../../OBSERVABILITY.md) | A5 logging and telemetry | [observability/](observability) (log samples, the CA2254 check), `screenshots/obs-*.png` |
 | MOBILE-SECURITY.md | courier client security | — |
 | ADMIN-PANEL.md | Part B admin panel | `screenshots/admin-*.png` |
 
@@ -28,6 +28,15 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [security/vuln-demo/](security/vuln-demo) | The labelled demo on `week6-vuln-demo` (SF-D1, SF-D2), before (ad5d998) and after (b8d9f5e) the fix: the `-warnaserror` build (EF1003), Semgrep, and the demo tests with the text each attack put on the page. `semgrep-main.txt` is the same rules on the main line, with no finding |
 | [sonar/vuln-demo-1-vulnerable/summary.md](sonar/vuln-demo-1-vulnerable/summary.md) | The demo analysed as a separate SonarQube project, `ApexPost_VulnDemo`, on the vulnerable commit: EF1003 shows as an issue, and Sonar's own rules found neither flaw |
 | [sonar/vuln-demo-2-fixed/summary.md](sonar/vuln-demo-2-fixed/summary.md) | The same project on the fix commit: EF1003 closed, 1,323 tests green |
+
+## Log samples
+
+| File | Shows |
+|---|---|
+| [observability/log-sample-api.json](observability/log-sample-api.json) | The API's rolling file (CLEF), run locally in Development against a throwaway database: request events with the correlation ID, courier ID and role; no token, name, address or partner key. The requests are listed in OBSERVABILITY.md §6 |
+| [observability/log-sample-web.json](observability/log-sample-web.json) | The same for the Web app (the events of the sample requests): a refused and an accepted sign-in, a new staff member with an email already in use, and EF Core's error with the duplicate value masked |
+| [observability/test-run-log-scan.md](observability/test-run-log-scan.md) | Every password, token, name, address and email the test suites send, searched for in the log files of a whole test run: 8 leaked emails before SF-16 was fixed, none after |
+| [observability/ca2254-check.txt](observability/ca2254-check.txt) | The `-warnaserror` build failing with CA2254 on a deliberately interpolated log call, which was then removed |
 
 ## Screenshots
 
