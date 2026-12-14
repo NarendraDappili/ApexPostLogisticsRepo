@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ApexPost.Api.Composition;
+using ApexPost.Observability.Logging;
 using Microsoft.AspNetCore.Http;
 
 namespace ApexPost.UnitTests.Api.Hosting;
@@ -14,6 +15,19 @@ public sealed class ApiCorrelationContextTests
 
         Assert.Equal(activity.TraceId.ToString(), context.CorrelationId);
         Assert.True(context.CorrelationId!.Length <= 64, "The DataChanges.CorrelationId column holds 64 characters.");
+    }
+
+    // Found in the S5 log sample: with a caller's X-Correlation-Id, the audit row had the trace ID and the request's
+    // log events had the caller's ID, so the two could not be matched.
+    [Fact]
+    public void Uses_the_correlation_id_the_request_is_logged_with()
+    {
+        using var activity = new Activity("api-request").SetIdFormat(ActivityIdFormat.W3C).Start();
+        var httpContext = new DefaultHttpContext();
+        httpContext.Items[CorrelationIdMiddleware.ItemName] = "corr-from-the-caller";
+        var context = new ApiCorrelationContext(new HttpContextAccessor { HttpContext = httpContext });
+
+        Assert.Equal("corr-from-the-caller", context.CorrelationId);
     }
 
     [Fact]

@@ -4,6 +4,7 @@ using System.Text;
 using ApexPost.Application.Auditing;
 using ApexPost.Web.Security;
 using Microsoft.Extensions.Options;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Middleware;
 

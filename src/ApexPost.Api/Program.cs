@@ -7,8 +7,13 @@ using ApexPost.Api.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.Rewrite;
 using ApexPost.Infrastructure.Persistence;
+using ApexPost.Observability.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
+// correlation ID and the masking of tokens, keys and personal data in code. A courier is identified by courierId,
+// never by name: the token's sub and name claims are not logged.
+builder.AddApexPostLogging("ApexPost.Api", new LogUserProperties(ApiRoles.CourierIdClaim, "CourierId"));
 
 // The API works on the Week 3 SQL Server database. In Development the connection string is the same user-secret
 // that ApexPost.Web reads (dotnet user-secrets set "ConnectionStrings:ApexPostDb" "..."); elsewhere it comes from
@@ -60,7 +65,10 @@ builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 var app = builder.Build();
 // Read the partner keys now, so a malformed key stops the start rather than the first partner request.
 _ = app.Services.GetRequiredService<PartnerApiKeys>();
-// First, so an exception anywhere later in the pipeline becomes ProblemDetails through ApiExceptionHandler.
+// Before everything else: the correlation ID, then one structured event per request, which sees the final status
+// code, including the one the exception handler below sets.
+app.UseApexPostRequestLogging();
+// So an exception anywhere later in the pipeline becomes ProblemDetails through ApiExceptionHandler.
 app.UseExceptionHandler();
 // Not in Development: a browser would remember HSTS for localhost and refuse plain HTTP to every local app for a year.
 if (!app.Environment.IsDevelopment())
@@ -111,5 +119,7 @@ if (app.Environment.IsDevelopment())
 // policy (an authenticated caller) also applies to requests that match no endpoint, and the page that lets a
 // developer enter a token cannot itself require one.
 app.UseAuthentication();
+// The courier ID and role on every event written from here on, including authorization failures.
+app.UseApexPostLogUser();
 app.UseAuthorization();
 await app.RunAsync();

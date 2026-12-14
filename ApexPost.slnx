@@ -10,6 +10,7 @@
     <Project Path="src/ApexPost.Courier/ApexPost.Courier.csproj" />
     <Project Path="src/ApexPost.Domain/ApexPost.Domain.csproj" />
     <Project Path="src/ApexPost.Infrastructure/ApexPost.Infrastructure.csproj" />
+    <Project Path="src/ApexPost.Observability/ApexPost.Observability.csproj" />
     <Project Path="src/ApexPost.Web/ApexPost.Web.csproj" />
   </Folder>
   <Folder Name="/tests/" />

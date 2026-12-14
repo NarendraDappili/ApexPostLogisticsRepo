@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Week 6, A5 (OBSERVABILITY.md): what the API and the Web app share for logging (and, from S6, telemetry):
+    Serilog set up from configuration, the correlation ID, the user properties and the masking of sensitive data.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 10.x matches .NET 10. Serilog.AspNetCore 11 pulls System.Text.Json 11.0.0, which NuGet audit reports with two high
+         advisories (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89), so the zero-warning build refuses it. -->
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

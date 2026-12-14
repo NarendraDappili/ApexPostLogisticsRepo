@@ -4,6 +4,7 @@ using ApexPost.Application.Auditing;
 using ApexPost.Web.Middleware;
 using ApexPost.Web.Security;
 using Microsoft.AspNetCore.Mvc.Filters;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Filters;
 

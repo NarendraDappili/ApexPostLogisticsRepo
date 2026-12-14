@@ -36,8 +36,13 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Threading.RateLimiting;
 using ApexPost.Web.Middleware;
+using ApexPost.Observability.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
+// correlation ID and the masking of passwords, keys and personal data in code. Staff are identified by their staff
+// code, never by name or email.
+builder.AddApexPostLogging("ApexPost.Web", new LogUserProperties(ApexPostClaimTypes.StaffId, "StaffId"));
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.AddService<AuditResourceFilter>();
@@ -202,8 +207,8 @@ builder.Services.AddScoped<BranchManagementService>();
 builder.Services.AddScoped<ReferenceDataLookup>();
 
 var app = builder.Build();
-app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseMiddleware<RequestLoggingMiddleware>();
+// First: the correlation ID, then one structured event per request (replaces the Week 3 RequestLoggingMiddleware).
+app.UseApexPostRequestLogging();
 app.UseMiddleware<ProblemDetailsExceptionMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
@@ -217,6 +222,7 @@ app.UseRateLimiter();
 app.UseMiddleware<IntegrationApiKeyMiddleware>();
 app.UseMiddleware<IpAllowlistMiddleware>();
 app.UseAuthentication();
+app.UseApexPostLogUser();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();

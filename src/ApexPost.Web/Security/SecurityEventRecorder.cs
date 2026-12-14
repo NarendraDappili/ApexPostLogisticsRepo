@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ApexPost.Application.Auditing;
 using ApexPost.Web.Middleware;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Security;
 

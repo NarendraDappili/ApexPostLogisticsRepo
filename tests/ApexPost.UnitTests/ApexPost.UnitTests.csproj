@@ -41,6 +41,7 @@
     <ProjectReference Include="..\..\src\ApexPost.Client\ApexPost.Client.csproj" />
     <ProjectReference Include="..\..\src\ApexPost.Courier.Offline\ApexPost.Courier.Offline.csproj" />
     <ProjectReference Include="..\..\src\ApexPost.Courier.Core\ApexPost.Courier.Core.csproj" />
+    <ProjectReference Include="..\..\src\ApexPost.Observability\ApexPost.Observability.csproj" />
   </ItemGroup>
 
 </Project>
