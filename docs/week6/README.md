@@ -48,6 +48,7 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 
 | File | Shows |
 |---|---|
+| [admin/live-check-s8.md](admin/live-check-s8.md) | S8 against the real API: create (with the API's 400 shown at the phone field), list, filter, open by number, edit, scan history, delete with confirmation, and 409 and 404 shown in plain words; 15 of 15 checks |
 | [admin/live-check-s7.md](admin/live-check-s7.md) | S7 in a real browser (headless Edge) against the real API: sign-in, the interactive page calling the API with the admin's token, sign-out, a tampered cookie and a refused token both ending in "Your session has expired", and no password or token in any log |
 
 ## Screenshots
@@ -62,9 +63,16 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/obs-trace.png` | One trace in the Aspire Dashboard from the courier app through the API to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
 | `screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram in the dashboard |
 | `screenshots/obs-trace-logs.png` | The structured logs of the same trace ID, next to the console line ending in `trace=<the same ID>` |
-| `screenshots/admin-login.png` | The admin panel's sign-in page after a wrong password: the one generic message, and the password field empty |
-| `screenshots/admin-home.png` | The panel signed in: "Signed in as", the session's end time, the shipment count from the API, and Sign out |
-| `screenshots/admin-session-expired.png` | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
+| [screenshots/admin-login.png](screenshots/admin-login.png) | The admin panel's sign-in page after a wrong password, coming from a sign-out: the one generic message only, and the password field empty. Retaken in S8 ([how](admin/live-check-s8.md#screenshots)) |
+| [screenshots/admin-home.png](screenshots/admin-home.png) | The panel signed in (S7): "Signed in as", the session's end time, the shipment count from the API, and Sign out. Since S8 the home page is the dashboard (`admin-dashboard.png`) |
+| [screenshots/admin-session-expired.png](screenshots/admin-session-expired.png) | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
+| [screenshots/admin-dashboard.png](screenshots/admin-dashboard.png) | The dashboard: 5 shipments, with the count per status, each tile linking to the filtered list. The S8 screenshots were taken with headless Edge as the throwaway admin `live.admin`, on fictional data ([how](admin/live-check-s8.md#screenshots)) |
+| [screenshots/admin-list.png](screenshots/admin-list.png) | The shipments list (QuickGrid) filtered to the city Portside: 2 shipments, the pager, and the open-by-tracking-number box |
+| [screenshots/admin-details.png](screenshots/admin-details.png) | APX-24100002, In transit: its details, Delete disabled with the reason, and its scan history of two courier scans |
+| [screenshots/admin-create-validation.png](screenshots/admin-create-validation.png) | The new-shipment form after the API refused the phone number `12` (400): the alert with the reference, and the API's message under the phone field |
+| [screenshots/admin-edit.png](screenshots/admin-edit.png) | The edit form of APX-24100001, filled from the API |
+| [screenshots/admin-delete-confirm.png](screenshots/admin-delete-confirm.png) | The confirmation dialog before deleting APX-24100005, a shipment still in Created status |
+| [screenshots/admin-conflict.png](screenshots/admin-conflict.png) | A 409 in plain words with the API's reason and the reference: the tracking number APX-24100001 is already in use |
 
 ## What is never committed here
 
