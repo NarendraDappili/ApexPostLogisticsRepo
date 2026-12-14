@@ -107,6 +107,25 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_password_is_never_sent_back_whether_the_sign_in_succeeds_or_not(bool rightPassword)
+    {
+        // SF-22 (Burp, S10): NavigateTo ends the response without throwing (BlazorDisableThrowNavigationException), so
+        // the 302 after a successful sign-in carried the page as rendered from the posted form, with value="<the
+        // password>" in its password field. A browser never shows that body, but a proxy or a log of answers keeps it.
+        var password = rightPassword ? StubApi.AdminPassword : WrongPassword;
+        using var browser = _host.CreateBrowser();
+
+        using var answer = await SignInAsync(browser, TestTokens.AdminUserName, password);
+
+        Assert.Equal(rightPassword ? HttpStatusCode.Redirect : HttpStatusCode.OK, answer.StatusCode);
+        var body = await answer.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(password, body, StringComparison.Ordinal);
+        Assert.DoesNotMatch(FilledPasswordField(), body);
+    }
+
+    [Theory]
     [InlineData("rate limited", AdminSignIn.TooManyAttempts)]
     [InlineData("api unreachable", AdminSignIn.ApiUnavailable)]
     [InlineData("courier account", AdminSignIn.NotAnAdmin)]
@@ -353,4 +372,8 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
 
     [GeneratedRegex("<div class=\"alert alert-danger\" role=\"alert\">([^<]*)</div>")]
     private static partial Regex AlertText();
+
+    // A password field with any value written into it.
+    [GeneratedRegex("<input[^>]*type=\"password\"[^>]*\\svalue=\"[^\"]+\"", RegexOptions.IgnoreCase)]
+    private static partial Regex FilledPasswordField();
 }

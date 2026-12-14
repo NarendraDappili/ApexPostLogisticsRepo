@@ -33,7 +33,7 @@
     </div>
     <div class="mb-3">
         <label for="password" class="form-label">Password</label>
-        <InputText id="password" type="password" class="form-control" @bind-Value="Input.Password" autocomplete="current-password" />
+        <PasswordInput id="password" class="form-control" @bind-Value="Input.Password" autocomplete="current-password" />
         <ValidationMessage For="() => Input.Password" />
     </div>
     <button type="submit" class="btn btn-primary">Sign in</button>
@@ -63,7 +63,7 @@
     private async Task SignInAsync()
     {
         var result = await SignIn.SignInAsync(Input.UserName!.Trim(), Input.Password!, HttpContext.RequestAborted);
-        // The page is rendered again after a failure: the password must not come back in its HTML.
+        // PasswordInput never renders the password (SF-22); it is also dropped here, as soon as it is no longer needed.
         Input.Password = null;
         if (result.Error is not null)
         {
