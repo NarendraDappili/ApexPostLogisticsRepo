@@ -1,0 +1,652 @@
+{
+    "total":  49,
+    "rules":  {
+                  "external_roslyn:CA1873":  "Avoid potentially expensive logging",
+                  "csharpsquid:S6418":  "Secrets should not be hard-coded",
+                  "external_roslyn:SYSLIB1045":  "Convert to \u0027GeneratedRegexAttribute\u0027.",
+                  "external_roslyn:CA1822":  "Mark members as static",
+                  "csharpsquid:S6967":  "ModelState.IsValid should be called in controller actions",
+                  "csharpsquid:S6964":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting."
+              },
+    "issues":  [
+                   {
+                       "key":  "fe9e187a-9e28-447b-bc4c-679a1eb08bf4",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Api/Security/PartnerApiKeyFilter.cs",
+                       "line":  52,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "94a66578-96cf-4672-a240-9bb1674bb4ee",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Core/Sync/ApiShipmentUploader.cs",
+                       "line":  34,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "f1ef31f9-8e84-4b19-8105-59bae1b744ff",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Core/Sync/AutoSyncService.cs",
+                       "line":  93,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "a8a5b37b-cb32-423e-857d-116864d75cae",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Core/Sync/AutoSyncService.cs",
+                       "line":  114,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "7a2c9fd8-f657-48ad-abb1-68d1907f51f9",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CouchbaseScanRepository.cs",
+                       "line":  41,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "5c7c0c6d-84f8-468d-a04d-e89a39b384d1",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CouchbaseScanRepository.cs",
+                       "line":  63,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "fb60d5a8-66ba-4bef-b2aa-3f29d1fb0897",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CouchbaseScanRepository.cs",
+                       "line":  74,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "71e80cb3-bf28-4063-bd31-6398b5fadf2f",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CourierDatabase.cs",
+                       "line":  65,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "cb460200-c94a-4bc2-a315-de25b9d089c2",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CourierDatabase.cs",
+                       "line":  154,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "01ea6de4-4ca9-4f83-b6aa-00840ed73c40",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/CourierDatabase.cs",
+                       "line":  160,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "a51294fa-879d-4f18-bda8-4e77d011f7d1",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Storage/ScanChangeMonitor.cs",
+                       "line":  53,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "71d67112-9972-4d9c-9d14-75380c9e94db",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Sync/OutboxService.cs",
+                       "line":  69,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "c0794ce4-b649-4885-b814-fdbfc6a84348",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Sync/OutboxService.cs",
+                       "line":  118,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "6c3ac499-c7bb-4d1b-ac84-b158d4ec086e",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Sync/OutboxService.cs",
+                       "line":  126,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "0541702b-18d8-472d-8555-d61cb0d7fb95",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Courier.Offline/Sync/OutboxService.cs",
+                       "line":  141,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "958ff432-46a2-4a69-9469-609fae514c97",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Infrastructure/Auditing/AuditTrailLogger.cs",
+                       "line":  18,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "bf9e6188-969b-4ab4-bf5d-44cf12fe333f",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Infrastructure/Auditing/AuditTrailLogger.cs",
+                       "line":  22,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "3d228261-08b0-4e9f-b9b8-e069c2981b37",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Infrastructure/Auditing/AuditTrailLogger.cs",
+                       "line":  29,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "56e740cf-d847-4277-a51c-3454023155af",
+                       "rule":  "csharpsquid:S6418",
+                       "type":  "VULNERABILITY",
+                       "severity":  "BLOCKER",
+                       "file":  "src/ApexPost.Infrastructure/Persistence/ApexPostDesignTimeDbContextFactory.cs",
+                       "line":  17,
+                       "message":  "\"WebUserSecretsId\" detected here, make sure this is not a hard-coded secret.",
+                       "effort":  "30min",
+                       "tags":  [
+                                    "cwe",
+                                    "secret",
+                                    "former-hotspot"
+                                ]
+                   },
+                   {
+                       "key":  "49e2965f-2bbb-47d2-8a5d-d4d618982c9a",
+                       "rule":  "csharpsquid:S6967",
+                       "type":  "CODE_SMELL",
+                       "severity":  "CRITICAL",
+                       "file":  "src/ApexPost.Web/Controllers/CatalogueController.cs",
+                       "line":  49,
+                       "message":  "ModelState.IsValid should be checked in controller actions.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "501be75b-e6f7-4578-864b-d3455efa51e3",
+                       "rule":  "csharpsquid:S6967",
+                       "type":  "CODE_SMELL",
+                       "severity":  "CRITICAL",
+                       "file":  "src/ApexPost.Web/Controllers/CatalogueController.cs",
+                       "line":  64,
+                       "message":  "ModelState.IsValid should be checked in controller actions.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "6268f2dc-0416-44e4-ac5d-e77569860fda",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Web/Middleware/ProblemDetailsExceptionMiddleware.cs",
+                       "line":  16,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "06d4441f-33cf-43d1-8dbc-f2e216a55ac8",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Web/Middleware/RequestLoggingMiddleware.cs",
+                       "line":  19,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "5c2cfa06-5f2a-43c4-9f2c-3c8703fef21e",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  49,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "b00b0309-40a1-4003-8211-9ec3e4e0fda1",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  84,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "43458581-f1d6-4470-a9c4-b0117d38be57",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  85,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "1977248c-1085-44bb-8aac-0c6ed7cc7fcb",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  113,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "305483aa-7e8e-4600-96d8-757a0257ffcf",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  113,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "751aa599-b41c-4328-b19f-95245ca8a8cc",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  113,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "b7a6c3f8-45de-4621-8bfe-7f821747f850",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  113,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "c81b7f61-2319-4320-9073-1e112c69064e",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  113,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "9aadd45d-cea5-4999-8e75-07f59a9d7d4a",
+                       "rule":  "csharpsquid:S6964",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/ApexPost.Web/Models/ViewModels.cs",
+                       "line":  120,
+                       "message":  "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.",
+                       "effort":  "5min",
+                       "tags":  [
+                                    "asp.net"
+                                ]
+                   },
+                   {
+                       "key":  "9214576c-b4b0-4dd5-b95e-51ae95b9ec84",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Web/Services/DemoDataSeedHostedService.cs",
+                       "line":  32,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "6d969165-efa8-4317-89db-8de23a71f055",
+                       "rule":  "external_roslyn:CA1873",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "src/ApexPost.Web/Services/LoggingNotificationSender.cs",
+                       "line":  11,
+                       "message":  "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "dc37f5a9-343d-42fb-b619-fc08877cb4c3",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Api.IntegrationTests/OpenApi/ContractTests.cs",
+                       "line":  56,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "f3bc3e1d-8824-465a-a1c7-fdb9838cc3e0",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Api.IntegrationTests/OpenApi/ContractTests.cs",
+                       "line":  57,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "13f4a22d-b211-48ec-b9cc-7705a206c43e",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Infrastructure.IntegrationTests/Sql/CheckoutPersistenceTests.cs",
+                       "line":  191,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "dfd941ed-fd09-4b9d-b2b5-e47462601ee8",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Infrastructure.IntegrationTests/Sql/CheckoutPersistenceTests.cs",
+                       "line":  194,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "b1b1b392-f605-4b4e-887c-eb26b9dd2797",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Infrastructure.IntegrationTests/Sql/StoredProcedureTests.cs",
+                       "line":  169,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "91f1f2d2-78cf-444b-86a3-398940630115",
+                       "rule":  "external_roslyn:CA1822",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Specs/Drivers/HeadOfficeDriver.cs",
+                       "line":  28,
+                       "message":  "Member \u0027RegisterAsync\u0027 does not access instance data and can be marked as static",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "b242d565-4e85-4cc0-a259-1bce76de5b37",
+                       "rule":  "external_roslyn:CA1822",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Specs/Drivers/HeadOfficeDriver.cs",
+                       "line":  56,
+                       "message":  "Member \u0027ChangeStatusAsync\u0027 does not access instance data and can be marked as static",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "6512f8f4-d486-4305-bd1a-20484e551c74",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.UnitTests/CourierOffline/Domain/ScanIdTests.cs",
+                       "line":  13,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "ee34c6cd-1e99-41c9-9a15-17ff23fccacf",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/AuditLogScreenTests.cs",
+                       "line":  94,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "25073715-d384-4e95-b97b-527247fa074d",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/AuditLogScreenTests.cs",
+                       "line":  192,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "b28deea1-c7f0-44b8-aaf0-10a7db5e6494",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/AuditTrailTests.cs",
+                       "line":  207,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "d3beec74-bdf7-4519-a1fc-8622f2b85074",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/AuthenticationTests.cs",
+                       "line":  915,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "15639b1a-48a6-4e3b-88af-1290557120fc",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/AuthenticationTests.cs",
+                       "line":  1109,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "7fd9c0f1-dee6-42a9-81d6-54556e19f49b",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/ScreenEdgeCaseTests.cs",
+                       "line":  186,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   },
+                   {
+                       "key":  "c92fd96d-6a28-4dd9-99da-2a21463523a9",
+                       "rule":  "external_roslyn:SYSLIB1045",
+                       "type":  "CODE_SMELL",
+                       "severity":  "INFO",
+                       "file":  "tests/ApexPost.Web.IntegrationTests/VulnerableDemoTests.cs",
+                       "line":  63,
+                       "message":  "Use \u0027GeneratedRegexAttribute\u0027 to generate the regular expression implementation at compile-time.",
+                       "effort":  "0min",
+                       "tags":  [
+
+                                ]
+                   }
+               ]
+}
