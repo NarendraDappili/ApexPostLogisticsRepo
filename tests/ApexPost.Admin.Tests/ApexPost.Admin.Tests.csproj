@@ -9,6 +9,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!--
+      The switch ApexPost.Admin.csproj sets with BlazorDisableThrowNavigationException. It goes into the runtimeconfig of
+      the process that runs, and in the tests that is this project's (only the Web SDK maps the property, so it is set
+      here directly). Without it the in-memory panel threw on NavigateTo while the real one does not, and the tests
+      could not see what the real sign-in sends with its redirect (SF-22).
+    -->
+    <RuntimeHostConfigurationOption Include="Microsoft.AspNetCore.Components.Endpoints.NavigationManager.DisableThrowNavigationException" Value="true" Trim="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="bunit" Version="2.15.2" />
     <PackageReference Include="coverlet.collector" Version="10.1.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

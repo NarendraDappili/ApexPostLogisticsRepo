@@ -144,7 +144,7 @@ Two problems were found by reading these files and were fixed before they were c
 
 [test-run-log-scan.md](docs/week6/observability/test-run-log-scan.md) applies the same search to the files a whole test run writes: once before SF-16 was fixed and once after.
 
-A screenshot of a structured log line is in `docs/week6/screenshots/obs-log-line.png`.
+A screenshot of a structured log line is in [obs-log-line.png](docs/week6/screenshots/obs-log-line.png): the request event for one courier scan upload, which section 7.6 follows into the dashboard.
 
 ## 7. Telemetry and tracing
 
@@ -259,8 +259,17 @@ Each of these tests captures spans with an in-memory exporter registered after t
 
 Taken from a local run (section 7.1) against a throwaway database, with fictional data. In the run that checked this step, trace `f5c131aba5befeb34fff0327561e0b94` held 11 spans from two services: `UploadPendingScans` → `UploadShipmentScans` → `POST` (courier) → `POST api/v{version:apiVersion}/shipments/{trackingNumber:trackingNumber}/scans` → `UploadScans` → two `SELECT` and one `INSERT` (API). The API's console line ended in `trace=f5c131ab…`, and the dashboard held 6 log records of that trace. Neither the traces nor the logs in the dashboard held the recipient's name, address or phone, the scan location, a token or `client.address`. The dashboard sends metrics every 60 seconds, so the histogram can take a minute to appear.
 
+The screenshots come from a second run of the same kind, made on 14 December 2026. In it, the courier CR-1042 scanned one pickup of APX-24500001 and synced it. That upload is trace `9bb7c7b66760545cd3a0ea9cf61a6f80`, with 8 spans from two services:
+- `UploadPendingScans` → `UploadShipmentScans` → `HTTP POST 200` (courier);
+- `POST api/v{version:apiVersion}/shipments/{trackingNumber:trackingNumber}/scans` → `UploadScans` → `SELECT [TrackedShipments]`, `SELECT [TrackingScans]`, `INSERT [TrackingScans]` (API).
+
+The two dashboard pages give different times for the same moment. The trace page shows the start in UTC (5:12:45 PM). The log page shows local time, IST (10:42:45 PM).
+
+The dashboard counts 6 log records for the trace but draws only 5, even after scrolling: three `Executed DbCommand` lines with their parameter values shown as `?`, and two `Audit data change` lines. The API's console line for the same request is shown separately in `obs-log-line.png`.
+
 | File | Shows |
 |---|---|
-| `docs/week6/screenshots/obs-trace.png` | One trace in the dashboard spanning `ApexPost.Courier` → `ApexPost.Api` → SQL Server: `UploadShipmentScans`, the HTTP call, the API's request, `UploadScans` with its tags and event, and the SQL spans |
-| `docs/week6/screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram |
-| `docs/week6/screenshots/obs-trace-logs.png` | The structured logs filtered by the same trace ID, next to the API's console line ending in `trace=<the same ID>` |
+| [obs-trace.png](docs/week6/screenshots/obs-trace.png) | Trace `9bb7c7b…` in the dashboard, spanning `ApexPost.Courier` → `ApexPost.Api` → SQL Server: `UploadShipmentScans`, the HTTP call, the API's request, `UploadScans` and the three SQL spans |
+| [obs-metric.png](docs/week6/screenshots/obs-metric.png) | The `apexpost.scans.uploaded` histogram, over the last 15 minutes, with that one upload of one scan |
+| [obs-trace-logs.png](docs/week6/screenshots/obs-trace-logs.png) | The API's structured logs filtered by the same trace ID, each linking back to `9bb7c7b` |
+| [obs-log-line.png](docs/week6/screenshots/obs-log-line.png) | The API's console line for the same request: `HTTP POST /api/v2/shipments/APX-24500001/scans responded 200`, with the courier ID, role, correlation ID and request ID, ending in `trace=9bb7c7b66760545cd3a0ea9cf61a6f80`. The machine name is covered. |
