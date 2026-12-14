@@ -23,19 +23,16 @@
     <div class="alert alert-success" role="status">Changes saved.</div>
 }
 
-@if (_notFound)
+@if (_shipment is null)
 {
-    <h1>Shipment not found</h1>
-    <ApiErrorAlert Error="Error" />
-    <p>No shipment has the tracking number <strong>@TrackingNumber</strong>. It may have been deleted. <a href="/shipments">Back to the list</a>.</p>
-}
-else if (_shipment is null)
-{
-    <h1>@TrackingNumber</h1>
-    <ApiErrorAlert Error="Error" />
     @if (Error is null)
     {
+        <h1>@TrackingNumber</h1>
         <p>Loading…</p>
+    }
+    else
+    {
+        <ShipmentLoadProblem Error="Error" TrackingNumber="@TrackingNumber" OnRetry="LoadAsync" />
     }
 }
 else
@@ -45,7 +42,12 @@ else
         <StatusBadge Status="_shipment.Status" />
     </div>
 
-    <ApiErrorAlert Error="Error" />
+    <ApiErrorAlert Error="Error" OnRetry="LoadAsync">
+        @if (Error?.Status == 409)
+        {
+            <div class="mt-1" id="reloaded">Nothing was deleted. The details below show the shipment as it is now.</div>
+        }
+    </ApiErrorAlert>
 
     <div class="row g-4">
         <div class="col-lg-6">
@@ -128,7 +130,6 @@ else
 @code {
     private ShipmentResponse? _shipment;
     private List<ScanResponse>? _scans;
-    private bool _notFound;
     private bool _confirming;
     private bool _deleting;
 
@@ -141,10 +142,11 @@ else
     [SupplyParameterFromQuery]
     public bool Saved { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
     {
         _shipment = await CallApiAsync(cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
-        _notFound = Error?.Status == 404;
         if (_shipment is null) return;
         var scans = await CallApiAsync(cancellationToken => Api.GetScanHistoryAsync(TrackingNumber, cancellationToken));
         _scans = scans?.ToList();
@@ -164,7 +166,7 @@ else
 
         // Refused (for example 409: a courier picked it up meanwhile). Show why, with the shipment as it is now.
         var refused = Error;
-        await OnParametersSetAsync();
+        await LoadAsync();
         Error ??= refused;
     }
 }

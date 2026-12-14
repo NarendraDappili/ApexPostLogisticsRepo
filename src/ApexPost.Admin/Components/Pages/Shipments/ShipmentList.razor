@@ -54,10 +54,10 @@
     </form>
 </div>
 
-<GridMessages @ref="_messages" EmptyText="@(ParsedStatus is null && NormalisedCity is null ? "No shipments yet." : "No shipments match these filters.")" />
+<GridMessages @ref="_messages" OnRetry="() => _grid!.RefreshDataAsync()" EmptyText="@(ParsedStatus is null && NormalisedCity is null ? "No shipments yet." : "No shipments match these filters.")" />
 
 <div class="table-responsive">
-    <QuickGrid @ref="_grid" ItemsProvider="_shipments" Pagination="_pagination" ItemKey="shipment => shipment.TrackingNumber" Class="table table-striped align-middle">
+    <QuickGrid @ref="_grid" ItemsProvider="_shipments" Pagination="_pagination" ItemKey="shipment => shipment.TrackingNumber" Class="table table-striped align-middle shipments-grid">
         <TemplateColumn Title="Tracking number">
             <a href="@($"/shipments/{context.TrackingNumber}")">@context.TrackingNumber</a>
         </TemplateColumn>
