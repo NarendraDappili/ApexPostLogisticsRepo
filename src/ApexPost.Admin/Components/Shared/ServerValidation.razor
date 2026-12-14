@@ -1,5 +1,6 @@
 @* Puts the API's validation errors (ValidationProblemDetails, keyed by JSON field names such as "recipientName") next
-   to the form's own inputs, as if the form had found them. A message goes away when its field is edited. *@
+   to the form's own inputs, as if the form had found them, naming the field by its label (FieldMessages). A message
+   goes away when its field is edited. *@
 @implements IDisposable
 
 @code {
@@ -33,7 +34,11 @@
             var properties = _context.Model.GetType().GetProperties().ToDictionary(property => property.Name, StringComparer.OrdinalIgnoreCase);
             foreach (var (field, errors) in Error.FieldErrors)
             {
-                if (properties.TryGetValue(field, out var property)) _messages.Add(_context.Field(property.Name), errors);
+                if (properties.TryGetValue(field, out var property))
+                {
+                    var label = FieldMessages.LabelOf(property);
+                    _messages.Add(_context.Field(property.Name), errors.Select(message => FieldMessages.Readable(message, field, label)));
+                }
             }
         }
 

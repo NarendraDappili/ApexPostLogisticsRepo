@@ -17,7 +17,12 @@
 <h1>New shipment</h1>
 <p class="text-body-secondary">A new shipment starts in Created status, until a courier picks it up.</p>
 
-<ApiErrorAlert Error="Error" FieldsShownByForm="ServerValidation.FieldsOf(_form)" />
+<ApiErrorAlert Error="Error" FieldsShownByForm="ServerValidation.FieldsOf(_form)">
+    @if (Error?.Status == 409 && _sentTrackingNumber is not null)
+    {
+        <div class="mt-2">Nothing was created. Choose another tracking number, or <a id="open-existing" href="@($"/shipments/{_sentTrackingNumber}")">open @_sentTrackingNumber</a> if it is the shipment you meant.</div>
+    }
+</ApiErrorAlert>
 
 <EditForm Model="_form" OnValidSubmit="CreateAsync" class="col-lg-6" id="shipment-form">
     <DataAnnotationsValidator />
@@ -37,11 +42,14 @@
 @code {
     private readonly NewShipmentForm _form = new();
     private bool _saving;
+    private string? _sentTrackingNumber;
 
     private async Task CreateAsync()
     {
         _saving = true;
-        var created = await CallApiAsync(cancellationToken => Api.CreateShipmentAsync(_form.ToCreateRequest(), cancellationToken));
+        var request = _form.ToCreateRequest();
+        _sentTrackingNumber = request.TrackingNumber;
+        var created = await CallApiAsync(cancellationToken => Api.CreateShipmentAsync(request, cancellationToken));
         _saving = false;
         if (created is not null) Navigation.NavigateTo($"/shipments/{created.TrackingNumber}?created=true");
     }

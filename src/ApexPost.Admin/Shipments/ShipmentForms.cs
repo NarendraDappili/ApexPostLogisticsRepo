@@ -6,26 +6,32 @@ namespace ApexPost.Admin.Shipments;
 /// <summary>
 /// The editable details of a shipment, as the form holds them. The checks here only catch the obvious mistakes before
 /// a round trip, with messages in plain words; the API checks everything again, including the phone number's format,
-/// and its answers are shown next to the same fields (ServerValidation).
+/// and its answers are shown next to the same fields (ServerValidation). The display names are the labels of the
+/// inputs: ServerValidation uses them in place of the API's JSON field names.
 /// </summary>
 public class ShipmentDetailsForm
 {
+    [Display(Name = "Recipient name")]
     [Required(ErrorMessage = "Enter the recipient's name.")]
     [StringLength(100, ErrorMessage = "The name has at most 100 characters.")]
     public string? RecipientName { get; set; }
 
+    [Display(Name = "Phone")]
     [Required(ErrorMessage = "Enter a phone number the courier can call.")]
     [StringLength(30, ErrorMessage = "The phone number is too long.")]
     public string? RecipientPhone { get; set; }
 
+    [Display(Name = "Address")]
     [Required(ErrorMessage = "Enter the delivery address.")]
     [StringLength(200, ErrorMessage = "The address has at most 200 characters.")]
     public string? RecipientAddress { get; set; }
 
+    [Display(Name = "City")]
     [Required(ErrorMessage = "Enter the delivery city.")]
     [StringLength(80, ErrorMessage = "The city has at most 80 characters.")]
     public string? City { get; set; }
 
+    [Display(Name = "Weight")]
     [Required(ErrorMessage = "Enter the weight in kilograms.")]
     [Range(typeof(decimal), "0.1", "70", ErrorMessage = "The weight must be from 0.1 to 70 kg.")]
     public decimal? WeightKg { get; set; }
@@ -56,6 +62,7 @@ public class ShipmentDetailsForm
 /// <summary>A new shipment: its details and the tracking number, which the back office chooses.</summary>
 public sealed class NewShipmentForm : ShipmentDetailsForm
 {
+    [Display(Name = "Tracking number")]
     [Required(ErrorMessage = "Enter the tracking number.")]
     [RegularExpression(TrackingNumbers.Pattern, ErrorMessage = "A tracking number is APX- followed by eight digits, for example APX-24000001.")]
     public string? TrackingNumber { get; set; }

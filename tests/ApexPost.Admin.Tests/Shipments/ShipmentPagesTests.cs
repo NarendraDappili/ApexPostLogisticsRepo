@@ -294,7 +294,7 @@ public sealed class ShipmentPagesTests : AdminPageContext
     public void The_apis_validation_errors_appear_next_to_their_fields()
     {
         Api.Setup(api => api.CreateShipmentAsync(It.IsAny<CreateShipmentRequest>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(ApiAnswers.Invalid(("recipientPhone", "RecipientPhone must be a phone number: 7 to 15 digits."), ("$", "The request body could not be read.")));
+            .ThrowsAsync(ApiAnswers.Invalid(("recipientPhone", "recipientPhone must have 7 to 15 digits and may contain only a leading +, spaces, hyphens and brackets."), ("$", "The request body could not be read.")));
         var page = Render<ShipmentCreate>();
 
         FillIn(page, phone: "12");
@@ -302,10 +302,11 @@ public sealed class ShipmentPagesTests : AdminPageContext
 
         page.WaitForAssertion(() => Assert.Contains(ApiError.Invalid, page.Find("[role=alert]").TextContent, StringComparison.Ordinal));
         var phoneMessage = page.Find("#recipient-phone").ParentElement!.QuerySelector(".validation-message")!;
-        Assert.Equal("RecipientPhone must be a phone number: 7 to 15 digits.", phoneMessage.TextContent);
+        // The API names the field by its JSON name; next to the input it is the input's label.
+        Assert.Equal("Phone must have 7 to 15 digits and may contain only a leading +, spaces, hyphens and brackets.", phoneMessage.TextContent);
         // An error for a field the form has no input for is listed in the alert instead.
         Assert.Contains("The request body could not be read.", page.Find("[role=alert]").TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("7 to 15 digits.", page.Find("[role=alert]").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("7 to 15 digits", page.Find("[role=alert]").TextContent, StringComparison.Ordinal);
 
         page.Find("#recipient-phone").Change("+44 20 7946 0000");
 
@@ -352,7 +353,7 @@ public sealed class ShipmentPagesTests : AdminPageContext
     [InlineData(409, ApiError.Conflict)]
     public void A_refused_save_keeps_the_form_and_says_why(int status, string title)
     {
-        Api.Setup(api => api.GetShipmentAsync("APX-24000001", It.IsAny<CancellationToken>())).ReturnsAsync(ApiAnswers.Shipment(status: TrackingStatus.Delivered));
+        Api.Setup(api => api.GetShipmentAsync("APX-24000001", It.IsAny<CancellationToken>())).ReturnsAsync(ApiAnswers.Shipment(status: TrackingStatus.OutForDelivery));
         Api.Setup(api => api.UpdateShipmentAsync("APX-24000001", It.IsAny<UpdateShipmentRequest>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(ApiAnswers.Problem(status, "The shipment is Delivered and can no longer be edited."));
         var page = Render<ShipmentEdit>(parameters => parameters.Add(p => p.TrackingNumber, "APX-24000001"));

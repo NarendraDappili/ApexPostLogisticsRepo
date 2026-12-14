@@ -223,6 +223,20 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_address_the_panel_has_no_page_for_answers_404_with_a_way_to_the_dashboard()
+    {
+        using var browser = _host.CreateBrowser();
+        using var signedIn = await SignInAsync(browser, TestTokens.AdminUserName, StubApi.AdminPassword, returnUrl: "/");
+
+        using var response = await browser.GetAsync("/no-such-page");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<h1>Page not found</h1>", page, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"/\">go to the dashboard</a>", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_session_expired_link_only_leads_back_to_this_site()
     {
         using var browser = _host.CreateBrowser();

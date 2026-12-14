@@ -12,7 +12,7 @@
     <p class="text-body-secondary">Signed in as <strong>@context.User.Identity?.Name</strong>. Your session ends at @(AdminClaims.ExpiresAt(context.User)?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)) UTC.</p>
 </AuthorizeView>
 
-<ApiErrorAlert Error="Error" />
+<ApiErrorAlert Error="Error" OnRetry="LoadAsync" />
 
 @if (_counts is null)
 {
@@ -51,7 +51,9 @@ else
     private int? _total;
     private Dictionary<TrackingStatus, int>? _counts;
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
     {
         // One page of one item per status: the API's totalCount is the count. Seven small requests, sent together.
         var counts = await CallApiAsync(async cancellationToken =>

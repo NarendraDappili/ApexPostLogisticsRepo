@@ -1,5 +1,6 @@
 @* Shows an API failure (ApiError): a title in plain words, the API's explanation, the errors of fields the page has no
-   input for, and the reference to quote. role="alert" makes a screen reader announce it. *@
+   input for, the reference to quote, and what can be done about it (Try again, or the page's own actions).
+   role="alert" makes a screen reader announce it. *@
 @if (Error is not null)
 {
     <div class="alert @(Error.Status is 403 or 404 ? "alert-warning" : "alert-danger")" role="alert" data-status="@(Error.Status?.ToString() ?? "network")">
@@ -21,6 +22,11 @@
         {
             <div class="small mt-1">Reference: <code>@Error.TraceId</code></div>
         }
+        @if (CanRetry)
+        {
+            <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="retry" @onclick="OnRetry">Try again</button>
+        }
+        @ChildContent
     </div>
 }
 
@@ -31,6 +37,19 @@
     /// <summary>The fields whose errors a form shows next to its inputs (JSON names); the rest are listed here.</summary>
     [Parameter]
     public IReadOnlyCollection<string> FieldsShownByForm { get; set; } = [];
+
+    /// <summary>
+    /// Loads again what failed to load. Given, the alert offers "Try again" when trying again can help: the API could
+    /// not be reached or failed (5xx). A refusal (4xx) would only be refused again.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+
+    /// <summary>What the page offers to do about this error, shown inside the alert (for example "Reload" after a 409).</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool CanRetry => OnRetry.HasDelegate && Error!.Status is null or >= 500;
 
     private List<string> OtherFieldErrors => Error is null ? [] :
         [.. Error.FieldErrors.Where(entry => !FieldsShownByForm.Contains(entry.Key, StringComparer.OrdinalIgnoreCase)).SelectMany(entry => entry.Value)];

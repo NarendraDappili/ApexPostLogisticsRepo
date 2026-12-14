@@ -58,3 +58,9 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* QuickGrid pads a short page with empty rows (no aria-rowindex) to keep the pager in place. On the shipments list
+   they showed as a stack of thin lines under the last shipment, so they are hidden: the pager moves up instead. */
+.shipments-grid tbody tr:not([aria-rowindex]) {
+    display: none;
+}
