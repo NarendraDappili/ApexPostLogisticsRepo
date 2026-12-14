@@ -24,6 +24,8 @@ public sealed partial class ApiShipmentUploader(ApexApiClient api, CourierSessio
 {
     public async Task<IReadOnlyList<ScanUploadOutcome>> UploadAsync(IReadOnlyList<ShipmentScan> scans, CancellationToken cancellationToken = default)
     {
+        using var activity = CourierTelemetry.Source.StartActivity(CourierTelemetry.UploadSpan);
+        activity?.SetTag("apexpost.scans.pending", scans.Count);
         var outcomes = new List<ScanUploadOutcome>(scans.Count);
         foreach (var group in scans.GroupBy(scan => (scan.CourierId, scan.TrackingNumber)))
         {
@@ -44,6 +46,10 @@ public sealed partial class ApiShipmentUploader(ApexApiClient api, CourierSessio
     /// <summary>One shipment's scans in one request. Any exception not caught here stops the whole upload.</summary>
     private async Task<IEnumerable<ScanUploadOutcome>> UploadBatchAsync(string trackingNumber, List<ShipmentScan> batch, CancellationToken cancellationToken)
     {
+        // The parent of the HTTP call: its traceparent header carries this span's trace ID to the API.
+        using var activity = CourierTelemetry.Source.StartActivity(CourierTelemetry.BatchSpan);
+        activity?.SetTag("apexpost.tracking_number", trackingNumber);
+        activity?.SetTag("apexpost.scans.sent", batch.Count);
         try
         {
             return Outcomes(batch, await api.UploadScansAsync(trackingNumber, batch, cancellationToken));

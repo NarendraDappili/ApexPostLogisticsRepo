@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using ApexPost.Observability.Logging;
+using ApexPost.TestSupport;
 using Serilog.Events;
 
 namespace ApexPost.Web.IntegrationTests;
@@ -66,6 +68,15 @@ public sealed class StructuredLoggingTests
         Assert.Contains(factory.LogEvents, logged => logged.Exception is MaskedException masked && masked.ToString().Contains("The duplicate key value is ***", StringComparison.Ordinal));
         string[] secrets = [AuthWebApplicationFactory.TestPassword, "a-wrong-password-for-logging", "logging-check-password", token, authCookie, "Logging Check Clerk", "logging.check", "Test Administrator", "admin@example.test"];
         Assert.All(factory.LogEvents, logged => Assert.All(secrets, secret => Assert.DoesNotContain(secret, Written(logged), StringComparison.Ordinal)));
+        // The same holds for the trace (OBSERVABILITY.md §7): the spans of all these requests and of the refused
+        // INSERT, as OTLP would send them, carry no secret either. Both INSERTs into Staff are there, as SQL text without
+        // parameter values. (SQL Server reports the duplicate while EF Core reads the batch results, after SqlClient has
+        // closed the command span, so that span is not marked as an error; the request span shows the 409.)
+        await factory.Spans.WaitForAsync(exported => exported.Count(span => span.Kind == ActivityKind.Server && span.DisplayName.StartsWith("POST", StringComparison.Ordinal)) >= 4);
+        var spans = factory.Spans.Snapshot();
+        Assert.Contains(spans, span => span.Kind == ActivityKind.Server && span.GetTagItem("http.response.status_code") is 409);
+        Assert.Equal(2, spans.Count(span => span.Kind == ActivityKind.Client && span.DisplayName.Contains("[Staff]", StringComparison.Ordinal) && span.GetTagItem("db.query.text") is string text && text.Contains("INSERT INTO [Staff]", StringComparison.Ordinal)));
+        Assert.All(spans, span => Assert.All(secrets, secret => Assert.DoesNotContain(secret, ExportedSpans.Exported(span), StringComparison.Ordinal)));
     }
 
     private static async Task<HttpResponseMessage> SignInAsync(HttpClient client, string staffId, string password)

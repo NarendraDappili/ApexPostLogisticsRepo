@@ -4,16 +4,21 @@ using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
 using ApexPost.Api.Validation;
+using ApexPost.Application.Tracking;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.Rewrite;
 using ApexPost.Infrastructure.Persistence;
 using ApexPost.Observability.Logging;
+using ApexPost.Observability.Telemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 // Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
 // correlation ID and the masking of tokens, keys and personal data in code. A courier is identified by courierId,
 // never by name: the token's sub and name claims are not logged.
 builder.AddApexPostLogging("ApexPost.Api", new LogUserProperties(ApiRoles.CourierIdClaim, "CourierId"));
+// Week 6, S6: OpenTelemetry traces and metrics (OBSERVABILITY.md §7), with the scan upload's own span and metrics.
+// Exported over OTLP only when Telemetry:OtlpEndpoint is set (the "http-telemetry" launch profile does).
+builder.AddApexPostTelemetry("ApexPost.Api", TrackingTelemetry.Name);
 
 // The API works on the Week 3 SQL Server database. In Development the connection string is the same user-secret
 // that ApexPost.Web reads (dotnet user-secrets set "ConnectionStrings:ApexPostDb" "..."); elsewhere it comes from

@@ -1,0 +1,32 @@
+# The .NET Aspire Dashboard, standalone: the local viewer for the traces, metrics and logs that ApexPost.Api,
+# ApexPost.Web and the courier app send over OTLP (Week 6, A5, OBSERVABILITY.md §7).
+#
+#   Start:  docker compose -f tools/observability/docker-compose.yml up -d
+#   Login:  docker logs apexpost-aspire-dashboard   (prints "Login to the dashboard at http://localhost:18888/login?t=...")
+#   UI:     http://localhost:18888
+#   Stop:   docker compose -f tools/observability/docker-compose.yml down
+#
+# Then run the apps with the "https-telemetry" launch profile, which sets Telemetry__OtlpEndpoint=http://localhost:4317,
+# and the courier app with --Telemetry:OtlpEndpoint=http://localhost:4317.
+#
+# The dashboard keeps telemetry in memory only: nothing is written to disk, and `down` discards it all. What the apps
+# send is masked before it leaves them (OBSERVABILITY.md §5 and §7.5), so the dashboard never holds a token, password, key or
+# recipient detail.
+name: apexpost-observability
+
+services:
+  aspire-dashboard:
+    # Pinned, like SonarQube: an upgrade is a deliberate change of this line.
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
+    container_name: apexpost-aspire-dashboard
+    ports:
+      - "127.0.0.1:18888:18888"   # the dashboard UI
+      - "127.0.0.1:4317:18889"    # OTLP over gRPC, which the apps use
+      - "127.0.0.1:4318:18890"    # OTLP over HTTP, for other tools
+    environment:
+      # The UI asks for the one-time browser token printed in the container log (the default, stated here on purpose).
+      DASHBOARD__FRONTEND__AUTHMODE: BrowserToken
+      # The OTLP ports accept data without a key. They are bound to 127.0.0.1 above, so only this machine can send;
+      # a shared or remote dashboard would set DASHBOARD__OTLP__AUTHMODE=ApiKey and give each app the key.
+      DASHBOARD__OTLP__AUTHMODE: Unsecured
+    restart: "no"

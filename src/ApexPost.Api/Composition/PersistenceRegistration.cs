@@ -35,6 +35,9 @@ internal static class PersistenceRegistration
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<ITrackedShipmentRepository, EfTrackedShipmentRepository>();
         services.AddScoped<ITrackingQueries, EfTrackingQueries>();
+        // The upload metrics (OBSERVABILITY.md §7), from the host's meter factory.
+        services.AddMetrics();
+        services.TryAddSingleton<TrackingTelemetry>();
         services.AddScoped<ShipmentTrackingService>();
         return services;
     }

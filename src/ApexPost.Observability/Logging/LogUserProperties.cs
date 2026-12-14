@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Serilog.Context;
 using Serilog.Core;
 using Serilog.Core.Enrichers;
@@ -29,16 +30,28 @@ public sealed record LogUserProperties(string UserIdClaimType, string UserIdProp
 /// <summary>
 /// After authentication: puts <see cref="LogUserProperties"/> on every log event written while the request runs. The
 /// request completion event gets the same properties from <see cref="ApexPostLogging.UseApexPostRequestLogging"/>.
+/// The request's span gets them too, as tags such as <c>apexpost.courier_id</c> (OBSERVABILITY.md §7).
 /// </summary>
 public sealed class LogUserMiddleware(RequestDelegate next, LogUserProperties properties)
 {
     public async Task InvokeAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ILogEventEnricher[] enrichers = [.. properties.Read(context.User).Select(property => new PropertyEnricher(property.Name, property.Value))];
+        var user = properties.Read(context.User).ToList();
+        var span = context.Features.Get<IHttpActivityFeature>()?.Activity;
+        foreach (var (name, value) in user) span?.SetTag(TagName(name), value);
+        ILogEventEnricher[] enrichers = [.. user.Select(property => new PropertyEnricher(property.Name, property.Value))];
         using (LogContext.Push(enrichers))
         {
             await next(context).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>CourierId becomes apexpost.courier_id: OpenTelemetry's lower-case, dotted and underscored style.</summary>
+    public static string TagName(string property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        var words = string.Concat(property.Select((character, index) => index > 0 && char.IsUpper(character) ? "_" + character : character.ToString()));
+        return "apexpost." + words.ToLowerInvariant();
     }
 }
