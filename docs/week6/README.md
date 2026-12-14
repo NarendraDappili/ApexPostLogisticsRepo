@@ -38,6 +38,12 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [observability/test-run-log-scan.md](observability/test-run-log-scan.md) | Every password, token, name, address and email the test suites send, searched for in the log files of a whole test run: 8 leaked emails before SF-16 was fixed, none after |
 | [observability/ca2254-check.txt](observability/ca2254-check.txt) | The `-warnaserror` build failing with CA2254 on a deliberately interpolated log call, which was then removed |
 
+## Telemetry
+
+| File | Shows |
+|---|---|
+| [../../tools/observability/docker-compose.yml](../../tools/observability/docker-compose.yml) | The Aspire Dashboard used locally: UI on 18888, OTLP on 4317 (gRPC) and 4318 (HTTP), bound to 127.0.0.1. How to run it is in OBSERVABILITY.md §7.1 |
+
 ## Screenshots
 
 | File | Shows |
@@ -46,6 +52,10 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
 | [screenshots/sonar-quality-gate-after.png](screenshots/sonar-quality-gate-after.png) | The quality gate passing on the new code since 5.0 (0 new issues, 88.3 % coverage of 119 new lines to cover, against 80 % required). It was taken after the S3 analysis, the latest version 6.0 run, so its numbers are those of [sonar/s3-sast](sonar/s3-sast/summary.md), not S2's. The "analysis has warnings" notice is SonarQube's "missing blame information for 10 files": the S3 files were not committed yet when it ran |
 | [screenshots/sonar-vuln-demo-ef1003.png](screenshots/sonar-vuln-demo-ef1003.png) | The SQL injection of the demo (EF1003, `DemoProductSearch.cs`) in SonarQube, Closed (Fixed) after the fix commit |
+| `screenshots/obs-log-line.png` | One structured request event on the console, with the correlation ID, courier ID and role, and no name or token |
+| `screenshots/obs-trace.png` | One trace in the Aspire Dashboard from the courier app through the API to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
+| `screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram in the dashboard |
+| `screenshots/obs-trace-logs.png` | The structured logs of the same trace ID, next to the console line ending in `trace=<the same ID>` |
 
 ## What is never committed here
 
