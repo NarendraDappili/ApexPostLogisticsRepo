@@ -35,7 +35,7 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 |---|---|
 | `screenshots/sonar-dashboard-before.png` | The SonarQube overview of the baseline (version 5.0), before any fix |
 | `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
-| `screenshots/sonar-quality-gate-after.png` | The quality gate "Apex" passing on the new code, with its conditions |
+| [screenshots/sonar-quality-gate-after.png](screenshots/sonar-quality-gate-after.png) | The quality gate passing on the new code since 5.0 (0 new issues, 88.3 % coverage of 119 new lines to cover, against 80 % required). It was taken after the S3 analysis, the latest version 6.0 run, so its numbers are those of [sonar/s3-sast](sonar/s3-sast/summary.md), not S2's. The "analysis has warnings" notice is SonarQube's "missing blame information for 10 files": the S3 files were not committed yet when it ran |
 | [screenshots/sonar-vuln-demo-ef1003.png](screenshots/sonar-vuln-demo-ef1003.png) | The SQL injection of the demo (EF1003, `DemoProductSearch.cs`) in SonarQube, Closed (Fixed) after the fix commit |
 
 ## What is never committed here

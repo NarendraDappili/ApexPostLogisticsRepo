@@ -163,6 +163,8 @@ Analysed on 13 December 2026 as version **6.0**, with the gate "Apex" and the pr
 
 ![The quality gate "Apex" passing on the new code](docs/week6/screenshots/sonar-quality-gate-after.png)
 
+The gate screenshot was taken after the next analysis, which was also version 6.0 and also passed. That run came after the S3 security fixes in SECURITY-FINDINGS.md, so it shows S3's new-code figures: 88.3 % coverage of 119 lines to cover ([sonar/s3-sast](docs/week6/sonar/s3-sast/summary.md)). The figures for this section are in the table below and in the after-fixes export.
+
 **Before and after.** The "before" column is the same 5.0 code measured with the same profile, so the two columns compare like with like.
 
 | Measure | Before (5.0) | After (6.0) | Change |
