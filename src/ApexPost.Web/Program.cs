@@ -88,7 +88,15 @@ builder.Services.AddRateLimiter(options =>
 // Outside Development the sign-in and antiforgery cookies are only ever sent over HTTPS, even if a request arrives
 // over plain HTTP before the HTTPS redirect. Development keeps SameAsRequest so tests and http://localhost work.
 var cookieSecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = cookieSecurePolicy);
+// SuppressXFrameOptionsHeader: antiforgery would add "X-Frame-Options: SAMEORIGIN" to every page with a form, and
+// SecurityHeadersMiddleware only adds its stricter DENY where no value is set yet, so form pages were SAMEORIGIN (SF-20).
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.SuppressXFrameOptionsHeader = true;
+});
+// No "Server: Kestrel" header, which names the server software to an attacker (SF-19).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

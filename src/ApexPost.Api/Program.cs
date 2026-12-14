@@ -72,6 +72,8 @@ builder.Services.AddSignInRateLimit(builder.Configuration);
 builder.Services.AddHttpsRedirection(options =>
     options.RedirectStatusCode = builder.Environment.IsDevelopment() ? StatusCodes.Status307TemporaryRedirect : StatusCodes.Status308PermanentRedirect);
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+// No "Server: Kestrel" header: it tells an attacker which server and, with its version, which flaws to try (SF-19).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
 // Read the partner keys now, so a malformed key stops the start rather than the first partner request.
@@ -81,6 +83,8 @@ _ = app.Services.GetRequiredService<AdminAccounts>();
 // Before everything else: the correlation ID, then one structured event per request, which sees the final status
 // code, including the one the exception handler below sets.
 app.UseApexPostRequestLogging();
+// No caching, no sniffing, no framing on any answer, errors included (ApiSecurityHeaders, SF-18).
+app.UseApiSecurityHeaders();
 // So an exception anywhere later in the pipeline becomes ProblemDetails through ApiExceptionHandler.
 app.UseExceptionHandler();
 // Not in Development: a browser would remember HSTS for localhost and refuse plain HTTP to every local app for a year.

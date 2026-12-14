@@ -100,6 +100,23 @@ public sealed class SecurityPipelineTests
         Assert.All(views, view => Assert.DoesNotMatch(InlineScriptOrStyle, File.ReadAllText(view)));
     }
 
+    [Fact]
+    public async Task A_page_with_a_form_cannot_be_framed_at_all_and_names_no_server()
+    {
+        // SF-20 (Burp, S10): antiforgery added X-Frame-Options: SAMEORIGIN to pages with a form, overriding DENY.
+        await using var factory = new SecurityWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/Account/Login");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.False(response.Headers.Contains("Server"));
+        Assert.True(factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Antiforgery.AntiforgeryOptions>>().Value.SuppressXFrameOptionsHeader);
+        // SF-19: Kestrel names itself in a Server header unless told not to.
+        Assert.False(factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>>().Value.AddServerHeader);
+    }
+
     private const string InlineScriptOrStyle = @"<script(?![^>]*\bsrc=)[^>]*>|<style\b|\sstyle=""|\son[a-z]+=""|javascript:";
 
     [Fact]

@@ -44,6 +44,16 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 |---|---|
 | [../../tools/observability/docker-compose.yml](../../tools/observability/docker-compose.yml) | The Aspire Dashboard used locally: UI on 18888, OTLP on 4317 (gRPC) and 4318 (HTTP), bound to 127.0.0.1. How to run it is in OBSERVABILITY.md §7.1 |
 
+## Burp Suite
+
+| File | Shows |
+|---|---|
+| [burp/README.md](burp/README.md) | S10: the 54-test matrix, the 4 findings with fix and re-test, how Burp was set up (localhost only), and the 16 Burp screenshots |
+| [burp/requests.md](burp/requests.md) | The requests for Repeater and Decoder, with placeholders for tokens and keys |
+| [burp/run-before.txt](burp/run-before.txt) | Every test sent through Burp against the code before the fixes (`524fd6a`): 48 of 54 as expected, the 6 gaps all response headers |
+| [burp/run-after.txt](burp/run-after.txt) | The same run after the fixes: 54 of 54 |
+| [burp/before-fixes/summary.md](burp/before-fixes/summary.md), [burp/after-fixes/summary.md](burp/after-fixes/summary.md) | The two runs as saved in Burp's HTTP history, made into a redacted report by [scripts/burp](../../scripts/burp/README.md): one row per request with its status and security headers; every request and response in `items.json` |
+
 ## Admin panel
 
 | File | Shows |
@@ -78,6 +88,8 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [screenshots/admin-edit-conflict.png](screenshots/admin-edit-conflict.png) | A 409 on save: a courier delivered APX-24200002 while its edit form was open. The API's reason, "Your changes were not saved", the form as typed, and "Reload the shipment" |
 | [screenshots/admin-edit-reloaded.png](screenshots/admin-edit-reloaded.png) | After Reload: the shipment is delivered, which is final, so the page says so and shows no form |
 | [screenshots/admin-api-down.png](screenshots/admin-api-down.png) | The dashboard with the API stopped: "The ApexPost API cannot be reached. Nothing was changed…", with Try again |
+
+| `screenshots/burp-*.png` (16) | S10 in Burp Suite: the listener, the labelled history, the headers before and after each fix (API, Web login, admin CSP), the token changed in Decoder and refused, `alg: none` refused, IDOR in Repeater, SQL injection, branch access and the sign-in limit. Each one is listed in [burp/README.md](burp/README.md#screenshots). Tokens and cookies are covered |
 
 ## What is never committed here
 

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using ApexPost.Admin.Security;
 using ApexPost.Admin.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ApexPost.Admin.Tests.Host;
 
@@ -221,6 +222,39 @@ public sealed partial class AdminPanelTests : IAsyncLifetime
         Assert.Equal(AdminSignIn.Refused, Alert(page));
         Assert.DoesNotContain("You have signed out.", page, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("/login", false)]
+    [InlineData("/", true)]
+    public async Task Every_page_sends_the_strict_policy_and_has_no_inline_script_for_it_to_block(string path, bool signIn)
+    {
+        // SF-21 (Burp, S10): the panel used to send only frame-ancestors 'self', so an injected script would have run.
+        using var browser = _host.CreateBrowser();
+        if (signIn)
+        {
+            using var signedIn = await SignInAsync(browser, TestTokens.AdminUserName, StubApi.AdminPassword, returnUrl: path);
+        }
+
+        using var response = await browser.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(AdminContentSecurityPolicy.Value, Header(response, "Content-Security-Policy"));
+        Assert.Equal("DENY", Header(response, "X-Frame-Options"));
+        Assert.False(response.Headers.Contains("Server"));
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotMatch(InlineScript(), page);
+        Assert.DoesNotMatch(InlineHandler(), page);
+    }
+
+    [Fact]
+    public void Kestrel_sends_no_server_header() =>
+        Assert.False(_host.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>>().Value.AddServerHeader);
+
+    [GeneratedRegex(@"<script(?![^>]*\ssrc=)[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex InlineScript();
+
+    [GeneratedRegex(@"<[^>]+\son[a-z]+\s*=", RegexOptions.IgnoreCase)]
+    private static partial Regex InlineHandler();
 
     [Fact]
     public async Task An_address_the_panel_has_no_page_for_answers_404_with_a_way_to_the_dashboard()

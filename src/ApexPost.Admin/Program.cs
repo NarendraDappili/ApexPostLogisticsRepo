@@ -18,6 +18,8 @@ builder.Services.AddAdminAuthentication();
 // The typed client generated from contracts/v2.json, with the admin's token on every request (ApexPostApi:BaseAddress).
 builder.Services.AddAdminApiClient(builder.Configuration);
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+// No "Server: Kestrel" header, which names the server software to an attacker (SF-19).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
 app.UseApexPostRequestLogging();
@@ -26,10 +28,13 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
-// No page of the panel may be framed, sniffed, or leak its URL to another site.
+// No page of the panel may be framed, sniffed, or leak its URL to another site. The content security policy lets a
+// page load scripts, styles and images from the panel itself only, and talk to the panel only (its circuit's
+// WebSocket included): an injected script or style, or a form posting elsewhere, is refused by the browser (SF-21).
 app.Use((context, next) =>
 {
     var headers = context.Response.Headers;
+    headers.ContentSecurityPolicy = AdminContentSecurityPolicy.Value;
     headers.XContentTypeOptions = "nosniff";
     headers.XFrameOptions = "DENY";
     headers["Referrer-Policy"] = "no-referrer";
@@ -47,7 +52,8 @@ app.UseAntiforgery();
 app.MapStaticAssets().AllowAnonymous();
 app.MapAdminSignOut();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    // The frame-ancestors rule is in the panel's own policy above, so Blazor does not add a second, looser one.
+    .AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null);
 
 await app.RunAsync();
 
