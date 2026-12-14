@@ -3,9 +3,9 @@
 How ApexPost.Api and ApexPost.Web record what they do, and what they never record. This document covers Week 6, A5:
 
 - **Structured logging with Serilog**, done in step S5, is described below.
-- **Telemetry and distributed tracing with OpenTelemetry** comes in step S6. It will be added as section 7.
+- **Telemetry and distributed tracing with OpenTelemetry**, done in step S6, is section 7. It also covers the courier console app.
 
-Both apps share one library, [src/ApexPost.Observability](src/ApexPost.Observability). The logging setup is written once, and both apps mask in exactly the same way.
+Both apps share one library, [src/ApexPost.Observability](src/ApexPost.Observability). The logging and telemetry setup is written once, and both apps mask in exactly the same way.
 
 ## 1. The logging pipeline
 
@@ -21,6 +21,7 @@ ILogger<T> / Serilog ILogger
             └─ sinks logger: the sinks from the Serilog section
                  ├─ Console        human-readable, one line per event
                  ├─ File           CLEF (compact JSON), one file a day
+                 ├─ OpenTelemetry  OTLP to the Aspire Dashboard, only when Telemetry:OtlpEndpoint is set (section 7)
                  └─ (tests only)   a capturing sink, registered as ILogEventSink in DI
 ```
 
@@ -51,12 +52,13 @@ Levels and sinks are configuration, in the `Serilog` section of each app's `apps
 
 In Development the SQL commands are logged with their parameters shown as `'?'`: EF Core's `EnableSensitiveDataLogging` is never turned on.
 
-**Sinks (two in each app)**
+**Sinks (two in each app, three when telemetry is exported)**
 
 | Sink | Format | Where | Rotation |
 |---|---|---|---|
-| Console | `[HH:mm:ss LVL] SourceContext: message {all properties as JSON}` | stdout | – |
+| Console | `[HH:mm:ss LVL] SourceContext: message {all properties as JSON} trace=<trace ID>` | stdout | – |
 | File | [CLEF](https://clef-json.org/): one JSON object per line, with `@t`, `@mt`, `@l`, `@x` and every property | `logs/apexpost-api-yyyyMMdd.json`, `logs/apexpost-web-yyyyMMdd.json`, relative to the working directory | A new file each day and at 10 MB; 14 files kept |
+| OpenTelemetry | OTLP log records with the trace and span IDs | `Telemetry:OtlpEndpoint` (section 7.2); left out when it is empty | – |
 
 `logs/` is in `.gitignore`. A real log file is never committed; the sample in section 6 was checked by hand.
 
@@ -70,6 +72,7 @@ In Development the SQL commands are logged with their parameters shown as `'?'`:
 | `SourceContext` | The logger's category | `ApexPost.Api.Security.PartnerApiKeyFilter` |
 | `CorrelationId` | [CorrelationIdMiddleware](src/ApexPost.Observability/Logging/CorrelationIdMiddleware.cs), on every event written during a request | `corr-7f3a` or a 32-character trace ID |
 | `RequestId`, `RequestPath` | ASP.NET Core, during a request | `0HNH8...:00000002` |
+| `TraceId`, `SpanId` | Serilog, from the current span (`@tr` and `@sp` in CLEF) | `4bf92f3577b34da6a3ce929d0e0e4736` |
 | `CourierId` (API) or `StaffId` (Web) | [LogUserMiddleware](src/ApexPost.Observability/Logging/LogUserProperties.cs), once the caller is signed in | `CR-1042`, `STF-CLERK-01` |
 | `Role` | The same middleware: the caller's roles, sorted and comma-separated | `Admin,Courier` |
 
@@ -78,7 +81,7 @@ In Development the SQL commands are logged with their parameters shown as `'?'`:
 **The correlation ID** follows these rules, in order:
 
 1. An `X-Correlation-Id` request header that is 64 characters or fewer, made only of letters, digits, `-` and `_`, is kept, so a caller can follow its own ID through our logs.
-2. Otherwise the current trace ID (W3C `traceparent`) is used. S6 will make this the ID shared with the traces.
+2. Otherwise the current trace ID is used: the caller's, when it sent a W3C `traceparent`. The same ID then finds the request in the traces (section 7.4).
 3. Otherwise a new GUID is used.
 
 The ID is echoed in the `X-Correlation-Id` response header. A header that breaks the rules is neither logged nor echoed, because it would let a caller write markup or line breaks into the logs.
@@ -145,4 +148,119 @@ A screenshot of a structured log line is in `docs/week6/screenshots/obs-log-line
 
 ## 7. Telemetry and tracing
 
-Added in S6: OpenTelemetry traces, metrics and logs exported over OTLP to the Aspire Dashboard, the `ApexPost.Tracking` activity source, and the trace ID in the Serilog output.
+OpenTelemetry 1.21 runs in three places:
+
+- the API, `ApexPost.Api`;
+- the Web app, `ApexPost.Web`;
+- the courier console app, `ApexPost.Courier`.
+
+Each one records traces and metrics. The masked Serilog events of the API and the Web app go to the same OTLP endpoint. For local work that endpoint is the .NET Aspire Dashboard in Docker (decision D2). There, one trace ID links the courier's upload, the API's request, the SQL it ran and the log events it wrote.
+
+The instrumentation is always on, so every request has a trace ID and the tests can inspect the spans. Telemetry is **exported only when an endpoint is configured**. Without one, nothing leaves the process.
+
+### 7.1 Running it locally
+
+```
+docker compose -f tools/observability/docker-compose.yml up -d    # the Aspire Dashboard
+docker logs apexpost-aspire-dashboard                              # the login link, with its browser token
+dotnet run --project src/ApexPost.Api --launch-profile https-telemetry
+dotnet run --project src/ApexPost.Web --launch-profile https-telemetry
+dotnet run --project src/ApexPost.Courier -- --Telemetry:OtlpEndpoint=http://localhost:4317
+docker compose -f tools/observability/docker-compose.yml down     # stop; the dashboard keeps nothing
+```
+
+[tools/observability/docker-compose.yml](tools/observability/docker-compose.yml) runs `mcr.microsoft.com/dotnet/aspire-dashboard:13.6`:
+
+- **The UI** is at http://localhost:18888. It asks for the browser token shown in the container log.
+- **OTLP over gRPC** is on host port 4317, and **OTLP over HTTP** on 4318.
+- **OTLP needs no key**, because every port is bound to 127.0.0.1 and only this machine can reach it.
+- **The data is held in memory only.** Nothing survives `down`.
+
+The `https-telemetry` launch profile in each app is the `https` profile plus `Telemetry__OtlpEndpoint=http://localhost:4317`. The ordinary profiles export nothing.
+
+### 7.2 Configuration
+
+| Setting | Where | Effect |
+|---|---|---|
+| `Telemetry:OtlpEndpoint` | `appsettings.json` (empty), the environment variable `Telemetry__OtlpEndpoint`, or the courier's `--Telemetry:OtlpEndpoint=` | The OTLP gRPC endpoint for traces, metrics and (API and Web) logs. Empty means nothing is exported. Anything other than an `http://` or `https://` URL stops the start with that reason. Tests: `Telemetry_is_exported_only_to_a_configured_endpoint`, `A_malformed_endpoint_stops_the_start_and_names_the_setting`, courier `An_otlp_endpoint_that_is_not_an_http_url_stops_the_start_with_its_reason` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Environment (API and Web) | OpenTelemetry's standard variable, used when the setting above is empty |
+
+| Resource attribute | Value |
+|---|---|
+| `service.name` | `ApexPost.Api`, `ApexPost.Web`, `ApexPost.Courier` |
+| `service.version` | The assembly version |
+| `deployment.environment.name` | `Development`, `Production`… (API and Web) |
+
+[ApexPostTelemetry.AddApexPostTelemetry](src/ApexPost.Observability/Telemetry/ApexPostTelemetry.cs) sets this up for the API and the Web app. The courier's [CourierAppHost](src/ApexPost.Courier/CourierAppHost.cs) does its own, smaller setup: only its spans and the HttpClient spans.
+
+### 7.3 What is traced and measured
+
+```
+ApexPost.Courier                         ApexPost.Api                                        SQL Server
+UploadPendingScans (apexpost.scans.pending)
+  └─ UploadShipmentScans (apexpost.tracking_number, apexpost.scans.sent)
+       └─ POST (HttpClient) ── traceparent ──▶ POST api/v2/shipments/{trackingNumber}/scans
+                                                └─ UploadScans (ApexPost.Tracking)
+                                                     ├─ SELECT … (SqlClient) ───────────▶
+                                                     ├─ INSERT … (SqlClient) ───────────▶
+                                                     └─ event apexpost.scans.saved
+```
+
+| Source | Spans | Metrics |
+|---|---|---|
+| ASP.NET Core | One server span per request. `/health` is left out so probes don't bury real traffic. Tags: route, method, status code, plus `apexpost.correlation_id`, `apexpost.courier_id` or `apexpost.staff_id`, and `apexpost.role` | `http.server.request.duration` and the other ASP.NET Core meters |
+| HttpClient | One client span per call. It writes the W3C `traceparent` header | `http.client.request.duration` |
+| SqlClient | One span per command, with `db.query.text` (the SQL) but never its parameter values | – |
+| Runtime | – | GC, thread pool, exceptions count |
+| `ApexPost.Tracking` (our [ActivitySource](src/ApexPost.Application/Tracking/TrackingTelemetry.cs)) | `UploadScans`, around a courier's scan upload in [ShipmentTrackingService](src/ApexPost.Application/Tracking/ShipmentTrackingService.cs). Tags: `apexpost.tracking_number`, `apexpost.scans.received`, `.accepted`, `.duplicates`, `.rejected`, `apexpost.shipment.status`. Event `apexpost.scans.saved` once the scans are in the database. Error status if a concurrent upload won the race | `apexpost.scans.uploaded`: a histogram of scans per upload (`{scan}`, buckets 1, 2, 5, 10, 20, 50, 100). `apexpost.scans.processed`: a counter by `apexpost.scan.outcome` (accepted, duplicate, rejected) |
+| `ApexPost.Courier` | `UploadPendingScans` around a sync run, and `UploadShipmentScans` around each shipment's batch | – |
+
+**Exceptions** are recorded on the span as an `exception` event with type, message and stack trace. The instrumentation's own `RecordException` is off. The event is written by `SensitiveDataActivityProcessor.AddMaskedException`, which masks the message and stack text the same way `MaskedException` does for the logs (SF-16).
+
+### 7.4 One trace ID from the courier to the log line
+
+1. The courier's HttpClient span writes `traceparent: 00-<trace ID>-<its span ID>-03` on the request. .NET 10 sets flag `03`: sampled, with a random trace ID.
+2. The API's server span continues that trace, so its parent is the courier's HTTP span. `UploadScans` and the SQL spans sit under the server span.
+3. With no `X-Correlation-Id` from the caller, the request's correlation ID *is* the trace ID (section 3, rule 2). The caller gets it back in `X-Correlation-Id`, and it is on the server span as `apexpost.correlation_id`. When a caller does send its own ID, that tag links the two.
+4. Every Serilog event written during the request carries the trace and span IDs:
+   - the console line ends with `trace=<trace ID>`;
+   - the CLEF file has `@tr` and `@sp`;
+   - the events exported over OTLP carry them too, so the dashboard opens a log entry's trace in one click.
+
+Proved by:
+
+- API `TelemetryTests.A_callers_traceparent_is_continued_through_the_upload_span_to_the_sql`: a sent `traceparent` produces the chain above, and the trace ID is the correlation ID and the `TraceId` of every log event of the request.
+- Courier `UploadTracingTests.Each_upload_request_goes_out_inside_the_couriers_batch_span`: the request reaches the network inside its `UploadShipmentScans` span, in a sampled trace, so the handler writes that trace into `traceparent`. .NET writes the header in its socket handler, and no test opens a real connection (TESTING-STRATEGY.md §7.4, `NoRealNetworkTests`). So the header itself crossing between processes is shown by the live run in section 7.6, where the courier's and the API's spans make one trace.
+
+### 7.5 What is never exported
+
+The rules of section 5 apply to telemetry too. A span goes through [SensitiveDataActivityProcessor](src/ApexPost.Observability/Telemetry/SensitiveDataActivityProcessor.cs) before any exporter sees it.
+
+| Never exported | How |
+|---|---|
+| Passwords, tokens, API keys, cookies, personal data in a tag | A tag whose name is sensitive is replaced by `***`. Every string tag value, and the status description, goes through `MaskText`, which handles JWTs, `Bearer x`, emails and values that SQL Server quotes |
+| The client's IP address | `client.address` is dropped from every span. The address stays only in the security events (SF-14) |
+| SQL parameter values | SqlClient's `SetDbQueryParameters` stays off. EF Core always sends parameters, so `db.query.text` holds the SQL and no data |
+| Query strings | ASP.NET Core and HttpClient instrumentation redact query values by default, and that is left on |
+| Exception text | Recorded masked (section 7.3), never as thrown |
+| Names of couriers and staff | The span carries the ID and role, like the log events |
+| Log events | Exported by the OTLP sink, which sits in the sinks logger behind all the masking (section 1) |
+
+Proved by:
+
+- Unit [TelemetryMaskingTests](tests/ApexPost.UnitTests/Observability/TelemetryMaskingTests.cs): sensitive tags masked, `client.address` dropped, status description masked, and a masked exception that keeps its real type.
+- API `TelemetryTests.Nothing_exported_holds_a_token_an_api_key_or_a_recipient_detail`: the bearer token, the partner key, the recipient's name, address and phone, and the scan location are in no exported span, while the SQL INSERT is.
+- Web `No_password_token_cookie_or_staff_detail_is_written_to_any_sink`: the passwords, the antiforgery token, the cookie and the staff member's name and email are in no exported span. That includes the spans of the INSERT that SQL Server refused for a duplicate email.
+- Courier `UploadTracingTests`: the courier's token is in no exported span.
+
+Each of these tests captures spans with an in-memory exporter registered after the app's own configuration, behind the masking processor. So the test sees exactly what OTLP would send.
+
+### 7.6 Screenshots
+
+Taken from a local run (section 7.1) against a throwaway database, with fictional data. In the run that checked this step, trace `f5c131aba5befeb34fff0327561e0b94` held 11 spans from two services: `UploadPendingScans` → `UploadShipmentScans` → `POST` (courier) → `POST api/v{version:apiVersion}/shipments/{trackingNumber:trackingNumber}/scans` → `UploadScans` → two `SELECT` and one `INSERT` (API). The API's console line ended in `trace=f5c131ab…`, and the dashboard held 6 log records of that trace. Neither the traces nor the logs in the dashboard held the recipient's name, address or phone, the scan location, a token or `client.address`. The dashboard sends metrics every 60 seconds, so the histogram can take a minute to appear.
+
+| File | Shows |
+|---|---|
+| `docs/week6/screenshots/obs-trace.png` | One trace in the dashboard spanning `ApexPost.Courier` → `ApexPost.Api` → SQL Server: `UploadShipmentScans`, the HTTP call, the API's request, `UploadScans` with its tags and event, and the SQL spans |
+| `docs/week6/screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram |
+| `docs/week6/screenshots/obs-trace-logs.png` | The structured logs filtered by the same trace ID, next to the API's console line ending in `trace=<the same ID>` |

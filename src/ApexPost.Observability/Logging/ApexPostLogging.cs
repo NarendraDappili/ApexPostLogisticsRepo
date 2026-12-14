@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
+using Serilog.Sinks.OpenTelemetry;
+using ApexPost.Observability.Telemetry;
 
 namespace ApexPost.Observability.Logging;
 
@@ -26,6 +28,8 @@ public static class ApexPostLogging
     /// one takes Serilog:MinimumLevel from configuration, enriches and masks, and has a single sink that masks the
     /// exception. Behind it, the sinks logger has the rest of the Serilog section (console, file) and any
     /// <c>ILogEventSink</c> in the services, which is how the tests capture events exactly as the files get them.
+    /// When an OTLP endpoint is configured (<see cref="ApexPostTelemetry.EndpointSetting"/>), the sinks logger also
+    /// sends the events there, with their trace and span IDs, so the dashboard shows each trace's logs.
     /// </para>
     /// </summary>
     public static WebApplicationBuilder AddApexPostLogging(this WebApplicationBuilder builder, string applicationName, LogUserProperties user)
@@ -33,19 +37,29 @@ public static class ApexPostLogging
         ArgumentNullException.ThrowIfNull(builder);
         builder.Logging.ClearProviders();
         builder.Services.AddSingleton(user);
+        var otlpEndpoint = ApexPostTelemetry.OtlpEndpoint(builder.Configuration);
         builder.Services.AddSerilog(
             (services, configuration) =>
             {
                 var serilog = builder.Configuration.GetSection("Serilog").AsEnumerable().ToList();
                 var sinks = new LoggerConfiguration()
                     .ReadFrom.Configuration(Subset(serilog, levels: false))
-                    .ReadFrom.Services(services)
-                    .CreateLogger();
+                    .ReadFrom.Services(services);
+                if (otlpEndpoint is not null)
+                {
+                    sinks.WriteTo.OpenTelemetry(options =>
+                    {
+                        options.Endpoint = otlpEndpoint.ToString();
+                        options.Protocol = OtlpProtocol.Grpc;
+                        options.ResourceAttributes = new Dictionary<string, object> { ["service.name"] = applicationName };
+                    });
+                }
+
                 Configure(
                     configuration.ReadFrom.Configuration(Subset(serilog, levels: true)),
                     applicationName,
                     services.GetRequiredService<IHostEnvironment>().EnvironmentName,
-                    sinks);
+                    sinks.CreateLogger());
             },
             // Each host owns its logger and disposes it with its services; the static Log.Logger is left alone, so
             // hosts that run side by side (the integration tests) never close each other's logger.

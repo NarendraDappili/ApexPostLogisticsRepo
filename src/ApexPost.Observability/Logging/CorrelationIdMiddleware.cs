@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Serilog.Context;
 
 namespace ApexPost.Observability.Logging;
@@ -15,6 +16,7 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
     public const string HeaderName = "X-Correlation-Id";
     public const string ItemName = "ApexPost.CorrelationId";
     public const string PropertyName = "CorrelationId";
+    public const string TagName = "apexpost.correlation_id";
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -22,6 +24,8 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
         var candidate = context.Request.Headers[HeaderName].FirstOrDefault();
         var correlationId = IsValid(candidate) ? candidate! : Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
         context.Items[ItemName] = correlationId;
+        // On the request's span too, so a caller's own ID finds the trace in the dashboard (OBSERVABILITY.md §7).
+        context.Features.Get<IHttpActivityFeature>()?.Activity.SetTag(TagName, correlationId);
         context.Response.OnStarting(static state =>
         {
             var httpContext = (HttpContext)state;

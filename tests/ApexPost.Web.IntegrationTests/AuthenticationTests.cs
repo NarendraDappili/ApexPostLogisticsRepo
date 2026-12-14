@@ -20,6 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Trace;
 using ApexPost.Web.Middleware;
 using ApexPost.Application.Auditing;
 
@@ -1124,6 +1125,9 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
     /// <summary>Every Serilog event the host wrote, after masking, with all its properties.</summary>
     public IReadOnlyCollection<Serilog.Events.LogEvent> LogEvents => _logSink.Events;
 
+    /// <summary>Every span the host would export over OTLP, after the app's masking processor.</summary>
+    internal ApexPost.TestSupport.ExportedSpans Spans { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // UseSetting is visible to values Program.cs reads before Build(); ConfigureAppConfiguration is not,
@@ -1139,6 +1143,7 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<Serilog.Core.ILogEventSink>(_logSink);
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddInMemoryExporter(Spans));
             services.PostConfigure<IntegrationSecurityOptions>(options => options.AllowedIps = ["127.0.0.1", "::1"]);
             // A lower PBKDF2 work factor keeps the suite fast; production uses the default.
             services.RemoveAll<IPasswordHasher>();

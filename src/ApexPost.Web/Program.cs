@@ -37,12 +37,16 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Threading.RateLimiting;
 using ApexPost.Web.Middleware;
 using ApexPost.Observability.Logging;
+using ApexPost.Observability.Telemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 // Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
 // correlation ID and the masking of passwords, keys and personal data in code. Staff are identified by their staff
 // code, never by name or email.
 builder.AddApexPostLogging("ApexPost.Web", new LogUserProperties(ApexPostClaimTypes.StaffId, "StaffId"));
+// Week 6, S6: OpenTelemetry traces and metrics (OBSERVABILITY.md §7), exported over OTLP only when
+// Telemetry:OtlpEndpoint is set (the "http-telemetry" launch profile does).
+builder.AddApexPostTelemetry("ApexPost.Web");
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.AddService<AuditResourceFilter>();
