@@ -70,10 +70,10 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
 | [screenshots/sonar-quality-gate-after.png](screenshots/sonar-quality-gate-after.png) | The quality gate passing on the new code since 5.0 (0 new issues, 88.3 % coverage of 119 new lines to cover, against 80 % required). It was taken after the S3 analysis, the latest version 6.0 run, so its numbers are those of [sonar/s3-sast](sonar/s3-sast/summary.md), not S2's. The "analysis has warnings" notice is SonarQube's "missing blame information for 10 files": the S3 files were not committed yet when it ran |
 | [screenshots/sonar-vuln-demo-ef1003.png](screenshots/sonar-vuln-demo-ef1003.png) | The SQL injection of the demo (EF1003, `DemoProductSearch.cs`) in SonarQube, Closed (Fixed) after the fix commit |
-| `screenshots/obs-log-line.png` | One structured request event on the console, with the correlation ID, courier ID and role, and no name or token |
-| `screenshots/obs-trace.png` | One trace in the Aspire Dashboard from the courier app through the API to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
-| `screenshots/obs-metric.png` | The `apexpost.scans.uploaded` histogram in the dashboard |
-| `screenshots/obs-trace-logs.png` | The structured logs of the same trace ID, next to the console line ending in `trace=<the same ID>` |
+| [screenshots/obs-log-line.png](screenshots/obs-log-line.png) | One structured request event on the API console, with the correlation ID, courier ID and role, no name and no token, ending in `trace=9bb7c7b6…`. The machine name is covered. |
+| [screenshots/obs-trace.png](screenshots/obs-trace.png) | That same trace in the Aspire Dashboard: from the courier app, through the API, to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
+| [screenshots/obs-metric.png](screenshots/obs-metric.png) | The `apexpost.scans.uploaded` histogram in the dashboard |
+| [screenshots/obs-trace-logs.png](screenshots/obs-trace-logs.png) | The API's structured logs filtered by the same trace ID |
 | [screenshots/admin-login.png](screenshots/admin-login.png) | The admin panel's sign-in page after a wrong password, coming from a sign-out: the one generic message only, and the password field empty. Retaken in S8 ([how](admin/live-check-s8.md#screenshots)) |
 | [screenshots/admin-home.png](screenshots/admin-home.png) | The panel signed in (S7): "Signed in as", the session's end time, the shipment count from the API, and Sign out. Since S8 the home page is the dashboard (`admin-dashboard.png`) |
 | [screenshots/admin-session-expired.png](screenshots/admin-session-expired.png) | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
