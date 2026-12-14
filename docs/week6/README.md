@@ -25,6 +25,9 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [security/vulnerable-packages-after.txt](security/vulnerable-packages-after.txt) | The same command after pinning 10.0.16: no vulnerable package in any of the 18 projects |
 | [security/vulnerable-packages-s3.txt](security/vulnerable-packages-s3.txt) | The same command again in S3, with every .NET security analyzer on: still no vulnerable package |
 | [security/gitleaks-s3.md](security/gitleaks-s3.md) | gitleaks over all 135 commits and the files on disk: what each match was and why none is a secret, then a clean rescan with [.gitleaks.toml](../../.gitleaks.toml) |
+| [security/vuln-demo/](security/vuln-demo) | The labelled demo on `week6-vuln-demo` (SF-D1, SF-D2), before (ad5d998) and after (b8d9f5e) the fix: the `-warnaserror` build (EF1003), Semgrep, and the demo tests with the text each attack put on the page. `semgrep-main.txt` is the same rules on the main line, with no finding |
+| [sonar/vuln-demo-1-vulnerable/summary.md](sonar/vuln-demo-1-vulnerable/summary.md) | The demo analysed as a separate SonarQube project, `ApexPost_VulnDemo`, on the vulnerable commit: EF1003 shows as an issue, and Sonar's own rules found neither flaw |
+| [sonar/vuln-demo-2-fixed/summary.md](sonar/vuln-demo-2-fixed/summary.md) | The same project on the fix commit: EF1003 closed, 1,323 tests green |
 
 ## Screenshots
 
@@ -33,6 +36,7 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/sonar-dashboard-before.png` | The SonarQube overview of the baseline (version 5.0), before any fix |
 | `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
 | `screenshots/sonar-quality-gate-after.png` | The quality gate "Apex" passing on the new code, with its conditions |
+| [screenshots/sonar-vuln-demo-ef1003.png](screenshots/sonar-vuln-demo-ef1003.png) | The SQL injection of the demo (EF1003, `DemoProductSearch.cs`) in SonarQube, Closed (Fixed) after the fix commit |
 
 ## What is never committed here
 

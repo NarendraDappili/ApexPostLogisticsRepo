@@ -1,0 +1,44 @@
+# week6-vuln-demo, commit ad5d998 (vulnerable)
+# docker run --rm -v <repo>:/src -v <rules>:/rules semgrep/semgrep semgrep scan --config /rules/apexpost-security.yml --metrics=off --error src tests
+# (the rules file is tools/semgrep/apexpost-security.yml on week6-security-admin, so the rule IDs start with rules.)
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 371 files tracked by git with 2 Code rules:
+  Language      Rules   Files          Origin   Rules                                                                   
+ ─────────────────────────────        ────────────────                                                                  
+  csharp            1     303          Custom       2                                                                   
+  <multilang>       1      34                                                                                           
+┌─────────────────┐
+│ 2 Code Findings │
+└─────────────────┘
+    src/ApexPost.Infrastructure/VulnerableDemo/DemoProductSearch.cs
+   ❯❯❱ rules.apexpost-ef-raw-sql-built-from-strings
+          ❰❰ Blocking ❱❱
+          SQL text built from strings is passed to a raw EF Core method, so a quote in a value can change the
+          statement (SQL injection, CWE-89). Use FromSql/SqlQuery with an interpolated string, which EF Core 
+          turns into parameters, or pass DbParameter objects.                                                
+           16┆ db.Database.SqlQueryRaw<DemoProductMatch>(
+           17┆         "SELECT ProductCode, Name, UnitPrice FROM dbo.Products WHERE Name LIKE '%" + term +
+               "%'")                                                                                      
+    src/ApexPost.Web/Views/VulnerableDemo/ProductSearch.cshtml
+   ❯❯❱ rules.apexpost-razor-unencoded-output
+          ❰❰ Blocking ❱❱
+          Unencoded output: Razor HTML-encodes every @ expression, and this writes text into the page as 
+          markup instead. If any part of it comes from a user or the database, it is cross-site scripting
+          (CWE-79). Write it with @value.                                                                
+           22┆ <h2 class="h5" id="results-heading">Results for @Html.Raw(Model.Term)</h2>
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 2
+ • Targets scanned: 337
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 215
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 2 rules on 337 files: 2 findings.
+exit 1
