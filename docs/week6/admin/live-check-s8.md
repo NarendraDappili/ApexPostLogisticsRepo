@@ -50,7 +50,12 @@ The alert texts run together above because the script reads the alert's text wit
 
 ## Logs
 
-Neither app logged a warning or an error during the run. The throwaway password, and anything shaped like a JWT, were searched for in both apps' console output and log files: there were no matches.
+**Corrected on 2026-12-14, during S9.** This section first said that neither app logged a warning or an error. That was wrong: the search for them used the wrong pattern (the console writes the level inside the brackets, `[15:20:48 WRN]`), so it found nothing. Searched again with the right pattern, the run's logs show:
+
+- **The API:** one warning per refused request ("Request rejected with 404", or with 409), which is how the API records a refusal ([OBSERVABILITY.md](../../../OBSERVABILITY.md)). There is also one warning at start-up, that no partner API keys are configured. Every one of these is expected.
+- **The panel:** one error, "Unhandled exception in circuit", with a `TaskCanceledException` inside QuickGrid's own `DisposeAsync`, which calls the browser to release the grid's script. It came 43 seconds after the last browser connection of an earlier, failed attempt had closed, when the script had killed headless Edge. So the framework was disposing a circuit whose browser was already gone, and no page was open to show it. It could not be reproduced in S9, neither by leaving the list within the circuit nor by closing the browser on it. The S9 runs logged no such error ([live-check-s9.md](live-check-s9.md#logs)).
+
+The throwaway password, and anything shaped like a JWT, were searched for in both apps' console output and log files: there were no matches.
 
 ## Screenshots
 

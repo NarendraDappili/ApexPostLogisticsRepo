@@ -48,7 +48,8 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 
 | File | Shows |
 |---|---|
-| [admin/live-check-s8.md](admin/live-check-s8.md) | S8 against the real API: create (with the API's 400 shown at the phone field), list, filter, open by number, edit, scan history, delete with confirmation, and 409 and 404 shown in plain words; 15 of 15 checks |
+| [admin/live-check-s9.md](admin/live-check-s9.md) | S9 against the real API: each error the panel shows. The 400 under its field, by its label. The 409 on create, with a link to the shipment that has the number. The 404 page. The 409 on save while a courier delivers the shipment, with Reload. The API stopped and started again, with Try again. Also what could not be shown live (the 403) and why, and the log review |
+| [admin/live-check-s8.md](admin/live-check-s8.md) | S8 against the real API: create (with the API's 400 shown at the phone field), list, filter, open by number, edit, scan history, delete with confirmation, and 409 and 404 shown in plain words; 15 of 15 checks. Its log section was corrected in S9 |
 | [admin/live-check-s7.md](admin/live-check-s7.md) | S7 in a real browser (headless Edge) against the real API: sign-in, the interactive page calling the API with the admin's token, sign-out, a tampered cookie and a refused token both ending in "Your session has expired", and no password or token in any log |
 
 ## Screenshots
@@ -67,12 +68,16 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [screenshots/admin-home.png](screenshots/admin-home.png) | The panel signed in (S7): "Signed in as", the session's end time, the shipment count from the API, and Sign out. Since S8 the home page is the dashboard (`admin-dashboard.png`) |
 | [screenshots/admin-session-expired.png](screenshots/admin-session-expired.png) | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
 | [screenshots/admin-dashboard.png](screenshots/admin-dashboard.png) | The dashboard: 5 shipments, with the count per status, each tile linking to the filtered list. The S8 screenshots were taken with headless Edge as the throwaway admin `live.admin`, on fictional data ([how](admin/live-check-s8.md#screenshots)) |
-| [screenshots/admin-list.png](screenshots/admin-list.png) | The shipments list (QuickGrid) filtered to the city Portside: 2 shipments, the pager, and the open-by-tracking-number box |
+| [screenshots/admin-list.png](screenshots/admin-list.png) | The shipments list (QuickGrid) filtered to the city Portside: 2 shipments, the pager, and the open-by-tracking-number box. Retaken in S9, without QuickGrid's empty padding rows ([how](admin/live-check-s9.md#what-each-step-shows)) |
 | [screenshots/admin-details.png](screenshots/admin-details.png) | APX-24100002, In transit: its details, Delete disabled with the reason, and its scan history of two courier scans |
-| [screenshots/admin-create-validation.png](screenshots/admin-create-validation.png) | The new-shipment form after the API refused the phone number `12` (400): the alert with the reference, and the API's message under the phone field |
+| [screenshots/admin-create-validation.png](screenshots/admin-create-validation.png) | The new-shipment form after the API refused the phone number `12` (400): the alert with the reference, and the API's message under the phone field, naming the field by its label ("Phone must have…"). Retaken in S9 |
 | [screenshots/admin-edit.png](screenshots/admin-edit.png) | The edit form of APX-24100001, filled from the API |
 | [screenshots/admin-delete-confirm.png](screenshots/admin-delete-confirm.png) | The confirmation dialog before deleting APX-24100005, a shipment still in Created status |
-| [screenshots/admin-conflict.png](screenshots/admin-conflict.png) | A 409 in plain words with the API's reason and the reference: the tracking number APX-24100001 is already in use |
+| [screenshots/admin-conflict.png](screenshots/admin-conflict.png) | A 409 on create in plain words, with the API's reason and the reference: the tracking number APX-24200001, typed as ` apx-24200001 `, is already in use. "Nothing was created", with a link to that shipment. Retaken in S9 |
+| [screenshots/admin-not-found.png](screenshots/admin-not-found.png) | APX-24299999, which does not exist: the "Shipment not found" page, with the API's 404 and the reference, the likely reasons and a way back |
+| [screenshots/admin-edit-conflict.png](screenshots/admin-edit-conflict.png) | A 409 on save: a courier delivered APX-24200002 while its edit form was open. The API's reason, "Your changes were not saved", the form as typed, and "Reload the shipment" |
+| [screenshots/admin-edit-reloaded.png](screenshots/admin-edit-reloaded.png) | After Reload: the shipment is delivered, which is final, so the page says so and shows no form |
+| [screenshots/admin-api-down.png](screenshots/admin-api-down.png) | The dashboard with the API stopped: "The ApexPost API cannot be reached. Nothing was changed…", with Try again |
 
 ## What is never committed here
 
