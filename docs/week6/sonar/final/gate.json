@@ -1,0 +1,58 @@
+{
+    "gate":  "Apex",
+    "analysis":  {
+                     "key":  "448e881a-72f9-4f2a-ad85-65662fe98605",
+                     "date":  "2026-12-15T07:12:38+0000",
+                     "events":  [
+                                    {
+                                        "key":  "35c24bc8-3f6d-4622-aef7-c04613933294",
+                                        "category":  "VERSION",
+                                        "name":  "6.0"
+                                    }
+                                ],
+                     "projectVersion":  "6.0",
+                     "manualNewCodePeriodBaseline":  false,
+                     "revision":  "76baaa41fb9a2a72657ff937c124d790dd7c65a4",
+                     "detectedCI":  "undetected"
+                 },
+    "status":  {
+                   "status":  "OK",
+                   "conditions":  [
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "new_coverage",
+                                          "comparator":  "LT",
+                                          "errorThreshold":  "80",
+                                          "actualValue":  "88.0"
+                                      },
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "coverage",
+                                          "comparator":  "LT",
+                                          "errorThreshold":  "90",
+                                          "actualValue":  "91.5"
+                                      },
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "new_duplicated_lines_density",
+                                          "comparator":  "GT",
+                                          "errorThreshold":  "3",
+                                          "actualValue":  "0.0"
+                                      },
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "new_violations",
+                                          "comparator":  "GT",
+                                          "errorThreshold":  "0",
+                                          "actualValue":  "0"
+                                      }
+                                  ],
+                   "ignoredConditions":  false,
+                   "period":  {
+                                  "mode":  "PREVIOUS_VERSION",
+                                  "date":  "2026-12-13T17:13:35+0000",
+                                  "parameter":  "5.0"
+                              },
+                   "caycStatus":  "over-compliant"
+               }
+}

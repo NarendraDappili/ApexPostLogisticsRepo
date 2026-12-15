@@ -4,7 +4,8 @@ This report records ApexPost's code quality as measured by SonarQube:
 - the baseline, taken before any fix;
 - the quality gate;
 - the fixes;
-- the numbers after the fixes.
+- the numbers after the fixes;
+- the final run of the week, which first failed the gate and then passed (§5).
 
 Every number comes from an exported analysis in [docs/week6/sonar/](docs/week6/sonar), and every analysis can be repeated with the scripts in [scripts/sonar/](scripts/sonar/README.md).
 
@@ -195,7 +196,56 @@ The gate screenshot was taken after the next analysis, which was also version 6.
 
 The remaining 45 issues are exactly the four rules §3 leaves open on purpose (CA1873 22, SYSLIB1045 12, S6964 9, CA1822 2). None is a bug, a vulnerability or a Blocker/Critical issue. All 23 Reqnroll scenarios still pass as well; they are not in the imported count (see §1).
 
-*The final run of the week (S13) re-checks this table.*
+## 5. The final run (15 December 2026)
+
+The last analysis of the week, of all the Week 6 code as merged into `week6-security-admin` (version 6.0). The new-code period starts at version 5.0, so every line written this week counts as new: 8,642 lines, including the whole admin panel. The full export is [docs/week6/sonar/final/](docs/week6/sonar/final/summary.md).
+
+### The first final run failed the gate
+
+The analysis of `740047a` (S1 to S12 merged) **failed** the gate "Apex": 10 new issues, where the gate allows none. They came from code written after S3, the last step that ran SonarQube: the admin panel (S7 to S9), the logging library (S5) and the retention purge (S12). The build did not stop them, because `-warnaserror` turns warnings into errors, and these are suggestions (Info) of the .NET analyzers plus one SonarQube rule that the build does not run.
+
+| Rule | Where | What was wrong | Fix |
+|---|---|---|---|
+| S6444 (vulnerability, Minor) and SYSLIB1045 | `TrackingNumbers` in [ShipmentForms.cs](src/ApexPost.Admin/Shipments/ShipmentForms.cs) | The tracking-number regex had no match timeout, on text the admin types or pastes | `[GeneratedRegex]` with a 100 ms timeout, and the same timeout on the form's `[RegularExpression]`. **SF-26** in SECURITY-FINDINGS.md, with two tests |
+| ASP0027 | Admin `Program.cs` | `public partial class Program` is no longer needed for `WebApplicationFactory` | Removed, as the API and the Web app already had |
+| CA1822 | `CircuitServicesAccessor` | The property only read a static `AsyncLocal` | The `AsyncLocal` is a field of the accessor, which is registered once, as a singleton |
+| CA1859 (3) | `SensitiveDataMaskingEnricher` | Helpers declared the base type `LogEventPropertyValue` | Each returns its concrete type |
+| CA1873 | `CouchbaseScanRepository.PurgeSyncedBefore` | An `ILogger` extension call evaluated its argument even with logging off | A source-generated `[LoggerMessage]` method, as the admin panel and the API already use |
+| CA1822 | A test double in `SensitiveDataMaskingTests` | `Password` could be static | Suppressed with its reason: destructuring reads instance properties only, so a static one would make the test prove nothing |
+| SYSLIB1045 | `StructuredLoggingTests` | A runtime regex | `[GeneratedRegex]` |
+
+The fix commit is [a1d77bc](https://github.com/NarendraDappili/ApexPostLogisticsRepo/commit/a1d77bc). SonarQube now lists all 10 as Closed (Fixed).
+
+One more change was needed before the re-run could count. The analysis stops if any test fails, and in the re-run one did: `No_password_token_cookie_or_staff_detail_is_written_to_any_sink` found 3 SQL `INSERT INTO [Staff]` spans where it expected 2. OpenTelemetry in .NET hears every span in the process, so a test class running at the same time that also adds a staff member put its span in this test's exporter. The test now sends its requests with a `traceparent` of its own and counts only that trace, as the API's trace test already did.
+
+**The lesson:** SonarQube has to run before each pull request that changes code, not only at the start and at the end of the week. The gate did its job; it was not asked often enough.
+
+### The result
+
+![SonarQube overview of the final run](docs/week6/screenshots/sonar-dashboard-final.png)
+
+![The projects page: the gate "Apex" passed, 0 vulnerabilities, 0 bugs, 44 code smells](docs/week6/screenshots/sonar-quality-gate-final.png)
+
+The overview's "Issues" tile reads 47: the 44 open issues and the 3 resolved as false positives in §3 (the server's `false_positive_issues` measure is 3). The project list below it counts the 44 code smells only. The second project on that page is the labelled demo of SECURITY-FINDINGS.md §5, analysed on its own so it never touches this project's numbers.
+
+| Measure | After the fixes (13 Dec, §4) | Final (15 Dec) |
+|---|---|---|
+| Quality gate "Apex" | Passed | **Passed** |
+| New lines (since 5.0) | 320 | 8,642 |
+| New issues | 0 | **0** |
+| Coverage on new code (≥ 80 %) | 88.6 % | 88.0 % |
+| Duplicated lines on new code (≤ 3 %) | 0.0 % | 0.0 % |
+| New security hotspots | 0 | 0 |
+| Coverage, overall (≥ 90 %) | 92.1 % | 91.5 % (lines 95.9 %, branches 82.0 %) |
+| Bugs / vulnerabilities / hotspots | 0 / 0 / 0 | **0 / 0 / 0** |
+| Code smells | 45 | 44 |
+| Technical debt | 45 min | 45 min |
+| Duplications | 2.0 % | 1.7 % |
+| Tests imported (all pass) | 1,308 | 1,653 |
+
+Overall coverage fell by 0.6 points because the admin panel's 88 % covered code was added to the whole; it stays above the gate's 90 %. The 1,653 imported tests are the whole suite of 1,676 less the 23 Reqnroll scenarios, which SonarQube does not import (§1); the run itself is in [docs/week6/TEST-RUN.md](docs/week6/TEST-RUN.md).
+
+The 44 open issues are the four rules §3 leaves open on purpose: CA1873 21, SYSLIB1045 12, S6964 9 and CA1822 2. None is a bug, a vulnerability, or a Blocker or Critical issue.
 
 ## AI usage
 

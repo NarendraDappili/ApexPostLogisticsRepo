@@ -10,7 +10,7 @@ namespace ApexPost.Courier.Offline.Storage;
 /// Stores shipment scans as JSON documents in the courier database's default collection. Reads and writes by ID
 /// are key-value operations on the document key (<c>scan::{Guid}</c>); listing uses SQL++.
 /// </summary>
-public sealed class CouchbaseScanRepository : IScanRepository
+public sealed partial class CouchbaseScanRepository : IScanRepository
 {
     private readonly CourierDatabase _database;
     private readonly ILogger<CouchbaseScanRepository> _logger;
@@ -90,7 +90,7 @@ public sealed class CouchbaseScanRepository : IScanRepository
         // offers no secure delete, so the device's disk encryption stays the control (MOBILE-SECURITY.md).
         foreach (var id in ids) _database.Scans.Purge(id);
         _database.Database.PerformMaintenance(MaintenanceType.Compact);
-        _logger.LogInformation("Removed {Count} synced scan(s) from this device", ids.Count);
+        LogPurged(_logger, ids.Count);
         return ids.Count;
     }
 
@@ -137,4 +137,7 @@ public sealed class CouchbaseScanRepository : IScanRepository
 
         return counts;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Removed {Count} synced scan(s) from this device")]
+    private static partial void LogPurged(ILogger logger, int count);
 }

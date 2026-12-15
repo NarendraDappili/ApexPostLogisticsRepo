@@ -43,6 +43,28 @@ public sealed class ShipmentFormsTests
         Assert.Null(TrackingNumbers.Normalise(trackingNumber));
     }
 
+    // SF-26 (SonarQube S6444): the box and the form match text the admin typed or pasted, so neither may run unbounded.
+    [Fact]
+    public void Matching_a_tracking_number_is_bounded_in_time()
+    {
+        var attribute = typeof(NewShipmentForm).GetProperty(nameof(NewShipmentForm.TrackingNumber))!
+            .GetCustomAttributes(typeof(RegularExpressionAttribute), inherit: false).Cast<RegularExpressionAttribute>().Single();
+
+        Assert.Equal(TimeSpan.FromMilliseconds(100), TrackingNumbers.Matcher().MatchTimeout);
+        Assert.Equal(100, attribute.MatchTimeoutInMilliseconds);
+    }
+
+    [Fact]
+    public void A_very_long_pasted_text_is_refused_as_a_tracking_number()
+    {
+        var pasted = "APX-" + new string(' ', 100_000) + "24000001";
+        var form = Valid();
+        form.TrackingNumber = pasted;
+
+        Assert.Null(TrackingNumbers.Normalise(pasted));
+        Assert.Contains("A tracking number is APX- followed by eight digits, for example APX-24000001.", Errors(form));
+    }
+
     [Theory]
     [InlineData("0.05")]
     [InlineData("70.5")]

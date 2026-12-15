@@ -9,9 +9,9 @@ This folder holds the evidence for the Week 6 deliverables. The deliverables the
 | [DEBUGGING-LOG.md](../../DEBUGGING-LOG.md) | A4 debugging | [debugging/](debugging) (the dump analysis, the leak patch, the requests), `screenshots/dbg*.png` |
 | [OBSERVABILITY.md](../../OBSERVABILITY.md) | A5 logging and telemetry | [observability/](observability) (log samples, the CA2254 check), `screenshots/obs-*.png` |
 | [MOBILE-SECURITY.md](../../MOBILE-SECURITY.md) | courier client security | — (the evidence is the tests it names; SF-23 to SF-25 are in SECURITY-FINDINGS.md) |
-| ADMIN-PANEL.md | Part B admin panel | `screenshots/admin-*.png` |
+| [ADMIN-PANEL.md](../../ADMIN-PANEL.md) | Part B admin panel | [admin/](admin) (the live checks), `screenshots/admin-*.png` |
 
-The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
+The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md). The final test run, with the summary line of every test project, is in [TEST-RUN.md](TEST-RUN.md).
 
 ## Scanner output
 
@@ -20,6 +20,7 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [sonar/baseline/summary.md](sonar/baseline/summary.md) | The SonarQube baseline (version 5.0) in numbers; the JSON files next to it hold every issue |
 | [sonar/baseline-apexpost-way/summary.md](sonar/baseline-apexpost-way/summary.md) | The same 5.0 code measured with the profile "ApexPost way" (adds cognitive complexity): the "before" column of the comparison |
 | [sonar/after-fixes/summary.md](sonar/after-fixes/summary.md) | Version 6.0 after the S2 fixes: the gate "Apex" passes on the new code |
+| [sonar/final/summary.md](sonar/final/summary.md) | The final run of the week (15 December), all the Week 6 code as new code: the gate passes with 0 new issues and 0 vulnerabilities, after the first final run had failed it with 10 (QUALITY-REPORT.md §5) |
 | [sonar/s3-sast/summary.md](sonar/s3-sast/summary.md) | Version 6.0 again after the S3 security fixes: 0 vulnerabilities, 0 hotspots, 0 new issues, and the gate still passes |
 | [security/vulnerable-packages-before.txt](security/vulnerable-packages-before.txt) | `dotnet list package --vulnerable --include-transitive` before the fix: `Microsoft.Bcl.Cryptography` 10.0.2 (high, CVE-2026-128145) in four projects |
 | [security/vulnerable-packages-after.txt](security/vulnerable-packages-after.txt) | The same command after pinning 10.0.16: no vulnerable package in any of the 18 projects |
@@ -77,6 +78,8 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | `screenshots/sonar-dashboard-before.png` | The SonarQube overview of the baseline (version 5.0), before any fix |
 | `screenshots/sonar-dashboard-after.png` | The SonarQube overview after the fixes (version 6.0) |
 | [screenshots/sonar-quality-gate-after.png](screenshots/sonar-quality-gate-after.png) | The quality gate passing on the new code since 5.0 (0 new issues, 88.3 % coverage of 119 new lines to cover, against 80 % required). It was taken after the S3 analysis, the latest version 6.0 run, so its numbers are those of [sonar/s3-sast](sonar/s3-sast/summary.md), not S2's. The "analysis has warnings" notice is SonarQube's "missing blame information for 10 files": the S3 files were not committed yet when it ran |
+| [screenshots/sonar-dashboard-final.png](screenshots/sonar-dashboard-final.png) | The overview of the final run (taken by the student): gate Passed, 91.5 % coverage, 1.7 % duplication. Its 47 issues are the 44 open ones and the 3 resolved as false positives |
+| [screenshots/sonar-quality-gate-final.png](screenshots/sonar-quality-gate-final.png) | The projects page after the final run (taken by the student): ApexPost passes the gate "Apex" with 0 vulnerabilities, 0 bugs and 44 code smells. The second project is the labelled demo, kept separate |
 | [screenshots/sonar-vuln-demo-ef1003.png](screenshots/sonar-vuln-demo-ef1003.png) | The SQL injection of the demo (EF1003, `DemoProductSearch.cs`) in SonarQube, Closed (Fixed) after the fix commit |
 | [screenshots/obs-log-line.png](screenshots/obs-log-line.png) | One structured request event on the API console, with the correlation ID, courier ID and role, no name and no token, ending in `trace=9bb7c7b6…`. The machine name is covered. |
 | [screenshots/obs-trace.png](screenshots/obs-trace.png) | That same trace in the Aspire Dashboard: from the courier app, through the API, to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
@@ -103,7 +106,6 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [screenshots/admin-edit-conflict.png](screenshots/admin-edit-conflict.png) | A 409 on save: a courier delivered APX-24200002 while its edit form was open. The API's reason, "Your changes were not saved", the form as typed, and "Reload the shipment" |
 | [screenshots/admin-edit-reloaded.png](screenshots/admin-edit-reloaded.png) | After Reload: the shipment is delivered, which is final, so the page says so and shows no form |
 | [screenshots/admin-api-down.png](screenshots/admin-api-down.png) | The dashboard with the API stopped: "The ApexPost API cannot be reached. Nothing was changed…", with Try again |
-
 | `screenshots/burp-*.png` (16) | S10 in Burp Suite: the listener, the labelled history, the headers before and after each fix (API, Web login, admin CSP), the token changed in Decoder and refused, `alg: none` refused, IDOR in Repeater, SQL injection, branch access and the sign-in limit. Each one is listed in [burp/README.md](burp/README.md#screenshots). Tokens and cookies are covered |
 
 ## What is never committed here
