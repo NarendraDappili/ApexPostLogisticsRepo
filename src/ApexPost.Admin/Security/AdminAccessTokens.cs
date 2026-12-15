@@ -28,12 +28,13 @@ internal sealed class AdminAccessTokens(CircuitServicesAccessor circuit, IHttpCo
 /// <summary>The services of the circuit whose event is running, if any.</summary>
 internal sealed class CircuitServicesAccessor
 {
-    private static readonly AsyncLocal<IServiceProvider?> Current = new();
+    // One accessor is registered, as a singleton, so this one AsyncLocal serves the whole panel.
+    private readonly AsyncLocal<IServiceProvider?> _current = new();
 
     public IServiceProvider? Services
     {
-        get => Current.Value;
-        set => Current.Value = value;
+        get => _current.Value;
+        set => _current.Value = value;
     }
 }
 
