@@ -517,12 +517,43 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [QUALITY-REPORT.md](QUALITY-REPORT.md): the Week 6 SonarQube analysis: the baseline before any fix, the quality gate, the fixes, and the numbers after them. How to run SonarQube locally is in [scripts/sonar/README.md](scripts/sonar/README.md), and all Week 6 evidence is indexed in [docs/week6/README.md](docs/week6/README.md).
 - [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md): the Week 6 security review (SonarQube, the .NET security analyzers, the NuGet vulnerability scan, gitleaks over the whole history): SQL injection, XSS, insecure storage and secrets, with every finding fixed, a false positive or an accepted risk.
 - [OBSERVABILITY.md](OBSERVABILITY.md): Week 6 logging: Serilog in the API and the Web app (levels and sinks in configuration, the enrichers, one event per request with a correlation ID), message-template rules, and what is never logged, with the masking and the tests that prove it. Telemetry (S6): OpenTelemetry traces, metrics and logs over OTLP to the Aspire Dashboard, one trace from the courier app through the API to SQL Server, the custom `UploadScans` span and `apexpost.scans.uploaded` metric, and what is never exported.
+- [DEBUGGING-LOG.md](DEBUGGING-LOG.md): three Week 6 investigations, each from symptom to regression test: a conditional breakpoint and tracepoint (an `int` overflow into a negative SQL `OFFSET`), Visual Studio's Diagnostic Tools (every admin page read the API twice), and a memory dump analysed with `dotnet-dump` (a leak reproduced on purpose).
+- [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
+- [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.
 - [docs/security.md](docs/security.md), [docs/testing.md](docs/testing.md), [docs/business-rules.md](docs/business-rules.md), [docs/architecture/README.md](docs/architecture/README.md).
 - [AUDIT-SAMPLE.json](AUDIT-SAMPLE.json): the shape of the three audit tables (requests, data changes, security events).
 - [docs/screenshots/README.md](docs/screenshots/README.md): the Week 4 screenshots, one or more per requirement.
+
+## AI usage (Week 6)
+
+Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
+
+**What the student did:**
+- chose between the options for each decision (D1 to D7 in the Week 6 plan) and approved the plan for each step before it started;
+- reviewed every change before committing it;
+- made every commit, push, pull request and merge. Claude Code never committed;
+- created the SonarQube project, token and first quality gate in its web UI, and set up their own admin account.
+
+**What Claude Code did, step by step:**
+
+| Step | What Claude Code did |
+|---|---|
+| S1 to S3, quality and SAST | Wrote the SonarQube scripts (set-up, gate, profile, false positives, export) and ran the analyses and exports. Turned on the .NET security analyzers and ran the NuGet vulnerability scan and gitleaks. Made the fixes and refactorings with their tests. Wrote QUALITY-REPORT.md and SECURITY-FINDINGS.md |
+| S4, labelled demo | Wrote the vulnerable demo, its fix, the Semgrep rules and the demo tests on `week6-vuln-demo` |
+| S5 and S6, logging and telemetry | Wrote the Serilog and OpenTelemetry code, the masking and its tests, and OBSERVABILITY.md. Ran the live telemetry check and took the `obs-*` screenshots |
+| S7 to S9, admin panel | Wrote the Blazor admin panel, its bUnit and host tests and ADMIN-PANEL.md. Ran the live checks in headless Edge and took the `admin-*` screenshots |
+| S10, Burp Suite | Wrote the test matrix and the script that sent the requests through Burp's proxy. Ran both runs, took the `burp-*` screenshots and made the header fixes with their tests |
+| S11, debugging | Ran the three investigations: it drove its own Visual Studio instance through Visual Studio's automation interface, and ran `dotnet-dump`. Took the `dbg*` screenshots, made the fixes and wrote DEBUGGING-LOG.md |
+| S12, mobile security | Reviewed the courier client, made the two fixes with their tests and wrote MOBILE-SECURITY.md |
+| S13, final | Ran the final SonarQube analysis and wrote the final reports and the viva notes |
+
+**How the work was checked.**
+- Every fix has a test that fails without it.
+- Each step ended with the full build (warnings as errors) and every test suite.
+- Each deliverable records which tool produced each piece of evidence.
 
 ## Known limitations
 

@@ -7,7 +7,58 @@ A five-minute talk with the evidence for each claim. The brief asks the viva to 
 4. how a single request is traced across components;
 5. how the admin panel handles an expired token.
 
-The talk track is written in the final step (S13), from the evidence collected in each step below.
+## The talk: five answers, about a minute each
+
+### 1. A vulnerability, its fix and the proof: the admin password echoed back (SF-22)
+
+- **Found.** In Burp's saved HTTP history of the S10 run, while reviewing the answers to the admin sign-in. The 302 after a successful sign-in had a body: the sign-in page as rendered from the posted form, with the typed password in the password field's `value`. A browser never shows a redirect's body, but a proxy, a cache or a log of answers keeps it.
+- **Cause.** The panel turns off the exception Blazor throws on navigation (`BlazorDisableThrowNavigationException`), so `NavigateTo` ends the response, and the page already rendered becomes the redirect's body. The tests had not seen it: their runtime config lacked that switch, so they ran in the other mode.
+- **Fix** (`75a6f5e`). A `PasswordInput` component that never renders a value, used on the sign-in page. The admin tests now run with the same switch as the app.
+- **Proof.** `The_password_is_never_sent_back_whether_the_sign_in_succeeds_or_not` fails on the old code and passes on the new. `PasswordInputTests` cover the component.
+- **Show.** [SECURITY-FINDINGS.md](../../SECURITY-FINDINGS.md) SF-22, [burp/README.md](burp/README.md).
+
+**If asked for one more:** SF-16. EF Core's duplicate-key error quoted a staff email into the log files, 8 times in one test run. Exception text is now masked before any sink writes it, and a scan of a whole test run's log files finds none ([test-run-log-scan.md](observability/test-run-log-scan.md)).
+
+### 2. The quality gate "Apex", and why those conditions
+
+| Condition | Why |
+|---|---|
+| No new issues of any severity | Stricter than "no new Critical or Blocker": each change leaves the code it touched clean |
+| Every new hotspot reviewed | A security hotspot needs a person's decision before release |
+| New duplication ≤ 3 % | New code is not copied and pasted |
+| New coverage ≥ 80 % | New code is tested; the brief asks 70 %, and Week 5 reached 96.7 % line coverage, so 80 % is fair |
+| Overall coverage ≥ 90 % | The one condition on all code, so the 92.1 % from Week 5 does not erode. It was 95 % at first, which the baseline failed on branch coverage; 90 % leaves room for a refactor, not for erosion |
+
+- **Why mostly new code.** A gate on overall numbers either blocks every change for old issues or is too loose ever to fail.
+- **The profile.** SonarQube 26's default C# profile leaves out cognitive complexity (S3776). "ApexPost way" adds it at the standard 15: 7 methods were over it, and all were refactored.
+- **Show.** [QUALITY-REPORT.md §2 and §4](../../QUALITY-REPORT.md#2-quality-gate-and-quality-profile), the gate screenshot.
+
+### 3. One debugging investigation: a page far past the end answered 500
+
+- **Symptom.** `GET /api/v2/shipments?page=107374184&pageSize=20` gave a 500. The page before it gave an empty 200.
+- **Hypothesis.** `(page - 1) * pageSize` overflows an `int` and wraps negative.
+- **Tools.** A tracepoint logged page, page size and offset for every request without stopping. A conditional breakpoint on `(query.Page - 1) * query.PageSize < 0` stopped on that one request only. The Watch window showed -2,147,483,636 as an `int` and 2,147,483,660 as a `long`, and the `SqlException` followed: "The offset specified in a OFFSET clause may not be negative".
+- **Fix.** The offset is worked out in `long`, and a page past the end is answered empty without asking SQL Server.
+- **Regression test.** Five cases, three of which gave 500 on the old code.
+- **Show.** [DEBUGGING-LOG.md](../../DEBUGGING-LOG.md) investigation 1 and `screenshots/dbg1-*.png`. Investigations 2 (Diagnostic Tools: every admin page read the API twice) and 3 (a dump: a `DbContext` per request kept by a singleton's change event) are there too.
+
+### 4. How one request is traced across components
+
+1. The courier app's upload is a span, `UploadShipmentScans`. Its HTTP call goes out inside it, so .NET writes `traceparent: 00-<trace ID>-<span ID>-03`.
+2. The API continues that trace. Its request span, the custom `UploadScans` span (an `ActivitySource`) and the SQL spans hang under the courier's HTTP span.
+3. With no `X-Correlation-Id` from the caller, the correlation ID is the trace ID. Every Serilog event of the request carries it: `trace=` on the console, `@tr` in the file, and the trace and span IDs over OTLP.
+4. So the trace in the Aspire Dashboard and the log lines are found by the same ID.
+
+- **Show.** [OBSERVABILITY.md §7.4 and §7.6](../../OBSERVABILITY.md#74-one-trace-id-from-the-courier-to-the-log-line): `obs-log-line.png` ends `trace=9bb7c7b6…`, `obs-trace.png` is that trace from the courier through the API to SQL Server, and `obs-trace-logs.png` is the logs filtered by it.
+
+### 5. How the admin panel handles an expired token
+
+- The session lasts exactly as long as the token. The JWT and its expiry are inside the encrypted `__Host-` cookie, whose ticket ends when the token does and is never extended.
+- **Next page request after the hour.** The cookie no longer authenticates. The panel redirects to `/login?returnUrl=…&expired=true`, which says "Your session has expired".
+- **A page left open.** Its next API call gets a 401. `AdminPage` sends the browser to `/session-expired`, which signs out and shows the same message. The same path handles any refused token: a rotated key, or a removed account.
+- **Signing in again** returns to the page, and only to a path on the panel itself, so the sign-in page is not an open redirect.
+- **Proof.** `After_an_hour_the_session_expires_and_the_sign_in_page_says_so` moves a manual clock past the hour; `A_401_on_save_ends_the_session_and_comes_back_to_the_edit_page`.
+- **Show.** [ADMIN-PANEL.md §6](../../ADMIN-PANEL.md#6-when-the-session-ends), `screenshots/admin-session-expired.png`.
 
 ## How it was achieved: the step log
 

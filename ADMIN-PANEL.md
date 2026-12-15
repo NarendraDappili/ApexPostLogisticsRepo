@@ -181,3 +181,7 @@ Every page test runs against a **strict** mock of `IApexPostClient`. A call the 
 - **No audit view.** The API keeps an audit trail of changes (Week 3), but has no endpoint to read it, so the panel cannot show who changed what.
 - **The session is not extended.** An admin who works past the hour signs in again. Refresh tokens would avoid this, but need the API to issue and revoke them.
 - **Known framework noise.** Once, while S8's script was killing headless Edge, QuickGrid's own disposal logged an unhandled circuit exception, after the browser had already gone. It could not be reproduced ([live-check-s8.md](docs/week6/admin/live-check-s8.md#logs)).
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.

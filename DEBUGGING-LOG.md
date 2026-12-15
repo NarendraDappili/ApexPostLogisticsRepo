@@ -263,3 +263,7 @@ The committed code has no subscription. If one is ever needed in a scoped servic
 | Committed code | Passed |
 
 The test catches any singleton that holds on to a request's services, not only this one: an event subscription, a static cache, or a captured scope.
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.
