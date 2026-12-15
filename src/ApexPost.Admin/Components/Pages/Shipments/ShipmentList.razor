@@ -109,7 +109,8 @@
         _shipments = async request =>
         {
             var page = request.StartIndex / PageSize + 1;
-            var result = await CallApiAsync(cancellationToken => Api.ListShipmentsAsync(page, PageSize, ParsedStatus, NormalisedCity, cancellationToken));
+            var result = await ReadApiOnceAsync($"shipments:{page}:{ParsedStatus}:{NormalisedCity}",
+                cancellationToken => Api.ListShipmentsAsync(page, PageSize, ParsedStatus, NormalisedCity, cancellationToken));
             _messages?.Show(Error, result?.TotalCount == 0);
             return result is null
                 ? GridItemsProviderResult.From<ShipmentResponse>([], 0)

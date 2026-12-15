@@ -146,6 +146,29 @@ public sealed class ShipmentEndpointTests(SqlApiFactory factory)
         Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty(field, out _));
     }
 
+    // DEBUGGING-LOG.md investigation 1: (page - 1) * pageSize was worked out in int, so a page past about 107 million
+    // (at 20 a page) overflowed to a negative OFFSET and SQL Server refused it with a 500. A page past the end is an
+    // empty page like any other. The first case is the last page that did not overflow at 20 a page.
+    [Theory]
+    [InlineData(107_374_183, 20)]
+    [InlineData(107_374_184, 20)]
+    [InlineData(42_949_674, 50)]
+    [InlineData(int.MaxValue, 20)]
+    [InlineData(int.MaxValue, 1)]
+    public async Task A_page_far_past_the_end_is_an_empty_page_not_a_500(int page, int pageSize)
+    {
+        var city = "Far page " + Guid.NewGuid().ToString("N")[..8];
+        (await _client.CreateAsync(SqlApiFactory.NextTrackingNumber(), city)).Dispose();
+
+        using var response = await _client.GetAsync($"/api/v1/shipments?city={Uri.EscapeDataString(city)}&page={page}&pageSize={pageSize}");
+        var body = await response.JsonAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal((page, pageSize, 1, 1, 0),
+            (body.GetProperty("page").GetInt32(), body.GetProperty("pageSize").GetInt32(), body.GetProperty("totalCount").GetInt32(),
+             body.GetProperty("totalPages").GetInt32(), body.GetProperty("items").GetArrayLength()));
+    }
+
     [Theory]
     [InlineData("status=Lost")]
     [InlineData("page=abc")]

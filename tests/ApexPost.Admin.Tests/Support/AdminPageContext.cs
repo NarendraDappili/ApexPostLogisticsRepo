@@ -25,9 +25,13 @@ public abstract class AdminPageContext : BunitContext
         JSInterop.SetupModule(invocation => true);
         Services.AddSingleton(Api.Object);
         Services.AddSingleton<AntiforgeryStateProvider>(new TestAntiforgery());
+        // What a prerender passes on to the interactive render (AdminPage.ReadApiOnceAsync); empty unless a test fills it.
+        PrerenderedAnswers = this.AddBunitPersistentComponentState();
     }
 
     protected Mock<IApexPostClient> Api { get; } = new(MockBehavior.Strict);
+
+    protected BunitPersistentComponentState PrerenderedAnswers { get; }
 
     protected BunitNavigationManager Navigation => Services.GetRequiredService<BunitNavigationManager>();
 

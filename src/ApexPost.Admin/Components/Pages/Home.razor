@@ -48,6 +48,9 @@ else
 }
 
 @code {
+    /// <summary>The key the counts are passed on under, from the prerender to the interactive render.</summary>
+    public const string CountsKey = "dashboard-counts";
+
     private int? _total;
     private Dictionary<TrackingStatus, int>? _counts;
 
@@ -55,19 +58,23 @@ else
 
     private async Task LoadAsync()
     {
-        // One page of one item per status: the API's totalCount is the count. Seven small requests, sent together.
-        var counts = await CallApiAsync(async cancellationToken =>
+        // One page of one item per status: the API's totalCount is the count. Seven small requests, sent together,
+        // once per visit (ReadApiOnceAsync).
+        var counts = await ReadApiOnceAsync(CountsKey, async cancellationToken =>
         {
             var total = Api.ListShipmentsAsync(page: 1, pageSize: 1, cancellationToken: cancellationToken);
             var byStatus = ShipmentStatuses.All.ToDictionary(status => status,
                 status => Api.ListShipmentsAsync(page: 1, pageSize: 1, status: status, cancellationToken: cancellationToken));
             await Task.WhenAll(byStatus.Values.Append(total));
-            return (Total: total.Result.TotalCount, ByStatus: byStatus.ToDictionary(entry => entry.Key, entry => entry.Value.Result.TotalCount));
+            return new DashboardCounts(total.Result.TotalCount, byStatus.ToDictionary(entry => entry.Key, entry => entry.Value.Result.TotalCount));
         });
-        if (Error is null && counts.ByStatus is not null)
+        if (Error is null && counts is not null)
         {
             _total = counts.Total;
             _counts = counts.ByStatus;
         }
     }
+
+    /// <summary>All shipments, and how many have each status. A class, so it survives the trip as JSON.</summary>
+    public sealed record DashboardCounts(int Total, Dictionary<TrackingStatus, int> ByStatus);
 }
