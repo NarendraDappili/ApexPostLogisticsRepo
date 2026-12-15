@@ -146,9 +146,9 @@ else
 
     private async Task LoadAsync()
     {
-        _shipment = await CallApiAsync(cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+        _shipment = await ReadApiOnceAsync($"shipment:{TrackingNumber}", cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
         if (_shipment is null) return;
-        var scans = await CallApiAsync(cancellationToken => Api.GetScanHistoryAsync(TrackingNumber, cancellationToken));
+        var scans = await ReadApiOnceAsync($"scans:{TrackingNumber}", cancellationToken => Api.GetScanHistoryAsync(TrackingNumber, cancellationToken));
         _scans = scans?.ToList();
     }
 

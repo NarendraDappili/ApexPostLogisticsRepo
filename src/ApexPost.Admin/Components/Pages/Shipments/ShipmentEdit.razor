@@ -80,7 +80,7 @@ else
 
     private async Task LoadAsync()
     {
-        _shipment = await CallApiAsync(cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+        _shipment = await ReadApiOnceAsync($"shipment:{TrackingNumber}", cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
         _form = _shipment is null ? null : ShipmentDetailsForm.From(_shipment);
     }
 
