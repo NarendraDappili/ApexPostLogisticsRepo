@@ -19,6 +19,8 @@ public sealed record AcceptedToken(string Value, DateTimeOffset ExpiresAtUtc)
 /// </summary>
 public static class PastedToken
 {
+    private static readonly string[] RoleClaimNames = ["role", "roles"];
+
     public static (AcceptedToken? Token, string? Problem) Read(string text, string courierId, DateTimeOffset now)
     {
         var token = text.Trim();
@@ -77,7 +79,7 @@ public static class PastedToken
 
     // dotnet user-jwts and /dev/token write "role"; some identity providers write "roles". Either is a string or a list.
     private static bool HasRole(JsonElement claims, string role) =>
-        new[] { "role", "roles" }.Any(name => claims.TryGetProperty(name, out var value) && value.ValueKind switch
+        RoleClaimNames.Any(name => claims.TryGetProperty(name, out var value) && value.ValueKind switch
         {
             JsonValueKind.String => value.GetString() == role,
             JsonValueKind.Array => value.EnumerateArray().Any(item => item.ValueKind == JsonValueKind.String && item.GetString() == role),

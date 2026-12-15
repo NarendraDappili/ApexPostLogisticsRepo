@@ -46,7 +46,7 @@ public sealed class MoneyOrderWorkflowService
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (request.Amount <= 0) throw new ArgumentOutOfRangeException(nameof(request.Amount), "Money-order amount must be positive.");
+        if (request.Amount <= 0) throw new ArgumentOutOfRangeException(nameof(request), "Money-order amount must be positive.");
         RequestValidator.Validate(request);
         var amount = new Money(request.Amount);
         var id = new MoneyOrderId(request.MoneyOrderId);

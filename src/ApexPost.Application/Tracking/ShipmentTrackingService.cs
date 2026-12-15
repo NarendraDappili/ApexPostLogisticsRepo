@@ -24,8 +24,10 @@ public sealed partial class ShipmentTrackingService
     private readonly ITrackingQueries _queries;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly TrackingTelemetry? _telemetry;
 
-    public ShipmentTrackingService(ITrackedShipmentRepository shipments, ITrackingQueries queries, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    /// <param name="telemetry">The upload metrics; without it, uploads are still traced but not counted.</param>
+    public ShipmentTrackingService(ITrackedShipmentRepository shipments, ITrackingQueries queries, IUnitOfWork unitOfWork, TimeProvider timeProvider, TrackingTelemetry? telemetry = null)
     {
         ArgumentNullException.ThrowIfNull(shipments);
         ArgumentNullException.ThrowIfNull(queries);
@@ -35,6 +37,7 @@ public sealed partial class ShipmentTrackingService
         _queries = queries;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _telemetry = telemetry;
     }
 
     public async Task<TrackedShipmentView> CreateAsync(NewTrackedShipment request, CancellationToken cancellationToken = default)
@@ -142,8 +145,24 @@ public sealed partial class ShipmentTrackingService
     public async Task<ScanUploadResult> UploadScansAsync(string trackingNumber, IReadOnlyList<UploadedScan> scans, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(scans);
+        // The custom span (OBSERVABILITY.md §7): a child of the request's span and the parent of the upload's SQL.
+        using var activity = TrackingTelemetry.Source.StartActivity(TrackingTelemetry.UploadScansSpan);
+        activity?.SetTag("apexpost.scans.received", scans.Count);
         if (scans.Count == 0) throw new RequestValidationException(["scans: At least one scan is required."]);
         var shipment = await LoadAsync(trackingNumber, cancellationToken).ConfigureAwait(false);
+        activity?.SetTag(TrackingTelemetry.TrackingNumberTag, shipment.TrackingNumber.Value);
+        var result = await DecideAndSaveAsync(shipment, scans, activity, cancellationToken).ConfigureAwait(false);
+
+        activity?.SetTag("apexpost.scans.accepted", result.Accepted);
+        activity?.SetTag("apexpost.scans.duplicates", result.DuplicatesSkipped);
+        activity?.SetTag("apexpost.scans.rejected", result.Rejected.Count);
+        activity?.SetTag("apexpost.shipment.status", result.ShipmentStatus.ToString());
+        _telemetry?.RecordUpload(scans.Count, result);
+        return result;
+    }
+
+    private async Task<ScanUploadResult> DecideAndSaveAsync(TrackedShipment shipment, IReadOnlyList<UploadedScan> scans, System.Diagnostics.Activity? activity, CancellationToken cancellationToken)
+    {
 
         var rejected = new List<(int Order, ScanRejection Rejection)>();
         var candidates = new List<(int Order, TrackingScanId Id, UploadedScan Scan)>();
@@ -201,8 +220,12 @@ public sealed partial class ShipmentTrackingService
             }
             catch (ConflictException exception) when (exception is ConcurrencyConflictException or DuplicateKeyException)
             {
+                activity?.SetStatus(System.Diagnostics.ActivityStatusCode.Error, "Another upload for this shipment was saved at the same moment.");
                 throw new ScanUploadConflictException(shipment.TrackingNumber.Value, exception);
             }
+
+            activity?.AddEvent(new System.Diagnostics.ActivityEvent(
+                TrackingTelemetry.ScansSavedEvent, tags: new System.Diagnostics.ActivityTagsCollection { ["apexpost.scans.saved"] = accepted }));
         }
 
         return new ScanUploadResult(accepted, duplicates, [.. rejected.OrderBy(rejection => rejection.Order).Select(rejection => rejection.Rejection)], shipment.Status);

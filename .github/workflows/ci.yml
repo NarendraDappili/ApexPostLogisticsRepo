@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches: [ master ]
-  # Step PRs merge into a week branch first (week4-partA, week4/partB, week5-testing, ...), so they are checked on
+  # Step PRs merge into a week branch first (week4-partA, week4/partB, week5-testing, week6-security-admin, ...), so they are checked on
   # Linux before the week reaches master. A '*' never matches '/', so the naming styles need one pattern each.
   pull_request:
-    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*' ]
+    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*', 'week6-*' ]
 
 permissions:
   contents: read
@@ -39,6 +39,11 @@ jobs:
       # run before SQL Server starts: they need no database, no files and no network.
       - name: Unit tests
         run: dotnet test tests/ApexPost.UnitTests --no-build --configuration Release --logger trx --results-directory TestResults
+
+      # The admin panel (Week 6 B1): its components with bUnit, and the panel in memory with the API replaced by an
+      # in-memory handler. Like the unit tests, it needs no database and no network.
+      - name: Admin panel tests (bUnit)
+        run: dotnet test tests/ApexPost.Admin.Tests --no-build --configuration Release --logger trx --results-directory TestResults
 
       # Integration tests create and drop their own databases on a real SQL Server. The container is thrown away
       # with the runner and gets a random password per run, so no credential is stored in the repository.

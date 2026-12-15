@@ -8,7 +8,7 @@ public sealed class FixedRateTaxPolicy : ITaxPolicy
     private readonly decimal _rate;
     public FixedRateTaxPolicy(decimal rate)
     {
-        if (rate < 0) throw new ArgumentOutOfRangeException(nameof(rate));
+        ArgumentOutOfRangeException.ThrowIfNegative(rate);
         _rate = rate;
     }
     public Money Calculate(Money subtotal)

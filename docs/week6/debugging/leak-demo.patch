@@ -1,0 +1,47 @@
+diff --git a/src/ApexPost.Api/Composition/PersistenceRegistration.cs b/src/ApexPost.Api/Composition/PersistenceRegistration.cs
+index 888e04d..bce5104 100644
+--- a/src/ApexPost.Api/Composition/PersistenceRegistration.cs
++++ b/src/ApexPost.Api/Composition/PersistenceRegistration.cs
+@@ -34,6 +34,7 @@ internal static class PersistenceRegistration
+             .AddInterceptors(provider.GetRequiredService<DataChangeAuditInterceptor>(), provider.GetRequiredService<AuditColumnsInterceptor>()));
+         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+         services.AddScoped<ITrackedShipmentRepository, EfTrackedShipmentRepository>();
++        services.AddOptions<TrackingQueryOptions>().BindConfiguration("Tracking:Queries");
+         services.AddScoped<ITrackingQueries, EfTrackingQueries>();
+         // The upload metrics (OBSERVABILITY.md §7), from the host's meter factory.
+         services.AddMetrics();
+diff --git a/src/ApexPost.Infrastructure/Queries/EfTrackingQueries.cs b/src/ApexPost.Infrastructure/Queries/EfTrackingQueries.cs
+index 777c24b..9fb7dcd 100644
+--- a/src/ApexPost.Infrastructure/Queries/EfTrackingQueries.cs
++++ b/src/ApexPost.Infrastructure/Queries/EfTrackingQueries.cs
+@@ -16,11 +16,29 @@ namespace ApexPost.Infrastructure.Queries;
+ /// IX_TrackedShipments_City for the shipments, IX_TrackingScans_TrackingNumber_ScannedAtUtc for the scans.</item>
+ /// </list>
+ /// </summary>
+-public sealed class EfTrackingQueries(ApexPostDbContext db) : ITrackingQueries
++public sealed class TrackingQueryOptions
+ {
++    public int CommandTimeoutSeconds { get; set; } = 30;
++}
++
++public sealed class EfTrackingQueries : ITrackingQueries
++{
++    private readonly ApexPostDbContext db;
++    private int _commandTimeoutSeconds;
++
++    // LEAK DEMO (DEBUGGING-LOG.md investigation 3, never committed): the subscription's IDisposable is dropped, so the
++    // singleton options monitor keeps this scoped object, and its DbContext, for as long as the process runs.
++    public EfTrackingQueries(ApexPostDbContext db, Microsoft.Extensions.Options.IOptionsMonitor<TrackingQueryOptions> options)
++    {
++        this.db = db;
++        _commandTimeoutSeconds = options.CurrentValue.CommandTimeoutSeconds;
++        options.OnChange((changed, _) => _commandTimeoutSeconds = changed.CommandTimeoutSeconds);
++    }
++
+     public async Task<PagedResult<TrackedShipmentView>> ListAsync(TrackingListQuery query, CancellationToken cancellationToken = default)
+     {
+         ArgumentNullException.ThrowIfNull(query);
++        db.Database.SetCommandTimeout(_commandTimeoutSeconds);
+         var filtered = Filtered(query);
+         var total = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
+         var page = filtered.OrderBy(shipment => shipment.TrackingNumber).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize);

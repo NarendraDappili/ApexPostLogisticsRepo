@@ -1,0 +1,33 @@
+# DEBUGGING-LOG.md investigation 1: a shipment list page far past the end answered 500.
+# Start ApexPost.Api from Visual Studio (Debug, profile "http" or "https") against a development database that has
+# at least one shipment, set the conditional breakpoint described in DEBUGGING-LOG.md, then send these requests top to
+# bottom. The token comes from the Development-only POST /dev/token, so nothing secret is written here. Fictional data.
+
+# With the "https" profile, use https://localhost:7245: under that profile a request to http is redirected to https,
+# and the redirect drops the Authorization header.
+@host = http://localhost:5245
+@token = {{login.response.body.$.accessToken}}
+
+### Get a development Admin token -> 200
+# @name login
+POST {{host}}/dev/token
+Content-Type: application/json
+
+{ "name": "Kofi Boateng", "roles": ["Admin"] }
+
+### An ordinary page -> 200. The conditional breakpoint does not stop.
+GET {{host}}/api/v2/shipments?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### The last page whose offset fits in an int at 20 a page: (107374183 - 1) * 20 = 2,147,483,640 -> 200, no items
+GET {{host}}/api/v2/shipments?page=107374183&pageSize=20
+Authorization: Bearer {{token}}
+
+### One page further: (107374184 - 1) * 20 = 2,147,483,660 does not fit, and wraps to -2,147,483,636.
+### The conditional breakpoint stops here. Without the fix the answer is 500; with it, 200 and no items.
+GET {{host}}/api/v2/shipments?page=107374184&pageSize=20
+Authorization: Bearer {{token}}
+
+### The largest page the API accepts -> the same as above
+GET {{host}}/api/v2/shipments?page=2147483647&pageSize=20
+Authorization: Bearer {{token}}

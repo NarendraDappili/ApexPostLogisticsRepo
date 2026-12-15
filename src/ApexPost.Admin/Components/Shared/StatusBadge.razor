@@ -1,0 +1,5 @@
+<span class="badge @ShipmentStatuses.BadgeClass(Status)" data-status="@Status">@ShipmentStatuses.Label(Status)</span>
+
+@code {
+    [Parameter, EditorRequired] public TrackingStatus Status { get; set; }
+}

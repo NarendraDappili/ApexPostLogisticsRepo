@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using ApexPost.Api.Security;
 using ApexPost.Api.IntegrationTests.Endpoints;
 using ApexPost.Api.IntegrationTests.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace ApexPost.Api.IntegrationTests.Security;
@@ -15,13 +16,16 @@ namespace ApexPost.Api.IntegrationTests.Security;
 [Collection(SqlApiCollection.Name)]
 public sealed class DevelopmentTokenTests(SqlApiFactory factory)
 {
+    private static readonly string[] CourierRoles = ["Courier"];
+    private static readonly string[] AdminRoles = ["Admin"];
+
     [Fact]
     public async Task A_development_token_carries_its_roles_and_courier_id_and_expires_in_an_hour()
     {
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = null;
 
-        using var response = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Kofi Boateng", roles = new[] { "Courier" }, courierId = "CR-1042" });
+        using var response = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Kofi Boateng", roles = CourierRoles, courierId = "CR-1042" });
         var body = await response.JsonAsync();
         var token = new JsonWebToken(body.GetProperty("accessToken").GetString());
 
@@ -42,11 +46,26 @@ public sealed class DevelopmentTokenTests(SqlApiFactory factory)
     {
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = null;
-        using var issued = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Back office", roles = new[] { "Admin" } });
+        using var issued = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Back office", roles = AdminRoles });
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", (await issued.JsonAsync()).GetProperty("accessToken").GetString());
 
         using var response = await client.GetAsync(path);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    // Week 6, A2 (SECURITY-FINDINGS.md): the endpoint signs tokens for any role, so it must not exist outside Development.
+    // Without a token the request is refused, and with a valid one the route still does not exist.
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public async Task Outside_development_there_is_no_token_endpoint(string environment)
+    {
+        await using var api = new OfflineApiFactory().WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+        using var client = api.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(DevelopmentTokenEndpoint.Path, new { name = "Back office", roles = AdminRoles });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

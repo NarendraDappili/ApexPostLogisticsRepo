@@ -1,0 +1,10 @@
+@* Sends a visitor who is not signed in to the sign-in page, which brings them back here afterwards. *@
+@inject NavigationManager Navigation
+
+@code {
+    protected override void OnInitialized()
+    {
+        var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo(ReturnUrls.LoginFor(here), forceLoad: true);
+    }
+}

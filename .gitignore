@@ -67,6 +67,9 @@ project.fragment.lock.json
 artifacts/
 # App_Data is runtime data (JSON stores, audit log, Data Protection keys). Development seeds it on first run.
 src/ApexPost.Web/App_Data/
+# Serilog's rolling JSON files (OBSERVABILITY.md): written wherever an app runs, never committed. A masked sample
+# lives under docs/week6/observability instead.
+logs/
 # Local AI-assistant instructions are not part of the project; CI workflows under .github/workflows are.
 /.github/copilot-instructions.md
 /docs/WeekLabs/
@@ -369,3 +372,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Week 6: SonarScanner working folder, memory dumps (they hold memory contents, including secrets), env files
+.sonarqube/
+*.dmp
+.env
+.env.*
+
+# Raw Burp Suite exports hold tokens, cookies and keys: only the redacted report (scripts/burp) is committed.
+*.burp
+docs/week6/burp/**/*.xml

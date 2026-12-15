@@ -1,0 +1,4 @@
+# week6-vuln-demo, commit b8d9f5e (fixed)
+# dotnet build ApexPost.slnx --configuration Release --no-incremental -warnaserror
+    0 Error(s)
+    0 Warning(s)

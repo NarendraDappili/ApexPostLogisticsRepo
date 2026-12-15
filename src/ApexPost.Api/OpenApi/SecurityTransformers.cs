@@ -77,3 +77,21 @@ internal sealed class UnauthorizedResponseTransformer : IOpenApiOperationTransfo
         return Task.CompletedTask;
     }
 }
+
+/// <summary>
+/// An operation open to anyone ([AllowAnonymous] without a partner key), such as the admin sign-in, gets an empty
+/// security requirement. That overrides the document's Bearer requirement, so Swagger UI sends no token there and a
+/// generated client does not expect one.
+/// </summary>
+internal sealed class AnonymousOperationSecurityTransformer : IOpenApiOperationTransformer
+{
+    public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+        if (metadata.OfType<IAllowAnonymous>().Any() && !metadata.OfType<RequirePartnerApiKeyAttribute>().Any())
+        {
+            operation.Security = [];
+        }
+        return Task.CompletedTask;
+    }
+}

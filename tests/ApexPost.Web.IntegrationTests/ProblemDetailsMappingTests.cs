@@ -11,6 +11,7 @@ using ApexPost.Web.Middleware;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.IntegrationTests;
 

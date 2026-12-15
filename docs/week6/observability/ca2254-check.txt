@@ -1,0 +1,17 @@
+CA2254 check (Week 6, S5, 2026-12-14): a log call with an interpolated message fails the build.
+
+A temporary file was added to ApexPost.Api:
+
+    internal static class ZzTemplateCheck
+    {
+        public static void Write(ILogger logger, string courierId) => logger.LogInformation($"Courier {courierId} signed in");
+    }
+
+Command: dotnet build src/ApexPost.Api -c Release -warnaserror
+
+    E:\Project Folder\src\ApexPost.Api\ZzTemplateCheck.cs(7,89): error CA2254: The logging message template should not vary between calls to 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2254)
+        1 Error(s)
+
+The file was then deleted. The rule's severity is set in .editorconfig (dotnet_diagnostic.CA2254.severity = error), so it
+fails the build with or without -warnaserror. Serilog's own ILogger is not covered by CA2254; for it,
+tests/ApexPost.UnitTests/Observability/LogMessageTemplateTests.cs scans src/ for interpolated log calls.

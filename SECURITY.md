@@ -40,6 +40,7 @@ A **fallback authorization policy** requires an authenticated caller for every e
 - `/health`, the hosting platform's probe;
 - the OpenAPI documents and Swagger UI, which exist in Development only;
 - `POST /dev/token`, also Development only;
+- `POST /api/v2/auth/token`, the admin sign-in, which checks a user name and password instead ([Admin sign-in](#admin-sign-in-and-the-admin-panels-session));
 - the partner route, which needs no token because it needs a partner API key instead ([Partner API keys](#partner-api-keys)).
 
 Without a token, even a path that does not exist answers 401, not 404, so an anonymous caller cannot discover which routes exist.
@@ -122,6 +123,10 @@ Elsewhere they come from the deployment's secret store, for example a key vault 
 - **Checked at start-up.** The API refuses to start if an entry has no partner name, a key shorter than 32 characters, or the same key as another entry. The message names the setting but never shows the key. With no keys at all it starts, logs a warning, and refuses every partner request.
 - **Rotation.** A partner may have two entries at once. Add the new key, give it to the partner, and remove the old one once they have switched.
 
+## API response headers
+
+Every API answer carries `Cache-Control: no-store` (shipments hold personal data), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` and `Referrer-Policy: no-referrer`. Swagger UI gets only `frame-ancestors 'none'`, so its page still runs. None of the three apps sends a `Server` header. Found with Burp Suite in S10 (SF-18, SF-19).
+
 ## Transport security: HTTPS and HSTS
 
 **Why tokens and keys must never travel over plain HTTP.** A bearer token and an API key work for whoever holds them: the API cannot tell the courier's phone from someone who copied the header. Over plain HTTP the header crosses every network on the way in clear text: the café Wi-Fi, the mobile operator, a proxy, a compromised router. Anyone there can read it and replay it until the token expires, or for as long as the API key lives, with no password and nothing the API could detect. TLS encrypts the whole request, headers included, and the certificate proves the client is talking to the real API and not to someone in the middle. So the rule is HTTPS for every request that carries a credential, without exception.
@@ -141,6 +146,29 @@ Tests check the 308/307 redirect, the HSTS header outside Development and its ab
 - **Clients refuse to send credentials over HTTP.** `ApexPost.Client`'s `BearerTokenHandler` throws instead of sending a token to any `http://` address other than this machine (`localhost`, `127.0.0.1`, `::1`, where nothing crosses a network). A test checks both sides of the rule.
 
 **Certificates.** No code in this repository turns certificate validation off, and a test scans every source file for the calls that would. Locally, HTTPS uses the ASP.NET Core development certificate. Trust it once with `dotnet dev-certs https --trust` and the clients validate it like any other certificate, so no bypass is needed. If a machine ever needed one, it would be allowed only under `#if DEBUG`, only for `localhost`, and recorded here; there is none.
+
+## Admin sign-in and the admin panel's session
+
+Week 6 (B1) adds the back office's own sign-in: the admin panel ([`ApexPost.Admin`](src/ApexPost.Admin)) asks the API for a token with a user name and password, and keeps it in its session cookie.
+
+**The API side: `POST /api/v2/auth/token`.** It is in v2 only, because v1 is deprecated and gets no new operations ([VERSIONING.md](VERSIONING.md), row 9).
+
+| Control | How |
+|---|---|
+| Accounts | `AdminAccounts:Accounts:{n}:UserName` and `:PasswordHash` in configuration: user-secrets locally, the deployment's secret store elsewhere. Only a PBKDF2-SHA256 hash is stored (600,000 iterations, 16-byte salt), never the password. `scripts/admin/Set-AdminAccount.ps1` asks for the password twice without echoing it (at least 12 characters), hashes it and writes both settings. The API refuses to start if an entry is not a valid user name or a PBKDF2 hash, or if two accounts share a name; the message names the setting, never its value |
+| Errors | A wrong user name and a wrong password get the same 401 ProblemDetails ("The user name or password is incorrect."), with no `WWW-Authenticate` header. An unknown user name is checked against a dummy hash with the same work factor, so the response time does not reveal which names exist either |
+| Rate limit | 5 attempts per minute per client IP address (`Authentication:SignInRateLimit:PermitLimit`), then a 429 with `Retry-After`. Other endpoints are not limited by it |
+| The token | The same JWT as every other caller's: issuer, audience, signing key and one-hour lifetime as above, with `sub` and `name` set to the account and the `Admin` role only (no `courierId`). The response has `Cache-Control: no-store` |
+| Logs | A refusal is logged as a warning without the user name typed. A success logs the account's own name. The password and the token are never logged; a test reads every event |
+
+**The panel side (`ApexPost.Admin`, Blazor Web App).**
+- **Session cookie.** After sign-in, the principal and the API's token go into the authentication cookie `__Host-apexpost-admin`. It is encrypted with data protection, HttpOnly, Secure and SameSite=Strict, and the `__Host-` prefix stops any subdomain from setting it. The token never reaches the browser's script or storage. The session ends when the token does, one hour after sign-in, and is never extended.
+- **Deny by default.** A fallback policy requires a signed-in user on every page, and the panel's pages require the `Admin` role. An anonymous request goes to `/login?returnUrl=…`, and after sign-in the admin returns there. Only a path on the panel itself is followed, so the sign-in page is not an open redirect.
+- **Expiry.** An expired or unreadable cookie sends the next request to `/login?…&expired=true`, which says "Your session has expired". If the API answers 401 while a page is open, the page goes to `/session-expired`, which signs out and does the same.
+- **The password field.** The sign-in page uses `PasswordInput`, which binds like any input but never writes a `value` attribute, so no answer, not even the redirect after a successful sign-in, carries the password back (SF-22).
+- **Sign-out.** Sign-out is a POST that needs the page's antiforgery token. The antiforgery middleware only records its check, and minimal APIs act on it only when they bind a form, so the endpoint refuses the request itself unless the check passed. A test found this gap before it shipped.
+- **Talking to the API.** The panel calls the API through the generated `ApexPost.Client`, whose bearer handler sends the admin's token. `ApexPostApi:BaseAddress` must be HTTPS (plain HTTP only to this machine), or the panel does not start.
+- **Response headers.** Every response carries `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a content security policy that allows only the panel's own files, with no inline script or style (SF-21). Outside Development the panel also sends HSTS.
 
 ## Getting a token in Development
 

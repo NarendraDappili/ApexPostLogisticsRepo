@@ -55,20 +55,20 @@ internal sealed class CourierConsole
         while (true)
         {
             PrintHeader();
-            _output.WriteLine("  1  Add Scan");
-            _output.WriteLine("  2  Find by Tracking Number");
-            _output.WriteLine("  3  List Pending");
-            _output.WriteLine("  4  Simulate Sync");
-            _output.WriteLine("  5  Delete Scan");
-            _output.WriteLine("  6  Exit");
+            await _output.WriteLineAsync("  1  Add Scan");
+            await _output.WriteLineAsync("  2  Find by Tracking Number");
+            await _output.WriteLineAsync("  3  List Pending");
+            await _output.WriteLineAsync("  4  Simulate Sync");
+            await _output.WriteLineAsync("  5  Delete Scan");
+            await _output.WriteLineAsync("  6  Exit");
             var choice = Ask("Choose 1-6");
             if (choice is null or "6")
             {
-                _output.WriteLine("Closing the courier database. Goodbye.");
+                await _output.WriteLineAsync("Closing the courier database. Goodbye.");
                 return;
             }
 
-            _output.WriteLine();
+            await _output.WriteLineAsync();
             switch (choice)
             {
                 case "1": await AddScanAsync(); break;
@@ -76,7 +76,7 @@ internal sealed class CourierConsole
                 case "3": ListPending(); break;
                 case "4": await SimulateSyncAsync(); break;
                 case "5": await DeleteScanAsync(); break;
-                default: _output.WriteLine("Please choose a number from 1 to 6."); break;
+                default: await _output.WriteLineAsync("Please choose a number from 1 to 6."); break;
             }
         }
     }
@@ -99,7 +99,7 @@ internal sealed class CourierConsole
 
         Drain();
         foreach (var scan in SampleScans.Create(_courierId, _clock.GetUtcNow())) _scans.Create(scan);
-        _output.WriteLine("Sample scans saved locally as Pending.");
+        await _output.WriteLineAsync("Sample scans saved locally as Pending.");
         await WaitForListenerAsync();
     }
 
@@ -109,7 +109,7 @@ internal sealed class CourierConsole
         var typeText = Ask("Scan type: 1 Pickup, 2 InTransit, 3 Delivered, 4 Failed");
         if (!int.TryParse(typeText, out var typeNumber) || typeNumber is < 1 or > 4)
         {
-            _output.WriteLine("Not saved: choose a scan type from 1 to 4.");
+            await _output.WriteLineAsync("Not saved: choose a scan type from 1 to 4.");
             return;
         }
 
@@ -123,7 +123,7 @@ internal sealed class CourierConsole
         }
         else if (!DateTimeOffset.TryParseExact(timeText.Trim(), TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out scannedAt))
         {
-            _output.WriteLine($"Not saved: the time must look like {TimeFormat}.");
+            await _output.WriteLineAsync($"Not saved: the time must look like {TimeFormat}.");
             return;
         }
 
@@ -132,12 +132,12 @@ internal sealed class CourierConsole
             var scan = ShipmentScan.Record(trackingNumber ?? string.Empty, (ScanType)(typeNumber - 1), _courierId, location ?? string.Empty, scannedAt, notes);
             Drain();
             _scans.Create(scan);
-            _output.WriteLine($"Saved locally as Pending: {scan.Id}");
+            await _output.WriteLineAsync($"Saved locally as Pending: {scan.Id}");
             await WaitForListenerAsync();
         }
         catch (ArgumentException exception)
         {
-            _output.WriteLine($"Not saved: {FirstSentence(exception)}");
+            await _output.WriteLineAsync($"Not saved: {FirstSentence(exception)}");
         }
     }
 
@@ -169,10 +169,10 @@ internal sealed class CourierConsole
         Drain();
         var result = await _outbox.SyncPendingAsync();
         if (result.Synced + result.Failed > 0) await WaitForListenerAsync();
-        _output.WriteLine(result.UploadError is null
+        await _output.WriteLineAsync(result.UploadError is null
             ? $"Sync finished: {result.Attempted} sent, {result.Synced} synced, {result.Failed} failed, {result.LeftPending} still pending."
             : $"Sync stopped: {result.UploadError} {result.LeftPending} scan(s) stay Pending and will be retried.");
-        foreach (var rejection in result.Rejections) _output.WriteLine($"  Rejected {rejection.ScanId}: {rejection.Reason}");
+        foreach (var rejection in result.Rejections) await _output.WriteLineAsync($"  Rejected {rejection.ScanId}: {rejection.Reason}");
     }
 
     private async Task DeleteScanAsync()
@@ -184,18 +184,18 @@ internal sealed class CourierConsole
 
         if (id is null)
         {
-            _output.WriteLine("No such row or scan ID. List the scans first, then give a row number.");
+            await _output.WriteLineAsync("No such row or scan ID. List the scans first, then give a row number.");
             return;
         }
 
         Drain();
         if (!_scans.Delete(id))
         {
-            _output.WriteLine($"Scan {id} was not found on this device.");
+            await _output.WriteLineAsync($"Scan {id} was not found on this device.");
             return;
         }
 
-        _output.WriteLine($"Deleted {id}");
+        await _output.WriteLineAsync($"Deleted {id}");
         _lastListed = [.. _lastListed.Where(listed => listed != id)];
         await WaitForListenerAsync();
     }

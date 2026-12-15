@@ -71,7 +71,7 @@ public sealed class OpenApiMetadataTests
     {
         var ids = AllOperations(await DocumentAsync(version)).Select(operation => operation.Value.GetProperty("operationId").GetString()).ToList();
 
-        Assert.Equal(version == "v1" ? 8 : 9, ids.Count);
+        Assert.Equal(version == "v1" ? 8 : 10, ids.Count);
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
     }
 

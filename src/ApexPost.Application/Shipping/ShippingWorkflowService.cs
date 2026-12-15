@@ -32,8 +32,8 @@ public sealed class ShippingWorkflowService
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Enum.IsDefined(request.ShipmentType)) throw new ArgumentOutOfRangeException(nameof(request.ShipmentType));
-        if (!Enum.IsDefined(request.ServiceLevel)) throw new ArgumentOutOfRangeException(nameof(request.ServiceLevel));
+        if (!Enum.IsDefined(request.ShipmentType)) throw new ArgumentOutOfRangeException(nameof(request), "The shipment type is not supported.");
+        if (!Enum.IsDefined(request.ServiceLevel)) throw new ArgumentOutOfRangeException(nameof(request), "The service level is not supported.");
         RequestValidator.Validate(request);
 
         var shipment = CreateShipment(request);

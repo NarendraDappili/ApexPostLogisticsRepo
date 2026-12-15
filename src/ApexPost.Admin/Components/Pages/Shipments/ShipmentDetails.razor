@@ -1,0 +1,172 @@
+@page "/shipments/{TrackingNumber}"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>@TrackingNumber · ApexPost admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/shipments">Shipments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@TrackingNumber</li>
+    </ol>
+</nav>
+
+@if (Created)
+{
+    <div class="alert alert-success" role="status">Shipment created.</div>
+}
+@if (Saved)
+{
+    <div class="alert alert-success" role="status">Changes saved.</div>
+}
+
+@if (_shipment is null)
+{
+    @if (Error is null)
+    {
+        <h1>@TrackingNumber</h1>
+        <p>Loading…</p>
+    }
+    else
+    {
+        <ShipmentLoadProblem Error="Error" TrackingNumber="@TrackingNumber" OnRetry="LoadAsync" />
+    }
+}
+else
+{
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <h1 class="mb-0">@_shipment.TrackingNumber</h1>
+        <StatusBadge Status="_shipment.Status" />
+    </div>
+
+    <ApiErrorAlert Error="Error" OnRetry="LoadAsync">
+        @if (Error?.Status == 409)
+        {
+            <div class="mt-1" id="reloaded">Nothing was deleted. The details below show the shipment as it is now.</div>
+        }
+    </ApiErrorAlert>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <dl class="row mb-0" id="shipment-details">
+                <dt class="col-sm-4">Recipient</dt>
+                <dd class="col-sm-8" id="recipient-name">@_shipment.Recipient.Name</dd>
+                <dt class="col-sm-4">Phone</dt>
+                <dd class="col-sm-8">@_shipment.Recipient.Phone</dd>
+                <dt class="col-sm-4">Address</dt>
+                <dd class="col-sm-8">@_shipment.Recipient.Address</dd>
+                <dt class="col-sm-4">City</dt>
+                <dd class="col-sm-8">@_shipment.Recipient.City</dd>
+                <dt class="col-sm-4">Weight</dt>
+                <dd class="col-sm-8">@_shipment.WeightKg.ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture) kg</dd>
+            </dl>
+        </div>
+        <div class="col-lg-6">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                @if (ShipmentStatuses.CanEdit(_shipment.Status))
+                {
+                    <a class="btn btn-outline-primary" id="edit" href="@($"/shipments/{_shipment.TrackingNumber}/edit")">Edit details</a>
+                }
+                else
+                {
+                    <button class="btn btn-outline-primary" id="edit" disabled>Edit details</button>
+                }
+                <button class="btn btn-outline-danger" id="delete" disabled="@(!ShipmentStatuses.CanDelete(_shipment.Status))" @onclick="() => _confirming = true">Delete</button>
+            </div>
+            <p class="small text-body-secondary mb-1" id="action-help">
+                @if (!ShipmentStatuses.CanEdit(_shipment.Status))
+                {
+                    <span>This shipment is @ShipmentStatuses.Label(_shipment.Status).ToLowerInvariant(), which is final: its details can no longer change. </span>
+                }
+                @if (!ShipmentStatuses.CanDelete(_shipment.Status))
+                {
+                    <span>Only a shipment still in Created status can be deleted; after pickup its history is kept.</span>
+                }
+            </p>
+            <p class="small text-body-secondary mb-0">The status changes as couriers scan the parcel; the back office does not set it by hand.</p>
+        </div>
+    </div>
+
+    <h2 class="fs-4 mt-4">Scan history</h2>
+    @if (_scans is null)
+    {
+        <p class="text-body-secondary">The scan history could not be loaded.</p>
+    }
+    else if (_scans.Count == 0)
+    {
+        <p id="no-scans">No scans yet: the parcel has not been picked up.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" id="scan-history">
+                <thead>
+                    <tr><th scope="col">Scanned (UTC)</th><th scope="col">Scan</th><th scope="col">Location</th><th scope="col">Courier</th><th scope="col">Notes</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var scan in _scans)
+                    {
+                        <tr>
+                            <td>@scan.ScannedAtUtc.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            <td>@ShipmentStatuses.ScanLabel(scan.ScanType)</td>
+                            <td>@scan.Location</td>
+                            <td>@scan.CourierId</td>
+                            <td>@scan.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <ConfirmDialog Visible="_confirming" Busy="_deleting" Title="Delete this shipment?" ConfirmText="Delete" OnConfirm="DeleteAsync" OnCancel="() => _confirming = false">
+        <p class="mb-0">Shipment <strong>@_shipment.TrackingNumber</strong> for @_shipment.Recipient.Name will be deleted. This cannot be undone.</p>
+    </ConfirmDialog>
+}
+
+@code {
+    private ShipmentResponse? _shipment;
+    private List<ScanResponse>? _scans;
+    private bool _confirming;
+    private bool _deleting;
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery]
+    public bool Created { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Saved { get; set; }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _shipment = await ReadApiOnceAsync($"shipment:{TrackingNumber}", cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+        if (_shipment is null) return;
+        var scans = await ReadApiOnceAsync($"scans:{TrackingNumber}", cancellationToken => Api.GetScanHistoryAsync(TrackingNumber, cancellationToken));
+        _scans = scans?.ToList();
+    }
+
+    private async Task DeleteAsync()
+    {
+        _deleting = true;
+        var deleted = await CallApiAsync(cancellationToken => Api.DeleteShipmentAsync(TrackingNumber, cancellationToken));
+        _deleting = false;
+        _confirming = false;
+        if (deleted)
+        {
+            Navigation.NavigateTo($"/shipments?deleted={Uri.EscapeDataString(TrackingNumber)}");
+            return;
+        }
+
+        // Refused (for example 409: a courier picked it up meanwhile). Show why, with the shipment as it is now.
+        var refused = Error;
+        await LoadAsync();
+        Error ??= refused;
+    }
+}

@@ -36,8 +36,17 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Threading.RateLimiting;
 using ApexPost.Web.Middleware;
+using ApexPost.Observability.Logging;
+using ApexPost.Observability.Telemetry;
 
 var builder = WebApplication.CreateBuilder(args);
+// Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
+// correlation ID and the masking of passwords, keys and personal data in code. Staff are identified by their staff
+// code, never by name or email.
+builder.AddApexPostLogging("ApexPost.Web", new LogUserProperties(ApexPostClaimTypes.StaffId, "StaffId"));
+// Week 6, S6: OpenTelemetry traces and metrics (OBSERVABILITY.md §7), exported over OTLP only when
+// Telemetry:OtlpEndpoint is set (the "http-telemetry" launch profile does).
+builder.AddApexPostTelemetry("ApexPost.Web");
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.AddService<AuditResourceFilter>();
@@ -79,7 +88,15 @@ builder.Services.AddRateLimiter(options =>
 // Outside Development the sign-in and antiforgery cookies are only ever sent over HTTPS, even if a request arrives
 // over plain HTTP before the HTTPS redirect. Development keeps SameAsRequest so tests and http://localhost work.
 var cookieSecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = cookieSecurePolicy);
+// SuppressXFrameOptionsHeader: antiforgery would add "X-Frame-Options: SAMEORIGIN" to every page with a form, and
+// SecurityHeadersMiddleware only adds its stricter DENY where no value is set yet, so form pages were SAMEORIGIN (SF-20).
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.SuppressXFrameOptionsHeader = true;
+});
+// No "Server: Kestrel" header, which names the server software to an attacker (SF-19).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -94,17 +111,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Events.OnValidatePrincipal = StaffCookieValidator.ValidateAsync;
         options.Events.OnRedirectToAccessDenied = AccessDeniedResponder.RespondAsync;
     });
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(AuthorizationPolicies.BranchManagerOnly, policy => policy.RequireRole("BranchManager"));
-    options.AddPolicy(AuthorizationPolicies.SameBranchOnly, policy => policy.RequireAuthenticatedUser().AddRequirements(new SameBranchRequirement()));
-});
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AuthorizationPolicies.BranchManagerOnly, policy => policy.RequireRole("BranchManager"))
+    .AddPolicy(AuthorizationPolicies.SameBranchOnly, policy => policy.RequireAuthenticatedUser().AddRequirements(new SameBranchRequirement()));
 builder.Services.AddSingleton<IAuthorizationHandler, SameBranchAuthorizationHandler>();
 
 // Local runtime folder for the data-protection key ring only; business data and the audit trail are in SQL Server.
 var configuredDataDirectory = builder.Configuration["ApexPost:DataDirectory"] ?? "App_Data";
 var dataDirectory = Path.IsPathRooted(configuredDataDirectory) ? configuredDataDirectory : Path.Combine(builder.Environment.ContentRootPath, configuredDataDirectory);
-builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "data-protection-keys")));
+// The keys sign the sign-in cookie and the antiforgery tokens: whoever can read them can forge a session. On Windows
+// they are encrypted at rest with DPAPI for the account the app runs as. On other systems the folder must be
+// protected by its permissions; a production host there would add a certificate or a key vault (SECURITY-FINDINGS.md).
+var dataProtection = builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "data-protection-keys")));
+if (OperatingSystem.IsWindows()) dataProtection.ProtectKeysWithDpapi();
 
 // SQL Server is the system of record. The connection string comes from user-secrets in Development
 // (dotnet user-secrets set "ConnectionStrings:ApexPostDb" "...") and from deployment configuration elsewhere.
@@ -200,8 +219,8 @@ builder.Services.AddScoped<BranchManagementService>();
 builder.Services.AddScoped<ReferenceDataLookup>();
 
 var app = builder.Build();
-app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseMiddleware<RequestLoggingMiddleware>();
+// First: the correlation ID, then one structured event per request (replaces the Week 3 RequestLoggingMiddleware).
+app.UseApexPostRequestLogging();
 app.UseMiddleware<ProblemDetailsExceptionMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
@@ -215,10 +234,9 @@ app.UseRateLimiter();
 app.UseMiddleware<IntegrationApiKeyMiddleware>();
 app.UseMiddleware<IpAllowlistMiddleware>();
 app.UseAuthentication();
+app.UseApexPostLogUser();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
-app.Run();
-
-public partial class Program;
+await app.RunAsync();

@@ -4,6 +4,7 @@ using ApexPost.Application.Auditing;
 using ApexPost.Web.Middleware;
 using ApexPost.Web.Security;
 using Microsoft.AspNetCore.Mvc.Filters;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Filters;
 
@@ -72,7 +73,7 @@ public sealed class AuditResourceFilter(IAuditStore auditStore, TimeProvider clo
             ? ClientClosedRequest
             : ExceptionProblemMapping.Map(exception)?.Status ?? StatusCodes.Status500InternalServerError;
 
-    private static IReadOnlyDictionary<string, string> GetSafeRouteValues(FilterContext context) =>
+    private static Dictionary<string, string> GetSafeRouteValues(FilterContext context) =>
         context.RouteData.Values
             .Where(pair => SafeRouteKeys.Contains(pair.Key) && pair.Value is not null)
             .ToDictionary(pair => pair.Key, pair => Limit(pair.Value!.ToString()), StringComparer.OrdinalIgnoreCase);

@@ -1,0 +1,2761 @@
+[
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:57:52 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:52 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "57e090eba60bc7078e1e2951611ef006"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:27:53.0440697+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:57:53 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:52 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "35bdfd009bbd38a520b34a65c3331414"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:27:53.1244973+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:57:53 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24303127\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:55 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24303127",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "8c2e30bea02618281e2338ac5c487760"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24303127\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "CK-01",
+        "time":  "Mon Dec 14 21:57:56 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7249/login",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7249",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  "",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CK-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:55 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  ".AspNetCore.Antiforgery.N8t0iYUYI7g=\u003credacted\u003e; path=/; samesite=strict; httponly",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "no-referrer",
+                                         "Content-Security-Policy":  "frame-ancestors \u0027self\u0027",
+                                         "Blazor-Enhanced-Nav":  "allow",
+                                         "X-Correlation-Id":  "5d72c48b3b33242a1156c8839b19f7d6"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003cmeta charset=\"utf-8\"\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\r\n    \u003cbase href=\"/\"\u003e\r\n    \r\n    \u003clink rel=\"stylesheet\" href=\"lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"app.3svta2qmri.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"ApexPost.Admin.619m2obg8y.styles.css\" /\u003e\r\n    \u003cscript type=\"importmap\"\u003e{\r\n  \"imports\": {\r\n    \"./Components/Layout/ReconnectModal.razor.js\": \"./Components/Layout/ReconnectModal.abdmv1u4y3.razor.js\",\r\n    \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.razor.js\": \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.eu7w3d5g1a.razor.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.00la63ml21.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.rjdcloqhyr.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.j1ysqm8v3j.lib.module.js\",\r\n    \"./_framework/blazor.server.js\": \"./_framework/blazor.server.0syq2vmvi6.js\",\r\n    \"./_framework/blazor.web.js\": \"./_framework/blazor.web.69gtqladhm.js\"\r\n  }\r\n}\u003c/script\u003e\r\n    \u003clink rel=\"icon\" type=\"image/png\" href=\"favicon.png\"\u003e\r\n    \u003ctitle\u003eSign in · ApexPost admin\u003c/title\u003e\u003c/head\u003e\r\n\r\n\u003cbody\u003e\u003cdiv class=\"page\" b-4yuothsuxh\u003e\u003cdiv class=\"sidebar\" b-4yuothsuxh\u003e\u003cdiv class=\"top-row ps-3 navbar navbar-dark\" b-0om7q71cnh\u003e\u003cdiv class=\"container-fluid\" b-0om7q71cnh\u003e\u003ca class=\"navbar-brand\" href b-0om7q71cnh\u003eApexPost admin\u003c/a\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n\u003cinput type=\"checkbox\" title=\"Navigation menu\" class=\"navbar-toggler\" b-0om7q71cnh\u003e\r\n\r\n\u003cdiv class=\"nav-scrollable\" onclick=\"document.querySelector(\u0026#x27;.navbar-toggler\u0026#x27;).click()\" b-0om7q71cnh\u003e\u003cnav class=\"nav flex-column\" b-0om7q71cnh\u003e\u003c/nav\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n    \u003cmain b-4y ... (cut, 4930 characters)"
+                     }
+    },
+    {
+        "test":  "CK-01",
+        "time":  "Mon Dec 14 21:57:56 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7249/login",
+        "status":  "302",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "POST /login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7249",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/x-www-form-urlencoded",
+                                        "Cookie":  ".AspNetCore.Antiforgery.N8t0iYUYI7g=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CK-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "263"
+                                    },
+                        "Body":  "_handler=login\u0026__RequestVerificationToken=\u003credacted\u003e\u0026Input.UserName=live.admin\u0026Input.Password=\u003credacted\u003e"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:56 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache,no-store",
+                                         "Expires":  "Thu, 01 Jan 1970 00:00:00 GMT",
+                                         "Location":  "https://localhost:7249/",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  "__Host-apexpost-admin=\u003credacted\u003e; path=/; secure; samesite=strict; httponly",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "no-referrer",
+                                         "Content-Security-Policy":  "frame-ancestors \u0027self\u0027",
+                                         "Blazor-Enhanced-Nav":  "allow",
+                                         "X-Correlation-Id":  "ba5d88b80d4b604ceb683764c3100ea6"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003cmeta charset=\"utf-8\"\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\r\n    \u003cbase href=\"/\"\u003e\r\n    \r\n    \u003clink rel=\"stylesheet\" href=\"lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"app.3svta2qmri.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"ApexPost.Admin.619m2obg8y.styles.css\" /\u003e\r\n    \u003cscript type=\"importmap\"\u003e{\r\n  \"imports\": {\r\n    \"./Components/Layout/ReconnectModal.razor.js\": \"./Components/Layout/ReconnectModal.abdmv1u4y3.razor.js\",\r\n    \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.razor.js\": \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.eu7w3d5g1a.razor.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.00la63ml21.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.rjdcloqhyr.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.j1ysqm8v3j.lib.module.js\",\r\n    \"./_framework/blazor.server.js\": \"./_framework/blazor.server.0syq2vmvi6.js\",\r\n    \"./_framework/blazor.web.js\": \"./_framework/blazor.web.69gtqladhm.js\"\r\n  }\r\n}\u003c/script\u003e\r\n    \u003clink rel=\"icon\" type=\"image/png\" href=\"favicon.png\"\u003e\r\n    \u003ctitle\u003eSign in · ApexPost admin\u003c/title\u003e\u003c/head\u003e\r\n\r\n\u003cbody\u003e\u003cdiv class=\"page\" b-4yuothsuxh\u003e\u003cdiv class=\"sidebar\" b-4yuothsuxh\u003e\u003cdiv class=\"top-row ps-3 navbar navbar-dark\" b-0om7q71cnh\u003e\u003cdiv class=\"container-fluid\" b-0om7q71cnh\u003e\u003ca class=\"navbar-brand\" href b-0om7q71cnh\u003eApexPost admin\u003c/a\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n\u003cinput type=\"checkbox\" title=\"Navigation menu\" class=\"navbar-toggler\" b-0om7q71cnh\u003e\r\n\r\n\u003cdiv class=\"nav-scrollable\" onclick=\"document.querySelector(\u0026#x27;.navbar-toggler\u0026#x27;).click()\" b-0om7q71cnh\u003e\u003cnav class=\"nav flex-column\" b-0om7q71cnh\u003e\u003c/nav\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n    \u003cmain b-4y ... (cut, 4968 characters)"
+                     }
+    },
+    {
+        "test":  "XSS-02",
+        "time":  "Mon Dec 14 21:57:56 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7249/shipments/APX-24303127",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /shipments/APX-24303127 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7249",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.N8t0iYUYI7g=\u003credacted\u003e; __Host-apexpost-admin=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "XSS-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:56 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store, max-age=0",
+                                         "Pragma":  "no-cache",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "no-referrer",
+                                         "Content-Security-Policy":  "frame-ancestors \u0027self\u0027",
+                                         "Blazor-Enhanced-Nav":  "allow",
+                                         "X-Correlation-Id":  "a2fc3dbfa5b169875b35db4dec620fb6"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003cmeta charset=\"utf-8\"\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\r\n    \u003cbase href=\"/\"\u003e\r\n    \r\n    \u003clink rel=\"stylesheet\" href=\"lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"app.3svta2qmri.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"ApexPost.Admin.619m2obg8y.styles.css\" /\u003e\r\n    \u003cscript type=\"importmap\"\u003e{\r\n  \"imports\": {\r\n    \"./Components/Layout/ReconnectModal.razor.js\": \"./Components/Layout/ReconnectModal.abdmv1u4y3.razor.js\",\r\n    \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.razor.js\": \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.eu7w3d5g1a.razor.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.00la63ml21.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.rjdcloqhyr.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.j1ysqm8v3j.lib.module.js\",\r\n    \"./_framework/blazor.server.js\": \"./_framework/blazor.server.0syq2vmvi6.js\",\r\n    \"./_framework/blazor.web.js\": \"./_framework/blazor.web.69gtqladhm.js\"\r\n  }\r\n}\u003c/script\u003e\r\n    \u003clink rel=\"icon\" type=\"image/png\" href=\"favicon.png\"\u003e\r\n    \u003ctitle\u003eAPX-24303127 · ApexPost admin\u003c/title\u003e\u003c/head\u003e\r\n\r\n\u003cbody\u003e\u003cdiv class=\"page\" b-4yuothsuxh\u003e\u003cdiv class=\"sidebar\" b-4yuothsuxh\u003e\u003cdiv class=\"top-row ps-3 navbar navbar-dark\" b-0om7q71cnh\u003e\u003cdiv class=\"container-fluid\" b-0om7q71cnh\u003e\u003ca class=\"navbar-brand\" href b-0om7q71cnh\u003eApexPost admin\u003c/a\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n\u003cinput type=\"checkbox\" title=\"Navigation menu\" class=\"navbar-toggler\" b-0om7q71cnh\u003e\r\n\r\n\u003cdiv class=\"nav-scrollable\" onclick=\"document.querySelector(\u0026#x27;.navbar-toggler\u0026#x27;).click()\" b-0om7q71cnh\u003e\u003cnav class=\"nav flex-column\" b-0om7q71cnh\u003e\u003cdiv class=\"nav-item px-3\" b-0o ... (cut, 7172 characters)"
+                     }
+    },
+    {
+        "test":  "CSRF-01",
+        "time":  "Mon Dec 14 21:57:57 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7249/logout",
+        "status":  "400",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /logout HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7249",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.N8t0iYUYI7g=\u003credacted\u003e; __Host-apexpost-admin=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CSRF-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "0"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 400 Bad Request",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:56 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "no-referrer",
+                                         "X-Correlation-Id":  "31bd41038286bd6421b14b8b67356173"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"The sign-out form has expired.\",\"status\":400,\"detail\":\"Reload the page and sign out again.\"}"
+                     }
+    },
+    {
+        "test":  "CK-02",
+        "time":  "Mon Dec 14 21:57:57 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Account/Login",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /Account/Login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  "",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CK-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:27:58 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; path=/; secure; samesite=strict; httponly",
+                                         "X-Frame-Options":  "SAMEORIGIN",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "4061a3ddc7bff7638c17ba859fb235d6"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\r\n\u003chead\u003e\r\n    \u003cmeta charset=\"utf-8\" /\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /\u003e\r\n    \u003cmeta name=\"theme-color\" content=\"#141414\" /\u003e\r\n    \u003ctitle\u003eLogin - ApexPost Logistics\u003c/title\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/lib/bootstrap/dist/css/bootstrap.min.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/css/site.css?v=EE2s9wtRKSvyTc5cJiN7alD_8C4IRaQwTzVEz_676sM\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/ApexPost.Web.styles.css?v=zCkXJkIG_LWQwyU605_eILp2ZWrcqnk3LCNK98Y4ebw\" /\u003e\r\n\u003c/head\u003e\r\n\u003cbody class=\"app-public\"\u003e\r\n    \u003ca b-fnwhxxlym7 class=\"skip-link\" href=\"#main-content\"\u003eSkip to main content\u003c/a\u003e\r\n    \u003csvg xmlns=\"http://www.w3.org/2000/svg\" class=\"d-none\" aria-hidden=\"true\" focusable=\"false\"\u003e\r\n    \u003csymbol id=\"i-home\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 11 12 3l9 8\" /\u003e\u003cpath d=\"M5 10v10h5v-6h4v6h5V10\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-dashboard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003crect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-box\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\" /\u003e\u003cpath d=\"M3 7.5 12 12l9-4.5\" /\u003e\u003cpath d=\"M12 12v9\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-basket\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 9h18l-2 11H5z\" /\u003e\u003cpath d=\"M8 9l3-6\" /\u003e\u003cpath d=\"M16 9l-3-6\" /\u003e\u003cpath d=\"M9 13v4\" /\u003e\u003cpath d=\"M15 13v4\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke ... (cut, 9031 characters)"
+                     }
+    },
+    {
+        "test":  "CK-02",
+        "time":  "Mon Dec 14 21:57:58 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7163/Account/Login",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "POST /Account/Login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/x-www-form-urlencoded",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CK-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "238"
+                                    },
+                        "Body":  "StaffId=STF-CLERK-01-A\u0026Password=\u003credacted\u003e\u0026__RequestVerificationToken=\u003credacted\u003e"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:27:59 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache,no-store",
+                                         "Expires":  "Thu, 01 Jan 1970 00:00:00 GMT",
+                                         "Location":  "/Branch/Dashboard",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  "ApexPost.Auth=\u003credacted\u003e; path=/; secure; samesite=strict; httponly",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "e9fdc0bf70e4a10f458b9dcb713318bb"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "WIDOR-01",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Branch/Dashboard?branchCode=BR-SOUTH",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /Branch/Dashboard?branchCode=BR-SOUTH HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "WIDOR-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:27:59 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FBranch%2FDashboard%3FbranchCode%3DBR-SOUTH",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "7768dc4d0a3f0d7e1e36fa8fc087e4b0"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "WIDOR-02",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Shipping/Label/SHP-0003",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /Shipping/Label/SHP-0003 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "WIDOR-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FShipping%2FLabel%2FSHP-0003",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "d883e6ecc7420dcce10d87859ef14487"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "WIDOR-03",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Shipping/Label/SHP-0001",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /Shipping/Label/SHP-0001 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "WIDOR-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  ".AspNetCore.Mvc.CookieTempDataProvider=\u003credacted\u003e; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=lax; httponly",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "791e628c5e4cac9ba95decd66cac259d"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\r\n\u003chead\u003e\r\n    \u003cmeta charset=\"utf-8\" /\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /\u003e\r\n    \u003cmeta name=\"theme-color\" content=\"#141414\" /\u003e\r\n    \u003ctitle\u003eShipping label preview - ApexPost Logistics\u003c/title\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/lib/bootstrap/dist/css/bootstrap.min.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/css/site.css?v=EE2s9wtRKSvyTc5cJiN7alD_8C4IRaQwTzVEz_676sM\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/ApexPost.Web.styles.css?v=zCkXJkIG_LWQwyU605_eILp2ZWrcqnk3LCNK98Y4ebw\" /\u003e\r\n\u003c/head\u003e\r\n\u003cbody class=\"app-signed-in\"\u003e\r\n    \u003ca b-fnwhxxlym7 class=\"skip-link\" href=\"#main-content\"\u003eSkip to main content\u003c/a\u003e\r\n    \u003csvg xmlns=\"http://www.w3.org/2000/svg\" class=\"d-none\" aria-hidden=\"true\" focusable=\"false\"\u003e\r\n    \u003csymbol id=\"i-home\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 11 12 3l9 8\" /\u003e\u003cpath d=\"M5 10v10h5v-6h4v6h5V10\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-dashboard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003crect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-box\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\" /\u003e\u003cpath d=\"M3 7.5 12 12l9-4.5\" /\u003e\u003cpath d=\"M12 12v9\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-basket\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 9h18l-2 11H5z\" /\u003e\u003cpath d=\"M8 9l3-6\" /\u003e\u003cpath d=\"M16 9l-3-6\" /\u003e\u003cpath d=\"M9 13v4\" /\u003e\u003cpath d=\"M15 13v4\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\" ... (cut, 13072 characters)"
+                     }
+    },
+    {
+        "test":  "WIDOR-04",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/MoneyOrders/Verify/MO-0002",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /MoneyOrders/Verify/MO-0002 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "WIDOR-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FMoneyOrders%2FVerify%2FMO-0002",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "6551b5a13b010e0c9d898904194ecfa5"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "WIDOR-05",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/StaffAdmin",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /StaffAdmin HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "WIDOR-05",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FStaffAdmin",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "82e73a036d2c8b843162591398969c0d"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "XSS-03",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Catalogue?branchCode=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+        "status":  "302",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /Catalogue?branchCode=%3Cscript%3Ealert(1)%3C%2Fscript%3E HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "XSS-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 302 Found",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FCatalogue%3FbranchCode%3D%253Cscript%253Ealert(1)%253C%252Fscript%253E",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "48aa059763dd82b01b9c38789d36fb42"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "CSRF-02",
+        "time":  "Mon Dec 14 21:58:00 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7163/Account/Logout",
+        "status":  "400",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "POST /Account/Logout HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; ApexPost.Auth=\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "CSRF-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "0"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 400 Bad Request",
+                         "Headers":  {
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Content-Length":  "0",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "f506217cd31d61f4ad117935563dc3f5"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "822bd9c6c489bae0849d78a110689b2b"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:01.3184699+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "3b8fd3810372cb71c674825121e2dadb"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:01.3668867+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24301369\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24301369",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "f9b8a6da5590e2cc7987c6683c8e3e8f"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24301369\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "PART-01",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/partner/shipments/APX-24301369",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/partner/shipments/APX-24301369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "PART-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "ApiKey header=\"X-Api-Key\"",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "88c4e3001c14076b2956a63943c70310"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"A partner API key is required.\",\"status\":401,\"detail\":\"Send your partner API key in the X-Api-Key header.\",\"instance\":\"GET /api/v2/partner/shipments/APX-24301369\",\"traceId\":\"00-88c4e3001c14076b2956a63943c70310-c8c9e6de3b7e379a-03\"}"
+                     }
+    },
+    {
+        "test":  "PART-02",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/partner/shipments/APX-24301369",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/partner/shipments/APX-24301369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Api-Key":  "\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "PART-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "ApiKey header=\"X-Api-Key\"",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "bd24e054a08e1ee35f074f2800e617ef"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"A partner API key is required.\",\"status\":401,\"detail\":\"The API key in the X-Api-Key header is not valid. Check it with ApexPost partner support.\",\"instance\":\"GET /api/v2/partner/shipments/APX-24301369\",\"traceId\":\"00-bd24e054a08e1ee35f074f2800e617ef-69888a9ed7f8f9aa-03\"}"
+                     }
+    },
+    {
+        "test":  "PART-03",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/partner/shipments/APX-24301369",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/partner/shipments/APX-24301369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "PART-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "ApiKey header=\"X-Api-Key\"",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "590656235432cdaef3d4157f4a4c7df3"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"A partner API key is required.\",\"status\":401,\"detail\":\"Send your partner API key in the X-Api-Key header.\",\"instance\":\"GET /api/v2/partner/shipments/APX-24301369\",\"traceId\":\"00-590656235432cdaef3d4157f4a4c7df3-d4714ae6df14abb4-03\"}"
+                     }
+    },
+    {
+        "test":  "PART-04",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/partner/shipments/APX-24301369",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/partner/shipments/APX-24301369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Api-Key":  "\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "PART-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "afaedb96c3a1d4fdb844d788f1723e3c"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24301369\",\"status\":\"Created\",\"city\":\"Portside\",\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "PART-05",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24301369",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments/APX-24301369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Api-Key":  "\u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "PART-05",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:00 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer",
+                                         "X-Correlation-Id":  "207dde0f0d551827c54d2b869fcb3b19"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"Send an access token in the Authorization header: Authorization: Bearer \u003ctoken\u003e.\",\"instance\":\"GET /api/v2/shipments/APX-24301369\",\"traceId\":\"00-207dde0f0d551827c54d2b869fcb3b19-540b2ab09d4118a0-03\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "e587347b32e225c5d138d8ee3b478f31"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:01.9546184+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:01 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "a93758192c1d83a7d78187bd3b58602d"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:01.9980067+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24302000\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24302000",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "b4b4163c94b58e36351a21701ee753f5"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24302000\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "AUTHZ-01",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTHZ-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "136"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24399999\",\"recipientName\":\"X\",\"recipientPhone\":\"+44 20 7946 0000\",\"recipientAddress\":\"Y\",\"city\":\"Z\",\"weightKg\":1}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "2c48cecd1a6985a4b946ecc9ee59b5ed"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"This action needs the Admin role, which the access token does not have.\",\"instance\":\"POST /api/v2/shipments\",\"traceId\":\"00-2c48cecd1a6985a4b946ecc9ee59b5ed-e7b57c94866d543b-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTHZ-02",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "DELETE",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "DELETE /api/v2/shipments/APX-24302000 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTHZ-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "0d2e75659b7ff66fec8944ded7069f91"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"This action needs the Admin role, which the access token does not have.\",\"instance\":\"DELETE /api/v2/shipments/APX-24302000\",\"traceId\":\"00-0d2e75659b7ff66fec8944ded7069f91-b717aa503e14d091-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTHZ-03",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "PATCH",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/status",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "PATCH /api/v2/shipments/APX-24302000/status HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTHZ-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "22"
+                                    },
+                        "Body":  "{\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "4b3b97d0ffe56882fa8beabf60229e9b"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"This action needs the Courier role, which the access token does not have.\",\"instance\":\"PATCH /api/v2/shipments/APX-24302000/status\",\"traceId\":\"00-4b3b97d0ffe56882fa8beabf60229e9b-252362d804d7b0ae-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTHZ-04",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTHZ-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "179"
+                                    },
+                        "Body":  "{\"scans\":[{\"scanId\":\"scan::88fd9968-ae73-4090-825d-173ba8b7d098\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"CR-1042\",\"scannedAtUtc\":\"2026-12-14T16:28:02.157Z\"}]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "05c9fce1e8eab7ad69f820ced506f090"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"This action needs the Courier role, which the access token does not have.\",\"instance\":\"POST /api/v2/shipments/APX-24302000/scans\",\"traceId\":\"00-05c9fce1e8eab7ad69f820ced506f090-d3d95ff62d2f1496-03\"}"
+                     }
+    },
+    {
+        "test":  "IDOR-01",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "IDOR-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "179"
+                                    },
+                        "Body":  "{\"scans\":[{\"scanId\":\"scan::0d85a6eb-92b8-4ea1-a0b2-c890d6d7c6fc\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"CR-2077\",\"scannedAtUtc\":\"2026-12-14T16:28:02.182Z\"}]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "e59c3816f77ba6aca5709b467ebfdd57"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"A courier can upload scans only under their own courierId, CR-1042. This upload has scans under CR-2077.\",\"instance\":\"POST /api/v2/shipments/APX-24302000/scans\",\"traceId\":\"00-e59c3816f77ba6aca5709b467ebfdd57-ede3f9a294e5364b-03\"}"
+                     }
+    },
+    {
+        "test":  "IDOR-01",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "IDOR-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "bb9e5628d6d5795c27f3c2d3a31beae1"
+                                     },
+                         "Body":  "[]"
+                     }
+    },
+    {
+        "test":  "IDOR-02",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "IDOR-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "179"
+                                    },
+                        "Body":  "{\"scans\":[{\"scanId\":\"scan::d1aaa799-ba6f-4256-9cc1-48db59f62e2d\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"cr-1042\",\"scannedAtUtc\":\"2026-12-14T16:28:02.290Z\"}]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "15c29ec67d1035b117cd604931902c42"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"A courier can upload scans only under their own courierId, CR-1042. This upload has scans under cr-1042.\",\"instance\":\"POST /api/v2/shipments/APX-24302000/scans\",\"traceId\":\"00-15c29ec67d1035b117cd604931902c42-c8a0c296fb5fe003-03\"}"
+                     }
+    },
+    {
+        "test":  "IDOR-03",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "IDOR-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "179"
+                                    },
+                        "Body":  "{\"scans\":[{\"scanId\":\"scan::39250135-8bd4-4563-8cd5-d799a58178fd\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"CR-1042\",\"scannedAtUtc\":\"2026-12-14T16:28:02.323Z\"}]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "1ecd66a65732d7dc66505f7d75200b48"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"The access token has no courierId claim, so it cannot upload scans.\",\"instance\":\"POST /api/v2/shipments/APX-24302000/scans\",\"traceId\":\"00-1ecd66a65732d7dc66505f7d75200b48-4ee5dfb516407150-03\"}"
+                     }
+    },
+    {
+        "test":  "IDOR-04",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302000/scans",
+        "status":  "403",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments/APX-24302000/scans HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "IDOR-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "347"
+                                    },
+                        "Body":  "{\"scans\":[{\"scanId\":\"scan::34fb2a2f-95ba-4ee6-ac90-edf5fc190e77\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"CR-1042\",\"scannedAtUtc\":\"2026-12-14T16:28:02.356Z\"},{\"scanId\":\"scan::358f95eb-f991-43df-a5ec-a8e2739e713a\",\"scanType\":\"Pickup\",\"location\":\"Portside depot\",\"courierId\":\"CR-2077\",\"scannedAtUtc\":\"2026-12-14T16:28:02.356Z\"}]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 403 Forbidden",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "3a1913913a7b242de199a1ec32f88b3f"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Access is denied.\",\"status\":403,\"detail\":\"A courier can upload scans only under their own courierId, CR-1042. This upload has scans under CR-2077.\",\"instance\":\"POST /api/v2/shipments/APX-24302000/scans\",\"traceId\":\"00-3a1913913a7b242de199a1ec32f88b3f-2a3234c5cb8efdc8-03\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "c1840dfa9dc520ccfa618d26196eb460"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:02.6214377+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "38c781897495e6838d97c21c40363efe"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:02.6518946+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24302654\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24302654",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "8cccaf01c9816d1316d9cc1a231cdafc"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24302654\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "INJ-01",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments?city=%27%20OR%201%3D1--",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments?city=%27%20OR%201%3D1-- HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:01 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "0057436f5e293f41fe91be9a4e643d28"
+                                     },
+                         "Body":  "{\"items\":[],\"page\":1,\"pageSize\":20,\"totalCount\":0,\"totalPages\":0}"
+                     }
+    },
+    {
+        "test":  "INJ-02",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments?city=Portside%27%3B%20WAITFOR%20DELAY%20%270%3A0%3A5%27--",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments?city=Portside%27%3B%20WAITFOR%20DELAY%20%270%3A0%3A5%27-- HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "f79b8c2562673040693fbb2739779c70"
+                                     },
+                         "Body":  "{\"items\":[],\"page\":1,\"pageSize\":20,\"totalCount\":0,\"totalPages\":0}"
+                     }
+    },
+    {
+        "test":  "INJ-03",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24000001\u0027%20OR%20\u00271\u0027%3D\u00271",
+        "status":  "404",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments/APX-24000001\u0027%20OR%20\u00271\u0027%3D\u00271 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 404 Not Found",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "9c6ce28361a32b673f630f7edb91d591"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"instance\":\"GET /api/v2/shipments/APX-24000001\u0027%20OR%20\u00271\u0027=\u00271\",\"traceId\":\"00-9c6ce28361a32b673f630f7edb91d591-65c941ba80d46988-03\"}"
+                     }
+    },
+    {
+        "test":  "INJ-04",
+        "time":  "Mon Dec 14 21:58:02 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments?status=Created%20OR%201%3D1",
+        "status":  "400",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments?status=Created%20OR%201%3D1 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 400 Bad Request",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "303cb96e2ceebaf0fbf7500e5cc56a90"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"instance\":\"GET /api/v2/shipments\",\"errors\":{\"status\":[\"The value \u0027Created OR 1=1\u0027 is not valid for status.\"]},\"traceId\":\"00-303cb96e2ceebaf0fbf7500e5cc56a90-22831ca1fa49ad23-03\"}"
+                     }
+    },
+    {
+        "test":  "INJ-05",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24302654",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments/APX-24302654 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-05",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "b296930230442e1eb6461f82a0f47fdc"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24302654\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "INJ-06",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "400",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-06",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "47"
+                                    },
+                        "Body":  "{\"trackingNumber\": \"APX-24399998\", \"weightKg\": "
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 400 Bad Request",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "883507453f6702a6794ef90809c4d270"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"instance\":\"POST /api/v2/shipments\",\"errors\":{\"$.weightKg\":[\"The input was not valid.\"]},\"traceId\":\"00-883507453f6702a6794ef90809c4d270-ceb5b9134f64ff18-03\"}"
+                     }
+    },
+    {
+        "test":  "INJ-07",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "400",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "INJ-07",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "5136"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24399997\",\"recipientName\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA ... (cut, 5136 characters)"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 400 Bad Request",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "6304e0f541cf5d7bf0e6e098afee6b8c"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"instance\":\"POST /api/v2/shipments\",\"errors\":{\"weightKg\":[\"weightKg must be between 0.1 and 70 kg.\"],\"recipientName\":[\"The field recipientName must be a string with a maximum length of 100.\"]},\"traceId\":\"00-6304e0f541cf5d7bf0e6e098afee6b8c-4fa32cae5ee273d5-03\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "8ebc068867c8d9ad8395c75b90b4cb28"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:03.3203914+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "7e8b4564f9338316f79a96154eb4dda1"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:03.3675284+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24303369\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24303369",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "72040d3248b54f2e5052971dcf5e3092"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24303369\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "HDR-01",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments/APX-24303369",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments/APX-24303369 HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "HDR-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "18cdc8139c50079088749bac6324b7d8"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24303369\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "HDR-05",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "OPTIONS",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "OPTIONS /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Origin":  "https://evil.example",
+                                        "Access-Control-Request-Method":  "GET",
+                                        "Access-Control-Request-Headers":  "authorization",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "HDR-05",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer",
+                                         "X-Correlation-Id":  "6d20d8bc4a654277aa243fac8f85f0b8"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"Send an access token in the Authorization header: Authorization: Bearer \u003ctoken\u003e.\",\"instance\":\"OPTIONS /api/v2/shipments\",\"traceId\":\"00-6d20d8bc4a654277aa243fac8f85f0b8-6df1caf4914559ab-03\"}"
+                     }
+    },
+    {
+        "test":  "HDR-06",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7249/login",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7249",
+                                        "connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "HDR-06",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:02 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  ".AspNetCore.Antiforgery.N8t0iYUYI7g=\u003credacted\u003e; path=/; samesite=strict; httponly",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "X-Frame-Options":  "DENY",
+                                         "Referrer-Policy":  "no-referrer",
+                                         "Content-Security-Policy":  "frame-ancestors \u0027self\u0027",
+                                         "Blazor-Enhanced-Nav":  "allow",
+                                         "X-Correlation-Id":  "5839666d6b7f85a6a95bc41832ef5bcf"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003cmeta charset=\"utf-8\"\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\r\n    \u003cbase href=\"/\"\u003e\r\n    \r\n    \u003clink rel=\"stylesheet\" href=\"lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"app.3svta2qmri.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"ApexPost.Admin.619m2obg8y.styles.css\" /\u003e\r\n    \u003cscript type=\"importmap\"\u003e{\r\n  \"imports\": {\r\n    \"./Components/Layout/ReconnectModal.razor.js\": \"./Components/Layout/ReconnectModal.abdmv1u4y3.razor.js\",\r\n    \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.razor.js\": \"./_content/Microsoft.AspNetCore.Components.QuickGrid/QuickGrid.eu7w3d5g1a.razor.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.00la63ml21.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.rjdcloqhyr.js\",\r\n    \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js\": \"./_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.j1ysqm8v3j.lib.module.js\",\r\n    \"./_framework/blazor.server.js\": \"./_framework/blazor.server.0syq2vmvi6.js\",\r\n    \"./_framework/blazor.web.js\": \"./_framework/blazor.web.69gtqladhm.js\"\r\n  }\r\n}\u003c/script\u003e\r\n    \u003clink rel=\"icon\" type=\"image/png\" href=\"favicon.png\"\u003e\r\n    \u003ctitle\u003eSign in · ApexPost admin\u003c/title\u003e\u003c/head\u003e\r\n\r\n\u003cbody\u003e\u003cdiv class=\"page\" b-4yuothsuxh\u003e\u003cdiv class=\"sidebar\" b-4yuothsuxh\u003e\u003cdiv class=\"top-row ps-3 navbar navbar-dark\" b-0om7q71cnh\u003e\u003cdiv class=\"container-fluid\" b-0om7q71cnh\u003e\u003ca class=\"navbar-brand\" href b-0om7q71cnh\u003eApexPost admin\u003c/a\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n\u003cinput type=\"checkbox\" title=\"Navigation menu\" class=\"navbar-toggler\" b-0om7q71cnh\u003e\r\n\r\n\u003cdiv class=\"nav-scrollable\" onclick=\"document.querySelector(\u0026#x27;.navbar-toggler\u0026#x27;).click()\" b-0om7q71cnh\u003e\u003cnav class=\"nav flex-column\" b-0om7q71cnh\u003e\u003c/nav\u003e\u003c/div\u003e\u003c/div\u003e\r\n\r\n    \u003cmain b-4y ... (cut, 4930 characters)"
+                     }
+    },
+    {
+        "test":  "HDR-08",
+        "time":  "Mon Dec 14 21:58:03 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7163/Account/Login",
+        "status":  "200",
+        "mimeType":  "HTML",
+        "request":  {
+                        "FirstLine":  "GET /Account/Login HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7163",
+                                        "connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "HDR-08",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "text/html; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-cache, no-store",
+                                         "Pragma":  "no-cache",
+                                         "Set-Cookie":  ".AspNetCore.Antiforgery.vu_hLueLA8s=\u003credacted\u003e; path=/; secure; samesite=strict; httponly",
+                                         "X-Frame-Options":  "SAMEORIGIN",
+                                         "Content-Security-Policy":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027",
+                                         "X-Content-Type-Options":  "nosniff",
+                                         "Referrer-Policy":  "strict-origin-when-cross-origin",
+                                         "Permissions-Policy":  "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+                                         "Cross-Origin-Opener-Policy":  "same-origin",
+                                         "X-Correlation-Id":  "65768d976dd130039ae6d95adf7b8b89"
+                                     },
+                         "Body":  "\u003c!DOCTYPE html\u003e\r\n\u003chtml lang=\"en\"\u003e\r\n\u003chead\u003e\r\n    \u003cmeta charset=\"utf-8\" /\u003e\r\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /\u003e\r\n    \u003cmeta name=\"theme-color\" content=\"#141414\" /\u003e\r\n    \u003ctitle\u003eLogin - ApexPost Logistics\u003c/title\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/lib/bootstrap/dist/css/bootstrap.min.css\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/css/site.css?v=EE2s9wtRKSvyTc5cJiN7alD_8C4IRaQwTzVEz_676sM\" /\u003e\r\n    \u003clink rel=\"stylesheet\" href=\"/ApexPost.Web.styles.css?v=zCkXJkIG_LWQwyU605_eILp2ZWrcqnk3LCNK98Y4ebw\" /\u003e\r\n\u003c/head\u003e\r\n\u003cbody class=\"app-public\"\u003e\r\n    \u003ca b-fnwhxxlym7 class=\"skip-link\" href=\"#main-content\"\u003eSkip to main content\u003c/a\u003e\r\n    \u003csvg xmlns=\"http://www.w3.org/2000/svg\" class=\"d-none\" aria-hidden=\"true\" focusable=\"false\"\u003e\r\n    \u003csymbol id=\"i-home\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 11 12 3l9 8\" /\u003e\u003cpath d=\"M5 10v10h5v-6h4v6h5V10\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-dashboard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003crect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\u003crect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\" /\u003e\u003crect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-box\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\" /\u003e\u003cpath d=\"M3 7.5 12 12l9-4.5\" /\u003e\u003cpath d=\"M12 12v9\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-basket\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\r\n        \u003cpath d=\"M3 9h18l-2 11H5z\" /\u003e\u003cpath d=\"M8 9l3-6\" /\u003e\u003cpath d=\"M16 9l-3-6\" /\u003e\u003cpath d=\"M9 13v4\" /\u003e\u003cpath d=\"M15 13v4\" /\u003e\r\n    \u003c/symbol\u003e\r\n    \u003csymbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke ... (cut, 9031 characters)"
+                     }
+    },
+    {
+        "test":  "HDR-10",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "http://localhost:5245/api/v2/shipments",
+        "status":  "307",
+        "mimeType":  "",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:5245",
+                                        "Connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "HDR-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/1.1 307 Temporary Redirect",
+                         "Headers":  {
+                                         "Content-Length":  "0",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments",
+                                         "X-Correlation-Id":  "c1668303c8dc360c6fc21b9f274dd81f"
+                                     },
+                         "Body":  ""
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "64"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Courier\"],\"courierId\":\"CR-1042\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "2bebd6b6dc7e7bd96562c1ca7f24663e"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:04.4660486+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/dev/token",
+        "status":  "200",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /dev/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "40"
+                                    },
+                        "Body":  "{\"name\":\"Burp tester\",\"roles\":[\"Admin\"]}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 200 OK",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "X-Correlation-Id":  "a2cd67edfde849f69343e2f17963faec"
+                                     },
+                         "Body":  "{\"accessToken\":\"\u003credacted\u003e\",\"tokenType\":\"Bearer\",\"expiresAtUtc\":\"2026-12-14T17:28:04.5071219+00:00\"}"
+                     }
+    },
+    {
+        "test":  "setup",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "201",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "setup",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "215"
+                                    },
+                        "Body":  "{\"trackingNumber\":\"APX-24304509\",\"recipientName\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"recipientPhone\":\"+44 20 7946 0101\",\"recipientAddress\":\"12 Harbour Road\",\"city\":\"Portside\",\"weightKg\":2.5,\"status\":\"Delivered\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 201 Created",
+                         "Headers":  {
+                                         "Content-Type":  "application/json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Location":  "https://localhost:7245/api/v2/shipments/APX-24304509",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "Api-Deprecated-Versions":  "1.0",
+                                         "X-Correlation-Id":  "e878f3d040834422d7869519fa99b333"
+                                     },
+                         "Body":  "{\"trackingNumber\":\"APX-24304509\",\"status\":\"Created\",\"weightKg\":2.5,\"recipient\":{\"name\":\"Ama \u003cscript\u003ealert(1)\u003c/script\u003e Mensah\",\"phone\":\"+44 20 7946 0101\",\"address\":\"12 Harbour Road\",\"city\":\"Portside\"},\"latestScan\":null}"
+                     }
+    },
+    {
+        "test":  "AUTH-01",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-01",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer",
+                                         "X-Correlation-Id":  "5dab2a6c05a205b70a6bf6f6025178e9"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"Send an access token in the Authorization header: Authorization: Bearer \u003ctoken\u003e.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-5dab2a6c05a205b70a6bf6f6025178e9-6023d0aaff793520-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-02",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-02",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token expired\"",
+                                         "X-Correlation-Id":  "670f7a76dc1e74ddc5473417c0789c0e"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token has expired. Sign in again to get a new one.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-670f7a76dc1e74ddc5473417c0789c0e-258084bb005e0f19-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-03",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-03",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "2"
+                                    },
+                        "Body":  "{}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token is not valid\"",
+                                         "X-Correlation-Id":  "ff24eeac0e0b4a1661b48ead9d25533b"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token is not valid for this API.\",\"instance\":\"POST /api/v2/shipments\",\"traceId\":\"00-ff24eeac0e0b4a1661b48ead9d25533b-7d8b3737ecd2c325-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-04",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-04",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token is not valid\"",
+                                         "X-Correlation-Id":  "8d67d1e3ed3fbac72e8d9bba7f7b4908"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token is not valid for this API.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-8d67d1e3ed3fbac72e8d9bba7f7b4908-76f4c22eb85e2147-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-05",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-05",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:03 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token is not valid\"",
+                                         "X-Correlation-Id":  "af0cd57222d70129de8a16a1660bdf81"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token is not valid for this API.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-af0cd57222d70129de8a16a1660bdf81-79aef594a3ca16e1-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-06",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-06",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:04 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token is not valid\"",
+                                         "X-Correlation-Id":  "0b6e267d9c8b3ff4a75f3b3beb89c656"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token is not valid for this API.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-0b6e267d9c8b3ff4a75f3b3beb89c656-892885c3b9095a74-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-07",
+        "time":  "Mon Dec 14 21:58:04 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Authorization":  "Bearer \u003credacted\u003e",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-07",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:04 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer error=\"invalid_token\", error_description=\"The token is not valid\"",
+                                         "X-Correlation-Id":  "88c970ea516c8c92f404fd1bcf491c5a"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"The access token is not valid for this API.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-88c970ea516c8c92f404fd1bcf491c5a-3108c167bac1f49a-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-08",
+        "time":  "Mon Dec 14 21:58:05 IST 2026",
+        "method":  "GET",
+        "url":  "https://localhost:7245/api/v2/shipments?access_token=\u003credacted\u003e",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "GET /api/v2/shipments?access_token=\u003credacted\u003e HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-08",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br"
+                                    },
+                        "Body":  ""
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:04 GMT",
+                                         "Server":  "Kestrel",
+                                         "Www-Authenticate":  "Bearer",
+                                         "X-Correlation-Id":  "7a11a23d9d6c2848a953625bbb74d2f9"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Authentication is required.\",\"status\":401,\"detail\":\"Send an access token in the Authorization header: Authorization: Bearer \u003ctoken\u003e.\",\"instance\":\"GET /api/v2/shipments\",\"traceId\":\"00-7a11a23d9d6c2848a953625bbb74d2f9-2b662e686e350416-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-09",
+        "time":  "Mon Dec 14 21:58:05 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-09",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "59"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:04 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-store",
+                                         "Pragma":  "no-cache",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "be9e592040cc916cdd356282e84e0432"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Sign-in failed.\",\"status\":401,\"detail\":\"The user name or password is incorrect.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-be9e592040cc916cdd356282e84e0432-a43fd5c1d923a3df-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-09",
+        "time":  "Mon Dec 14 21:58:05 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-09",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "60"
+                                    },
+                        "Body":  "{\"userName\":\"nobody.here\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:05 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-store",
+                                         "Pragma":  "no-cache",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "bd6a691b0ab0598655a08855e71d0a90"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Sign-in failed.\",\"status\":401,\"detail\":\"The user name or password is incorrect.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-bd6a691b0ab0598655a08855e71d0a90-9eb764cc891a00f7-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:06 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:05 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-store",
+                                         "Pragma":  "no-cache",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "e7d6f31f6f9b7a2298d72396dc576b5a"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Sign-in failed.\",\"status\":401,\"detail\":\"The user name or password is incorrect.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-e7d6f31f6f9b7a2298d72396dc576b5a-77e34908348dea36-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:06 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:06 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-store",
+                                         "Pragma":  "no-cache",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "f86dde2f175acc731a65f3b41589bff7"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Sign-in failed.\",\"status\":401,\"detail\":\"The user name or password is incorrect.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-f86dde2f175acc731a65f3b41589bff7-6fe56a67a3454062-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:07 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "401",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 401 Unauthorized",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:06 GMT",
+                                         "Server":  "Kestrel",
+                                         "Cache-Control":  "no-store",
+                                         "Pragma":  "no-cache",
+                                         "Api-Supported-Versions":  "2.0",
+                                         "X-Correlation-Id":  "d98449f708be1b3964fecc84b6003372"
+                                     },
+                         "Body":  "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Sign-in failed.\",\"status\":401,\"detail\":\"The user name or password is incorrect.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-d98449f708be1b3964fecc84b6003372-a95dc01ebf302cde-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:07 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "429",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 429 Too Many Requests",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:06 GMT",
+                                         "Server":  "Kestrel",
+                                         "Retry-After":  "60",
+                                         "X-Correlation-Id":  "28e99e79011d179fd2156e7d8458bd55"
+                                     },
+                         "Body":  "{\"title\":\"Too many sign-in attempts.\",\"status\":429,\"detail\":\"Wait a minute before trying again.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-28e99e79011d179fd2156e7d8458bd55-3a4530b94d5cbcf7-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:07 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "429",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 429 Too Many Requests",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:07 GMT",
+                                         "Server":  "Kestrel",
+                                         "Retry-After":  "60",
+                                         "X-Correlation-Id":  "b3ccf907ef9e19628126676d2463ba7c"
+                                     },
+                         "Body":  "{\"title\":\"Too many sign-in attempts.\",\"status\":429,\"detail\":\"Wait a minute before trying again.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-b3ccf907ef9e19628126676d2463ba7c-682e0268c811d57d-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-10",
+        "time":  "Mon Dec 14 21:58:07 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "429",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-10",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "57"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 429 Too Many Requests",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:07 GMT",
+                                         "Server":  "Kestrel",
+                                         "Retry-After":  "60",
+                                         "X-Correlation-Id":  "c590f2498a1eff9eed97a0479771ca13"
+                                     },
+                         "Body":  "{\"title\":\"Too many sign-in attempts.\",\"status\":429,\"detail\":\"Wait a minute before trying again.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-c590f2498a1eff9eed97a0479771ca13-2c4e00a3f167b154-03\"}"
+                     }
+    },
+    {
+        "test":  "AUTH-11",
+        "time":  "Mon Dec 14 21:58:07 IST 2026",
+        "method":  "POST",
+        "url":  "https://localhost:7245/api/v2/auth/token",
+        "status":  "429",
+        "mimeType":  "JSON",
+        "request":  {
+                        "FirstLine":  "POST /api/v2/auth/token HTTP/1.1",
+                        "Headers":  {
+                                        "host":  "localhost:7245",
+                                        "connection":  "keep-alive",
+                                        "Content-Type":  "application/json",
+                                        "X-Test-Run":  "before",
+                                        "X-Test-Id":  "AUTH-11",
+                                        "accept":  "*/*",
+                                        "accept-language":  "*",
+                                        "sec-fetch-mode":  "cors",
+                                        "user-agent":  "node",
+                                        "Accept-Encoding":  "gzip, deflate, br",
+                                        "Content-Length":  "63"
+                                    },
+                        "Body":  "{\"userName\":\"live.admin\",\"password\":\"\u003credacted\u003e\"}"
+                    },
+        "response":  {
+                         "FirstLine":  "HTTP/2 429 Too Many Requests",
+                         "Headers":  {
+                                         "Content-Type":  "application/problem+json; charset=utf-8",
+                                         "Date":  "Mon, 14 Dec 2026 16:28:07 GMT",
+                                         "Server":  "Kestrel",
+                                         "Retry-After":  "60",
+                                         "X-Correlation-Id":  "16937a15d21a3606e555832de4ee083a"
+                                     },
+                         "Body":  "{\"title\":\"Too many sign-in attempts.\",\"status\":429,\"detail\":\"Wait a minute before trying again.\",\"instance\":\"POST /api/v2/auth/token\",\"traceId\":\"00-16937a15d21a3606e555832de4ee083a-0c2f7ed1d1aebaf8-03\"}"
+                     }
+    }
+]

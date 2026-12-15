@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Middleware;
 

@@ -20,6 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Trace;
 using ApexPost.Web.Middleware;
 using ApexPost.Application.Auditing;
 
@@ -404,6 +405,25 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public async Task An_invalid_stock_adjustment_is_a_400_validation_problem_and_changes_no_stock()
+    {
+        await using var factory = new AuthWebApplicationFactory();
+        await factory.SeedAsync();
+        using var manager = factory.CreateClient();
+        await SignInAsync(manager, "STF-MANAGER-01", AuthWebApplicationFactory.TestPassword);
+
+        // [InvalidModelResponse]: the global validation filter answers before the action runs (QUALITY-REPORT.md, S6967).
+        var response = await AdjustStockAsync(manager, "20000", "");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Delta", body, StringComparison.Ordinal);
+        Assert.Contains("Reason", body, StringComparison.Ordinal);
+        Assert.Equal(100, await factory.GetNorthBranchStockAsync());
+    }
+
+    [Fact]
     public async Task Checkout_post_with_several_retail_lines_redirects_and_reduces_stock()
     {
         await using var factory = new AuthWebApplicationFactory();
@@ -731,6 +751,49 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public async Task A_stored_script_in_a_staff_name_is_shown_as_text_and_the_policy_forbids_inline_script()
+    {
+        // SECURITY-FINDINGS.md, XSS: stored input comes back HTML-encoded (Razor encodes every @ expression), and the
+        // CSP would block an inline script even if a view ever wrote one unencoded.
+        const string payload = "<script>alert('xss')</script><img src=x onerror=alert(1)>";
+        await using var factory = new AuthWebApplicationFactory();
+        await factory.SeedAsync();
+        using var admin = factory.CreateClient();
+        await SignInAsync(admin, "STF-ADMIN-01", AuthWebApplicationFactory.TestPassword);
+        var token = await GetAntiforgeryTokenAsync(admin, "/StaffAdmin/Create");
+        var created = await admin.PostAsync("/StaffAdmin/Create", new FormUrlEncodedContent([
+            new("__RequestVerificationToken", token), new("StaffId", "STF-XSS-01"), new("Name", payload),
+            new("Email", "xss.check@example.test"), new("Role", "0"), new("BranchCode", "BR-NORTH"), new("Password", "xss-check-password") ]));
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, created.StatusCode);
+
+        var list = await admin.GetAsync("/StaffAdmin");
+        var page = await list.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("<script>alert", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<img src=x", page, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;", page, StringComparison.Ordinal);
+        Assert.Contains("script-src 'self'", list.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task On_windows_the_data_protection_keys_are_encrypted_at_rest()
+    {
+        // SECURITY-FINDINGS.md, insecure storage: the key ring signs the sign-in cookie and the antiforgery tokens.
+        // DPAPI is a Windows API; on other systems the folder's permissions protect it (an accepted, documented risk).
+        if (!OperatingSystem.IsWindows()) return;
+        await using var factory = new AuthWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        // The login form's antiforgery token makes the app create its first key.
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/Account/Login")).StatusCode);
+
+        var key = File.ReadAllText(Assert.Single(Directory.GetFiles(Path.Combine(factory.DataDirectory, "data-protection-keys"), "key-*.xml")));
+        Assert.Contains("<encryptedSecret decryptorType=", key, StringComparison.Ordinal);
+        Assert.Contains("DpapiXmlDecryptor", key, StringComparison.Ordinal);
+        Assert.DoesNotContain("unencrypted form", key, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Administrator_can_add_and_close_a_branch()
     {
         await using var factory = new AuthWebApplicationFactory();
@@ -1055,9 +1118,15 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
     public const string TestPassword = "test-only-password";
     private readonly string _dataDirectory = Path.Combine(Path.GetTempPath(), "ApexPost-WebTests", Guid.NewGuid().ToString("N"));
     private readonly TestDatabase _database = new();
-    private readonly TestLoggerProvider _loggerProvider = new();
+    private readonly TestLogSink _logSink = new();
 
-    public IReadOnlyCollection<string> LogMessages => _loggerProvider.Messages;
+    public IReadOnlyCollection<string> LogMessages => _logSink.Messages;
+
+    /// <summary>Every Serilog event the host wrote, after masking, with all its properties.</summary>
+    public IReadOnlyCollection<Serilog.Events.LogEvent> LogEvents => _logSink.Events;
+
+    /// <summary>Every span the host would export over OTLP, after the app's masking processor.</summary>
+    internal ApexPost.TestSupport.ExportedSpans Spans { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -1071,9 +1140,10 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
             ["ApexPost:DemoSeed:Enabled"] = "false",
             ["ApexPost:Performance:WarningThresholdMilliseconds"] = "0"
         }));
-        builder.ConfigureLogging(logging => { logging.ClearProviders(); logging.AddProvider(_loggerProvider); });
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<Serilog.Core.ILogEventSink>(_logSink);
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddInMemoryExporter(Spans));
             services.PostConfigure<IntegrationSecurityOptions>(options => options.AllowedIps = ["127.0.0.1", "::1"]);
             // A lower PBKDF2 work factor keeps the suite fast; production uses the default.
             services.RemoveAll<IPasswordHasher>();
@@ -1084,6 +1154,9 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>, 
     }
 
     public string DatabaseConnectionString => _database.ConnectionString;
+
+    /// <summary>This host's own runtime folder (ApexPost:DataDirectory), which holds the data-protection key ring.</summary>
+    public string DataDirectory => _dataDirectory;
 
     public new HttpClient CreateClient() => base.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
 
@@ -1318,17 +1391,24 @@ public sealed class UnavailableAuditStore : IAuditStore
         Task.FromResult<IReadOnlyList<AuditRecord>>([]);
 }
 
-public sealed class TestLoggerProvider : ILoggerProvider
+/// <summary>
+/// A Serilog sink of the test host (ApexPostLogging reads sinks from the services): every event after masking, as
+/// the real sinks get it, and its message ({Message:l}: text and enum values without quotes, as Microsoft's
+/// formatter writes them).
+/// </summary>
+public sealed class TestLogSink : Serilog.Core.ILogEventSink
 {
+    private static readonly Serilog.Formatting.Display.MessageTemplateTextFormatter LiteralMessage = new("{Message:l}", System.Globalization.CultureInfo.InvariantCulture);
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Serilog.Events.LogEvent> _events = new();
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _messages = new();
     public IReadOnlyCollection<string> Messages => _messages.ToArray();
-    public ILogger CreateLogger(string categoryName) => new TestLogger(_messages);
-    public void Dispose() { }
+    public IReadOnlyCollection<Serilog.Events.LogEvent> Events => _events.ToArray();
 
-    private sealed class TestLogger(System.Collections.Concurrent.ConcurrentQueue<string> messages) : ILogger
+    public void Emit(Serilog.Events.LogEvent logEvent)
     {
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => messages.Enqueue(formatter(state, exception));
+        _events.Enqueue(logEvent);
+        using var writer = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+        LiteralMessage.Format(logEvent, writer);
+        _messages.Enqueue(writer.ToString());
     }
 }

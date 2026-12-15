@@ -10,4 +10,5 @@ internal static class ScanFields
     public const string ScannedAtUtc = "scannedAtUtc";
     public const string Notes = "notes";
     public const string SyncStatus = "syncStatus";
+    public const string SyncedAtUtc = "syncedAtUtc";
 }

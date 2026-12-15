@@ -18,6 +18,12 @@ public interface IScanRepository
     /// <summary>Deletes a scan; returns <see langword="false"/> when there was nothing to delete.</summary>
     bool Delete(ScanId id);
 
+    /// <summary>
+    /// Removes from the device every Synced scan the server took before <paramref name="cutoffUtc"/>, and returns how
+    /// many. The server has them, so the device need not keep their locations and notes (MOBILE-SECURITY.md).
+    /// </summary>
+    int PurgeSyncedBefore(DateTimeOffset cutoffUtc);
+
     /// <summary>Every scan on the device, oldest first.</summary>
     IReadOnlyList<ShipmentScan> ListAll();
 

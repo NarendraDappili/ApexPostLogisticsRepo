@@ -35,6 +35,8 @@ internal static class ScanDocumentMapper
         document.SetString(ScanFields.ScannedAtUtc, FormatTimestamp(scan.ScannedAtUtc));
         document.SetString(ScanFields.Notes, scan.Notes);
         document.SetString(ScanFields.SyncStatus, scan.SyncStatus.ToString());
+        if (scan.SyncedAtUtc is { } syncedAt) document.SetString(ScanFields.SyncedAtUtc, FormatTimestamp(syncedAt));
+        else document.Remove(ScanFields.SyncedAtUtc);
     }
 
     /// <summary>Reads a stored document; a document that is not a valid scan raises <see cref="InvalidDataException"/>.</summary>
@@ -53,7 +55,8 @@ internal static class ScanDocumentMapper
                 RequiredString(documentId, properties, ScanFields.Location),
                 ParseTimestamp(documentId, properties),
                 properties.GetString(ScanFields.Notes),
-                ParseEnum<SyncStatus>(documentId, properties, ScanFields.SyncStatus));
+                ParseEnum<SyncStatus>(documentId, properties, ScanFields.SyncStatus),
+                ParseOptionalTimestamp(documentId, properties, ScanFields.SyncedAtUtc));
         }
         catch (ArgumentException exception)
         {
@@ -70,6 +73,15 @@ internal static class ScanDocumentMapper
         return DateTimeOffset.TryParseExact(text, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var value)
             ? value
             : throw Invalid(documentId, ScanFields.ScannedAtUtc);
+    }
+
+    private static DateTimeOffset? ParseOptionalTimestamp(string documentId, IDictionaryObject properties, string field)
+    {
+        var text = properties.GetString(field);
+        if (text is null) return null;
+        return DateTimeOffset.TryParseExact(text, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var value)
+            ? value
+            : throw Invalid(documentId, field);
     }
 
     private static TEnum ParseEnum<TEnum>(string documentId, IDictionaryObject properties, string field)

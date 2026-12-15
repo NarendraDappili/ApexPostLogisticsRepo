@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Week 6, A2 (SECURITY-FINDINGS.md): every .NET security analyzer rule is on for every project, so a security
+    warning fails CI's zero-warning build (-warnaserror) instead of waiting for a review. The other analyzer
+    categories keep their defaults. Each suppression is local, carries a justification and is listed in
+    SECURITY-FINDINGS.md.
+  -->
+  <PropertyGroup>
+    <AnalysisModeSecurity>All</AnalysisModeSecurity>
+  </PropertyGroup>
+</Project>

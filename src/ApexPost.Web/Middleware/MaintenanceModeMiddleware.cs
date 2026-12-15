@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Middleware;
 
