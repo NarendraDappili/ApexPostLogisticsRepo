@@ -4,6 +4,7 @@ using ApexPost.Courier.Offline.Domain;
 using ApexPost.Courier.Offline.Sync;
 using ApexPost.Courier.Sync;
 using ApexPost.TestSupport;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Trace;
@@ -59,6 +60,29 @@ public sealed class UploadTracingTests : IDisposable
         var exception = Assert.Throws<OptionsValidationException>(() => _app.CreateHost(TextReader.Null, TextWriter.Null, ["--Telemetry:OtlpEndpoint=localhost:4317"]));
 
         Assert.Contains("Telemetry:OtlpEndpoint", exception.Message, StringComparison.Ordinal);
+    }
+
+    // MOBILE-SECURITY.md, SF-23: the spans name tracking numbers, so they leave the device in clear text only to this
+    // machine. Before the fix, a plain http:// address on another host was accepted.
+    [Theory]
+    [InlineData("http://collector.example:4317")]
+    [InlineData("http://192.0.2.10:4318")]
+    public void An_otlp_endpoint_over_plain_http_to_another_machine_stops_the_start_with_its_reason(string endpoint)
+    {
+        var exception = Assert.Throws<OptionsValidationException>(() => _app.CreateHost(TextReader.Null, TextWriter.Null, [$"--Telemetry:OtlpEndpoint={endpoint}"]));
+
+        Assert.Contains("Telemetry:OtlpEndpoint must use https://", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("http://localhost:4317")]
+    [InlineData("http://127.0.0.1:4318")]
+    [InlineData("https://collector.example:4317")]
+    public void An_otlp_endpoint_over_https_or_on_this_machine_is_accepted(string endpoint)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [CourierAppHost.OtlpEndpointSetting] = endpoint }).Build();
+
+        Assert.Equal(new Uri(endpoint), CourierAppHost.OtlpEndpoint(configuration));
     }
 
     private static bool IsThisBatch(Activity span) =>

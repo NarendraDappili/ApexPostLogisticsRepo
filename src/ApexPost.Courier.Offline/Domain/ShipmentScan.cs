@@ -12,7 +12,10 @@ public sealed partial class ShipmentScan
     public const int MaximumLocationLength = 100;
     public const int MaximumNotesLength = 500;
 
-    /// <summary>Rebuilds a scan exactly as stored; every value is validated again.</summary>
+    /// <summary>
+    /// Rebuilds a scan exactly as stored; every value is validated again. <paramref name="syncedAtUtc"/> is when the
+    /// server took the scan: only a Synced scan has one, and a scan synced before it was recorded has none.
+    /// </summary>
     public ShipmentScan(
         ScanId id,
         string trackingNumber,
@@ -21,12 +24,14 @@ public sealed partial class ShipmentScan
         string location,
         DateTimeOffset scannedAtUtc,
         string? notes,
-        SyncStatus syncStatus)
+        SyncStatus syncStatus,
+        DateTimeOffset? syncedAtUtc = null)
     {
         ArgumentNullException.ThrowIfNull(id);
         if (!Enum.IsDefined(scanType)) throw new ArgumentOutOfRangeException(nameof(scanType));
         if (!Enum.IsDefined(syncStatus)) throw new ArgumentOutOfRangeException(nameof(syncStatus));
         if (scannedAtUtc == default) throw new ArgumentOutOfRangeException(nameof(scannedAtUtc), "The scan time is required.");
+        if (syncedAtUtc is not null && syncStatus != SyncStatus.Synced) throw new ArgumentException("Only a synced scan has a sync time.", nameof(syncedAtUtc));
 
         Id = id;
         TrackingNumber = NormalizeTrackingNumber(trackingNumber);
@@ -36,6 +41,7 @@ public sealed partial class ShipmentScan
         ScannedAtUtc = scannedAtUtc.ToUniversalTime();
         Notes = Optional(notes, MaximumNotesLength, nameof(notes));
         SyncStatus = syncStatus;
+        SyncedAtUtc = syncedAtUtc?.ToUniversalTime();
     }
 
     public ScanId Id { get; }
@@ -54,6 +60,9 @@ public sealed partial class ShipmentScan
     public string? Notes { get; private set; }
 
     public SyncStatus SyncStatus { get; private set; }
+
+    /// <summary>When the server took the scan; the device removes a synced scan some time after it (MOBILE-SECURITY.md).</summary>
+    public DateTimeOffset? SyncedAtUtc { get; private set; }
 
     /// <summary>Records a new scan with a fresh <c>scan::{Guid}</c> ID, waiting to be uploaded.</summary>
     public static ShipmentScan Record(
@@ -78,7 +87,12 @@ public sealed partial class ShipmentScan
         SyncStatus = SyncStatus.Pending;
     }
 
-    public void MarkSynced() => SyncStatus = SyncStatus.Synced;
+    /// <summary>The server has the scan, since <paramref name="syncedAtUtc"/>.</summary>
+    public void MarkSynced(DateTimeOffset syncedAtUtc)
+    {
+        SyncStatus = SyncStatus.Synced;
+        SyncedAtUtc = syncedAtUtc.ToUniversalTime();
+    }
 
     public void MarkFailed() => SyncStatus = SyncStatus.Failed;
 

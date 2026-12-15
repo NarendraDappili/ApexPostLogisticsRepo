@@ -8,7 +8,7 @@ This folder holds the evidence for the Week 6 deliverables. The deliverables the
 | [SECURITY-FINDINGS.md](../../SECURITY-FINDINGS.md) | A2 SAST, A3 Burp | [security/](security) (scanner output), `screenshots/burp-*.png` |
 | [DEBUGGING-LOG.md](../../DEBUGGING-LOG.md) | A4 debugging | [debugging/](debugging) (the dump analysis, the leak patch, the requests), `screenshots/dbg*.png` |
 | [OBSERVABILITY.md](../../OBSERVABILITY.md) | A5 logging and telemetry | [observability/](observability) (log samples, the CA2254 check), `screenshots/obs-*.png` |
-| MOBILE-SECURITY.md | courier client security | — |
+| [MOBILE-SECURITY.md](../../MOBILE-SECURITY.md) | courier client security | — (the evidence is the tests it names; SF-23 to SF-25 are in SECURITY-FINDINGS.md) |
 | ADMIN-PANEL.md | Part B admin panel | `screenshots/admin-*.png` |
 
 The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).

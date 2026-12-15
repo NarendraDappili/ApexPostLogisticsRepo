@@ -9,6 +9,7 @@ A scan is a fact about the physical world: the parcel changed hands at that plac
 1. **Save on the device.** `ShipmentScan.Record` creates the scan with a new `scan::{Guid}` ID and `syncStatus = Pending`, and the repository writes it to local disk. This takes a few milliseconds and cannot fail for network reasons.
 2. **Upload later.** `OutboxService` reads the Pending scans, uploads them in batches of 20, and marks each one `Synced` or `Failed` from the server's answer (the outbox pattern).
 3. **If the upload fails** (no network, server down), nothing changes on the device. The scans stay Pending and the next run sends them again.
+4. **Remove what the server has.** A Synced scan records when the server took it (`syncedAtUtc`). After each sync, the scans taken more than `Courier:Retention:KeepSyncedScansFor` ago (7 days) are purged from the device ([MOBILE-SECURITY.md](MOBILE-SECURITY.md), SF-24).
 
 This has three consequences:
 - **One code path.** The app never asks "am I online?" before saving, so offline is not a special case with its own bugs.
