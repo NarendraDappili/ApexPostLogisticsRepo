@@ -16,9 +16,11 @@ public sealed class OutboxService
     private readonly IShipmentUploader _uploader;
     private readonly ILogger<OutboxService> _logger;
     private readonly int _batchSize;
+    private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _running = new(1, 1);
 
-    public OutboxService(IScanRepository scans, IShipmentUploader uploader, OutboxOptions? options = null, ILogger<OutboxService>? logger = null)
+    /// <param name="clock">Dates each scan the server takes (<see cref="ShipmentScan.SyncedAtUtc"/>); the system clock if null.</param>
+    public OutboxService(IScanRepository scans, IShipmentUploader uploader, OutboxOptions? options = null, ILogger<OutboxService>? logger = null, TimeProvider? clock = null)
     {
         ArgumentNullException.ThrowIfNull(scans);
         ArgumentNullException.ThrowIfNull(uploader);
@@ -28,6 +30,7 @@ public sealed class OutboxService
         _uploader = uploader;
         _batchSize = options.BatchSize;
         _logger = logger ?? NullLogger<OutboxService>.Instance;
+        _clock = clock ?? TimeProvider.System;
     }
 
     /// <summary>
@@ -128,7 +131,7 @@ public sealed class OutboxService
         }
 
         if (outcome.Status == ScanUploadStatus.Rejected) current.MarkFailed();
-        else current.MarkSynced();
+        else current.MarkSynced(_clock.GetUtcNow());
 
         try
         {

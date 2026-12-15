@@ -76,6 +76,7 @@ internal static class CourierAppHost
         var host = builder.Build();
         // Check the API address now, so a wrong one stops the start with its reason, not the first sync.
         _ = host.Services.GetRequiredService<IOptions<ApexApiOptions>>().Value;
+        _ = host.Services.GetRequiredService<IOptions<ScanRetentionOptions>>().Value;
         // The app does not start the host (Program.cs), so the tracer provider is created here: from now on the spans
         // are recorded and every API call carries traceparent.
         _ = host.Services.GetRequiredService<TracerProvider>();
@@ -84,12 +85,22 @@ internal static class CourierAppHost
 
     public const string OtlpEndpointSetting = "Telemetry:OtlpEndpoint";
 
-    private static Uri? OtlpEndpoint(IConfiguration configuration)
+    /// <summary>
+    /// Where the spans go, or null to export nothing. The spans name tracking numbers, in their tags and in the URLs of
+    /// the API calls, so they cross a network only encrypted: plain http:// is for this machine only, the same rule as
+    /// the API address (MOBILE-SECURITY.md, SF-23).
+    /// </summary>
+    internal static Uri? OtlpEndpoint(IConfiguration configuration)
     {
         var value = configuration[OtlpEndpointSetting];
         if (string.IsNullOrWhiteSpace(value)) return null;
-        return Uri.TryCreate(value, UriKind.Absolute, out var endpoint) && (endpoint.Scheme == Uri.UriSchemeHttp || endpoint.Scheme == Uri.UriSchemeHttps)
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var endpoint) || (endpoint.Scheme != Uri.UriSchemeHttp && endpoint.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new OptionsValidationException(OtlpEndpointSetting, typeof(Uri), [$"{OtlpEndpointSetting} must be an http:// or https:// URL such as http://localhost:4317."]);
+        }
+
+        return AuthHeaderHandler.IsSafeForSecrets(endpoint)
             ? endpoint
-            : throw new OptionsValidationException(OtlpEndpointSetting, typeof(Uri), [$"{OtlpEndpointSetting} must be an http:// or https:// URL such as http://localhost:4317."]);
+            : throw new OptionsValidationException(OtlpEndpointSetting, typeof(Uri), [$"{OtlpEndpointSetting} must use https://. Plain http:// is allowed only for this machine (localhost), because the spans name tracking numbers."]);
     }
 }

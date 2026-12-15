@@ -45,7 +45,7 @@ public sealed class CouchbaseScanRepositoryTests : IDisposable
     public void Only_pending_scans_can_be_created()
     {
         var scan = Scan("APX-10000001", ScanType.Pickup, Morning);
-        scan.MarkSynced();
+        scan.MarkSynced(Morning.AddMinutes(5));
 
         Assert.Throws<ArgumentException>(() => _repository.Create(scan));
         Assert.Null(_repository.GetById(scan.Id));
@@ -76,7 +76,7 @@ public sealed class CouchbaseScanRepositoryTests : IDisposable
         _repository.Create(synced);
         _repository.Create(corrected);
 
-        synced.MarkSynced();
+        synced.MarkSynced(Morning.AddMinutes(5));
         _repository.Update(synced);
         corrected.MarkFailed();
         _repository.Update(corrected);
@@ -162,6 +162,55 @@ public sealed class CouchbaseScanRepositoryTests : IDisposable
         Assert.Throws<ArgumentNullException>(() => _repository.GetById(null!));
         Assert.Throws<ArgumentNullException>(() => _repository.Update(null!));
         Assert.Throws<ArgumentNullException>(() => _repository.Delete(null!));
+    }
+
+    // MOBILE-SECURITY.md, SF-24: a scan the server has had for long enough leaves the device with its location and note.
+    [Fact]
+    public void Purging_removes_only_the_scans_the_server_took_before_the_cutoff()
+    {
+        var old = Scan("APX-10000001", ScanType.Pickup, Morning, "Left with the neighbour at number 14");
+        var recent = Scan("APX-10000002", ScanType.Pickup, Morning);
+        var pending = Scan("APX-10000003", ScanType.Pickup, Morning);
+        var failed = Scan("APX-10000004", ScanType.Pickup, Morning);
+        foreach (var scan in new[] { old, recent, pending, failed }) _repository.Create(scan);
+        old.MarkSynced(Morning.AddDays(1));
+        recent.MarkSynced(Morning.AddDays(8));
+        failed.MarkFailed();
+        foreach (var scan in new[] { old, recent, failed }) _repository.Update(scan);
+
+        var purged = _repository.PurgeSyncedBefore(Morning.AddDays(8));
+
+        Assert.Equal(1, purged);
+        Assert.Null(_repository.GetById(old.Id));
+        Assert.Equal(new[] { recent, pending, failed }.Select(scan => scan.Id.Value).Order(), _repository.ListAll().Select(scan => scan.Id.Value).Order());
+        Assert.Equal(0, _repository.PurgeSyncedBefore(Morning.AddDays(8)));
+    }
+
+    [Fact]
+    public void A_purged_scan_stays_gone_after_a_restart()
+    {
+        var scan = Scan("APX-10000001", ScanType.Delivered, Morning, "Left with the neighbour at number 14");
+        _repository.Create(scan);
+        scan.MarkSynced(Morning.AddMinutes(5));
+        _repository.Update(scan);
+
+        _repository.PurgeSyncedBefore(Morning.AddDays(8));
+        _repository = new CouchbaseScanRepository(_temporary.Reopen());
+
+        Assert.Null(_repository.GetById(scan.Id));
+        Assert.Empty(_repository.ListAll());
+    }
+
+    [Fact]
+    public void The_sync_time_is_stored_and_read_back()
+    {
+        var scan = Scan("APX-10000001", ScanType.Pickup, Morning);
+        _repository.Create(scan);
+        scan.MarkSynced(Morning.AddMinutes(5));
+        _repository.Update(scan);
+
+        Assert.Equal(Morning.AddMinutes(5), _repository.GetById(scan.Id)!.SyncedAtUtc);
+        Assert.Equal(Morning.AddMinutes(5), Assert.Single(_repository.ListAll()).SyncedAtUtc);
     }
 
     private static ShipmentScan Scan(string trackingNumber, ScanType scanType, DateTimeOffset scannedAt, string? notes = null) =>

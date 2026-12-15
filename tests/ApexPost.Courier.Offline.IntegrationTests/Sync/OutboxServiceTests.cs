@@ -36,6 +36,16 @@ public sealed class OutboxServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_synced_scan_is_dated_with_the_outbox_clock()
+    {
+        var scan = Save("APX-10000001", Now.AddHours(-3));
+
+        await new OutboxService(_repository, _uploader, clock: new FakeTimeProvider(Now.AddMinutes(7))).SyncPendingAsync();
+
+        Assert.Equal(Now.AddMinutes(7), _repository.GetById(scan.Id)!.SyncedAtUtc);
+    }
+
+    [Fact]
     public async Task Nothing_pending_means_no_upload_call()
     {
         var result = await Outbox().SyncPendingAsync();

@@ -93,7 +93,7 @@ public class ShipmentScanTests
         var synced = ShipmentScan.Record("APX-10000001", ScanType.Delivered, "CR-001", "12 Elm Street", ScannedAt);
         var failed = ShipmentScan.Record("APX-10000002", ScanType.Delivered, "CR-001", "14 Elm Street", ScannedAt);
 
-        synced.MarkSynced();
+        synced.MarkSynced(ScannedAt.AddMinutes(5));
         failed.MarkFailed();
 
         Assert.Equal(SyncStatus.Synced, synced.SyncStatus);
@@ -117,9 +117,31 @@ public class ShipmentScanTests
     public void A_synced_scan_cannot_be_corrected()
     {
         var scan = ShipmentScan.Record("APX-10000001", ScanType.Pickup, "CR-001", "Depot", ScannedAt);
-        scan.MarkSynced();
+        scan.MarkSynced(ScannedAt.AddMinutes(5));
 
         Assert.Throws<InvalidOperationException>(() => scan.Correct("Other depot", null));
         Assert.Equal("Depot", scan.Location);
+    }
+
+    // MOBILE-SECURITY.md, SF-24: the device removes a synced scan some time after the server took it, so it keeps when.
+    [Fact]
+    public void A_synced_scan_keeps_when_the_server_took_it()
+    {
+        var scan = ShipmentScan.Record("APX-10000001", ScanType.Pickup, "CR-001", "Depot", ScannedAt);
+        Assert.Null(scan.SyncedAtUtc);
+
+        scan.MarkSynced(new DateTimeOffset(2026, 11, 5, 11, 45, 0, TimeSpan.FromHours(2)));
+
+        Assert.Equal((SyncStatus.Synced, new DateTimeOffset(2026, 11, 5, 9, 45, 0, TimeSpan.Zero)), (scan.SyncStatus, scan.SyncedAtUtc));
+        Assert.Equal(TimeSpan.Zero, scan.SyncedAtUtc!.Value.Offset);
+    }
+
+    [Theory]
+    [InlineData(SyncStatus.Pending)]
+    [InlineData(SyncStatus.Failed)]
+    public void Only_a_synced_scan_can_have_a_sync_time(SyncStatus status)
+    {
+        Assert.Throws<ArgumentException>(() => new ShipmentScan(
+            ScanId.New(), "APX-10000001", ScanType.Pickup, "CR-001", "Depot", ScannedAt, null, status, ScannedAt.AddMinutes(5)));
     }
 }

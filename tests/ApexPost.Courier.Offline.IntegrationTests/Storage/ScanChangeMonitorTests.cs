@@ -26,7 +26,7 @@ public sealed class ScanChangeMonitorTests : IDisposable
     {
         Save("APX-10000001");
         var synced = Save("APX-10000002");
-        synced.MarkSynced();
+        synced.MarkSynced(new DateTimeOffset(2026, 11, 5, 8, 5, 0, TimeSpan.Zero));
         _repository.Update(synced);
 
         using var monitor = Monitor();
@@ -55,7 +55,7 @@ public sealed class ScanChangeMonitorTests : IDisposable
         var deleted = Save("APX-10000002");
         using var monitor = Monitor();
 
-        synced.MarkSynced();
+        synced.MarkSynced(new DateTimeOffset(2026, 11, 5, 8, 5, 0, TimeSpan.Zero));
         _repository.Update(synced);
         var afterSync = await Next();
         _repository.Delete(deleted.Id);
