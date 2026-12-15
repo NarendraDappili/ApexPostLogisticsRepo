@@ -273,3 +273,7 @@ The dashboard counts 6 log records for the trace but draws only 5, even after sc
 | [obs-metric.png](docs/week6/screenshots/obs-metric.png) | The `apexpost.scans.uploaded` histogram, over the last 15 minutes, with that one upload of one scan |
 | [obs-trace-logs.png](docs/week6/screenshots/obs-trace-logs.png) | The API's structured logs filtered by the same trace ID, each linking back to `9bb7c7b` |
 | [obs-log-line.png](docs/week6/screenshots/obs-log-line.png) | The API's console line for the same request: `HTTP POST /api/v2/shipments/APX-24500001/scans responded 200`, with the courier ID, role, correlation ID and request ID, ending in `trace=9bb7c7b66760545cd3a0ea9cf61a6f80`. The machine name is covered. |
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.

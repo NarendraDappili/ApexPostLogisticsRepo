@@ -196,3 +196,7 @@ The gate screenshot was taken after the next analysis, which was also version 6.
 The remaining 45 issues are exactly the four rules §3 leaves open on purpose (CA1873 22, SYSLIB1045 12, S6964 9, CA1822 2). None is a bug, a vulnerability or a Blocker/Critical issue. All 23 Reqnroll scenarios still pass as well; they are not in the imported count (see §1).
 
 *The final run of the week (S13) re-checks this table.*
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.

@@ -184,3 +184,7 @@ The review found no real SQL injection or XSS. To show the scanners and tests wo
 - **The safety net is the build.** EF Core's analyzer plus `-warnaserror` would have stopped the SQL injection in CI. Nothing in the build reads Razor views, so the Semgrep rule closes that gap for XSS.
 - **What is not done yet.** Semgrep is not in CI. The rules are in the repository so it can be added as a CI step; for now it is run by hand, as above.
 - **The demo project's setup.** It used the server's default profile, "Sonar way core". "ApexPost way" is assigned only to `ApexPost_Project`, and S2077 is active in both. Its other issues are the main project's issues, because it is the same code. S6418 and the two S6967 show as open there because the false-positive script was run only on `ApexPost_Project`.
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.

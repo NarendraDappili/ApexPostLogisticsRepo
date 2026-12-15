@@ -196,3 +196,7 @@ Core leaves the device-specific parts to the head. A phone app would have to sup
 - offline sign-in only for the courier last verified on the device (SF-25);
 - certificate pinning against the production API's public key;
 - no exported activities or deep links unless needed, and if added, input from them validated like typed input.
+
+## AI usage
+
+This document and the work it records were done with Claude Code, Anthropic's AI coding assistant, and reviewed and committed by the student. [README.md](README.md#ai-usage-week-6) says what Claude Code did in each step and what the student did.
