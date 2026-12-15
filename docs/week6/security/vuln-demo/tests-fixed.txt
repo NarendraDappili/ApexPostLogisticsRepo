@@ -1,0 +1,8 @@
+# week6-vuln-demo, commit b8d9f5e (fixed)
+# dotnet test tests/ApexPost.Web.IntegrationTests --filter FullyQualifiedName~VulnerableDemoTests
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.A_script_in_the_term_is_shown_as_text [7 s]
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "' OR 1=1 --") [1 s]
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "x' UNION SELECT StaffCode, PasswordHash, 0 FROM db"···) [1 s]
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "x' UNION SELECT StaffCode, Name, 0 FROM dbo.Staff "···) [1 s]
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.A_wildcard_in_the_term_is_matched_literally [1 s]
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.The_search_finds_a_product_by_part_of_its_name [1 s]

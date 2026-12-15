@@ -30,7 +30,7 @@ public sealed class ShipmentTrackingServiceTests
 
         var exception = await Assert.ThrowsAsync<TrackingNumberInUseException>(() => Service().CreateAsync(NewShipment("APX-24000001")));
 
-        Assert.IsAssignableFrom<ConflictException>(exception);
+        Assert.IsType<ConflictException>(exception, exactMatch: false);
         Assert.Equal(0, _unitOfWork.Attempts);
     }
 
@@ -97,7 +97,7 @@ public sealed class ShipmentTrackingServiceTests
         Assert.Equal("APX-24000001", (await Service().GetAsync("apx-24000001")).TrackingNumber);
         var missing = await Assert.ThrowsAsync<TrackedShipmentNotFoundException>(() => Service().GetAsync("APX-99999999"));
         Assert.Equal("APX-99999999", missing.TrackingNumber);
-        Assert.IsAssignableFrom<NotFoundException>(missing);
+        Assert.IsType<NotFoundException>(missing, exactMatch: false);
     }
 
     [Fact]

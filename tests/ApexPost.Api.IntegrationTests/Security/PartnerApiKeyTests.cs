@@ -6,6 +6,7 @@ using ApexPost.Api.IntegrationTests.OpenApi;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.TestHost;
 
 namespace ApexPost.Api.IntegrationTests.Security;
 
@@ -157,9 +158,11 @@ public sealed class PartnerApiKeyTests
         var partner = OpenApiMetadataTests.Operation(v2, "GET /api/v2/partner/shipments/{trackingNumber}");
         Assert.Equal(["PartnerApiKey"], partner.GetProperty("security").EnumerateArray().SelectMany(requirement => requirement.EnumerateObject().Select(item => item.Name)));
         Assert.Equal("No valid partner API key in the X-Api-Key header.", partner.GetProperty("responses").GetProperty("401").GetProperty("description").GetString());
-        // Every other operation keeps the document's Bearer requirement, and v1 has no partner route and no key.
-        Assert.All(OpenApiMetadataTests.AllOperations(v2).Where(operation => !operation.Route.Contains("/partner/", StringComparison.Ordinal)),
+        // Every other operation keeps the document's Bearer requirement, except the admin sign-in, which needs nothing
+        // (an empty requirement), and v1 has no partner route and no key.
+        Assert.All(OpenApiMetadataTests.AllOperations(v2).Where(operation => !operation.Route.Contains("/partner/", StringComparison.Ordinal) && !operation.Route.EndsWith("/auth/token", StringComparison.Ordinal)),
             operation => Assert.False(operation.Value.TryGetProperty("security", out _), operation.Route));
+        Assert.Equal(0, OpenApiMetadataTests.Operation(v2, "POST /api/v2/auth/token").GetProperty("security").GetArrayLength());
         Assert.False(v1.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("PartnerApiKey", out _));
     }
 
@@ -167,7 +170,7 @@ public sealed class PartnerApiKeyTests
     {
         await using var factory = logs is null
             ? new OfflineApiFactory()
-            : new OfflineApiFactory().WithWebHostBuilder(builder => builder.ConfigureLogging(logging => logging.AddProvider(logs)));
+            : new OfflineApiFactory().WithWebHostBuilder(builder => builder.ConfigureTestServices(logs.AddTo));
         using var client = factory.CreateClient();
         if (!keepToken) client.DefaultRequestHeaders.Authorization = null;
         using var request = new HttpRequestMessage(HttpMethod.Get, path);

@@ -1,0 +1,37 @@
+{
+    "gate":  "Apex",
+    "analysis":  {
+                     "key":  "daa58dc5-84e5-4fc7-be99-ee85ba4c81c9",
+                     "date":  "2026-12-14T04:13:47+0000",
+                     "events":  [
+                                    {
+                                        "key":  "9acfd7ef-3e21-477d-a68a-ea76b8c90421",
+                                        "category":  "SQ_UPGRADE",
+                                        "name":  "26.11.0.134175"
+                                    },
+                                    {
+                                        "key":  "9147c34f-128b-4a44-b2fd-4bcde4d992f4",
+                                        "category":  "VERSION",
+                                        "name":  "demo-1-vulnerable"
+                                    }
+                                ],
+                     "projectVersion":  "demo-1-vulnerable",
+                     "manualNewCodePeriodBaseline":  false,
+                     "revision":  "3d3e541e8fd4f6f20a47db6bd307ca0bc95a8de3",
+                     "detectedCI":  "undetected"
+                 },
+    "status":  {
+                   "status":  "OK",
+                   "conditions":  [
+                                      {
+                                          "status":  "OK",
+                                          "metricKey":  "coverage",
+                                          "comparator":  "LT",
+                                          "errorThreshold":  "90",
+                                          "actualValue":  "92.1"
+                                      }
+                                  ],
+                   "ignoredConditions":  false,
+                   "caycStatus":  "over-compliant"
+               }
+}

@@ -1,0 +1,5 @@
+# week6-vuln-demo, commit ad5d998 (vulnerable)
+# dotnet build ApexPost.slnx --configuration Release --no-incremental -warnaserror
+    0 Warning(s)
+    1 Error(s)
+src/ApexPost.Infrastructure/VulnerableDemo/DemoProductSearch.cs(16,21): error EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning.

@@ -15,7 +15,7 @@ internal static class ScanQueries
 
     /// <summary>Every scan field plus the document key, in the shape <see cref="ReadScans"/> expects.</summary>
     private const string ScanColumns =
-        "SELECT META().id AS id, trackingNumber, scanType, courierId, location, scannedAtUtc, notes, syncStatus FROM _";
+        "SELECT META().id AS id, trackingNumber, scanType, courierId, location, scannedAtUtc, notes, syncStatus, syncedAtUtc FROM _";
 
     private const string OldestFirst = " ORDER BY scannedAtUtc";
 
@@ -27,6 +27,13 @@ internal static class ScanQueries
     public const string ByTrackingNumber = ScanColumns + " WHERE trackingNumber = $" + TrackingNumberParameter + OldestFirst;
 
     public const string BySyncStatus = ScanColumns + " WHERE syncStatus = $" + SyncStatusParameter + OldestFirst;
+
+    public const string SyncedBeforeParameter = "syncedBefore";
+
+    // The fixed-width UTC text sorts like the times it holds, so < compares the times. A scan synced before the sync
+    // time was recorded has no syncedAtUtc and is not matched.
+    public const string SyncedBefore =
+        "SELECT META().id AS id FROM _ WHERE syncStatus = $" + SyncStatusParameter + " AND syncedAtUtc < $" + SyncedBeforeParameter;
 
     public const string CountBySyncStatus = "SELECT COUNT(*) AS scanCount FROM _ WHERE syncStatus = $" + SyncStatusParameter;
 

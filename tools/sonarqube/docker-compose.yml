@@ -1,0 +1,37 @@
+# SonarQube Community Edition for local code-quality analysis (Week 6, QUALITY-REPORT.md).
+#
+#   Start:  ./scripts/sonar/Start-SonarQube.ps1      (or: docker compose -f tools/sonarqube/docker-compose.yml up -d)
+#   Stop:   docker compose -f tools/sonarqube/docker-compose.yml stop
+#   UI:     http://localhost:9000
+#
+# The embedded database is for evaluation only, and that is all this is: one developer, one machine, results exported
+# to docs/week6/sonar/ after each run. The named volumes keep the analyses across restarts. `docker compose down -v`
+# deletes them.
+#
+# No credential is stored here. The first login is admin/admin, and SonarQube forces a new password at once. The
+# analysis token lives only in the SONAR_TOKEN environment variable (scripts/sonar/README.md).
+name: apexpost-sonarqube
+
+services:
+  sonarqube:
+    # Pinned to an exact build. The floating `community` tag moved to 26.12 during Week 6, and the embedded database
+    # cannot be migrated between versions, so a silent image update would strand the stored analyses. To upgrade,
+    # change this line on purpose and start from empty volumes (`docker compose down -v`).
+    image: sonarqube:26.11.0.134175-community
+    container_name: apexpost-sonarqube
+    ports:
+      - "127.0.0.1:9000:9000"   # this machine only: never reachable from the network
+    environment:
+      # Elasticsearch's production bootstrap checks (vm.max_map_count) fail inside Docker Desktop's WSL VM. They
+      # guard a multi-user production install, which this is not.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    restart: unless-stopped
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

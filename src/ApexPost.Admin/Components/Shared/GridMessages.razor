@@ -1,0 +1,26 @@
+@* The list's error and "nothing found" messages. They change when the grid loads a page, and re-rendering the page
+   itself from there would make QuickGrid ask the API again, so they live in their own component. *@
+<ApiErrorAlert Error="_error" OnRetry="OnRetry" />
+@if (_empty && _error is null)
+{
+    <p id="no-shipments">@EmptyText</p>
+}
+
+@code {
+    private ApiError? _error;
+    private bool _empty;
+
+    [Parameter]
+    public string EmptyText { get; set; } = "Nothing found.";
+
+    /// <summary>Asks the API for the page again, after a failure that trying again can help with.</summary>
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+
+    public void Show(ApiError? error, bool empty)
+    {
+        _error = error;
+        _empty = empty;
+        StateHasChanged();
+    }
+}

@@ -44,9 +44,11 @@ public sealed class ErrorHandlingTests
         Assert.DoesNotContain("InvalidOperationException", text);
         Assert.DoesNotContain(" at ", text);
         // The details are not lost: they are in the server log, with the stack trace.
-        var logged = Assert.Single(logs.Entries, entry => entry.Level == LogLevel.Error);
+        // The request's own completion event is an Error too (status 500), without the exception.
+        var logged = Assert.Single(logs.Entries, entry => entry.Level == LogLevel.Error && entry.Exception is not null);
         Assert.Equal("ApexPost.Api.Errors.ApiExceptionHandler", logged.Category);
         Assert.Equal(SecretMessage, logged.Exception!.Message);
+        Assert.Contains(logs.Entries, entry => entry.Level == LogLevel.Error && entry.Message.StartsWith("HTTP GET /api/v1/shipments responded 500", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -136,7 +138,7 @@ public sealed class ErrorHandlingTests
         {
             builder.UseEnvironment(environment);
             builder.ConfigureTestServices(services => services.AddScoped<ITrackingQueries>(_ => new FailingQueries(failure)));
-            if (logs is not null) builder.ConfigureLogging(logging => logging.AddProvider(logs));
+            if (logs is not null) builder.ConfigureTestServices(logs.AddTo);
         });
 
     /// <summary>Lists fail the way a broken dependency would; a single shipment is simply not found.</summary>

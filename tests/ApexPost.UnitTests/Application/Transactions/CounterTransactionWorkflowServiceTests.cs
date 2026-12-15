@@ -57,6 +57,27 @@ public sealed class CounterTransactionWorkflowServiceTests
     }
 
     [Fact]
+    public async Task CheckoutAsync_UndefinedPaymentMethod_IsRefusedAndTakesNoStock()
+    {
+        var fixture = new Fixture();
+
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => fixture.Service.CheckoutAsync(fixture.Request() with { PaymentMethod = (PaymentMethod)99 }));
+
+        Assert.Equal("request", exception.ParamName);
+        Assert.StartsWith("The payment method is not supported.", exception.Message, StringComparison.Ordinal);
+        Assert.Equal(5, fixture.Inventory.Quantity);
+    }
+
+    [Fact]
+    public void FixedRateTaxPolicy_NegativeRate_IsRefused()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new FixedRateTaxPolicy(-0.01m));
+
+        Assert.Equal("rate", exception.ParamName);
+        Assert.Equal(0m, new FixedRateTaxPolicy(0m).Calculate(new Money(10m)).Amount);
+    }
+
+    [Fact]
     public async Task CheckoutAsync_InsufficientStock_ThrowsAndLeavesInventoryUnchanged()
     {
         var fixture = new Fixture(stock: 1);

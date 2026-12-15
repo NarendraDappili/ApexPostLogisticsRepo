@@ -44,7 +44,12 @@ public static class CourierCoreServiceCollectionExtensions
             provider.GetRequiredService<IScanRepository>(),
             provider.GetRequiredService<IShipmentUploader>(),
             new OutboxOptions(),
-            provider.GetRequiredService<ILogger<OutboxService>>()));
+            provider.GetRequiredService<ILogger<OutboxService>>(),
+            provider.GetRequiredService<TimeProvider>()));
+        // After each sync, the scans the server has had for longer than Courier:Retention:KeepSyncedScansFor are
+        // removed from the device (MOBILE-SECURITY.md, SF-24).
+        services.AddOptions<ScanRetentionOptions>().Bind(configuration.GetSection(ScanRetentionOptions.Section))
+            .Validate(options => options.KeepSyncedScansFor >= TimeSpan.Zero, $"{ScanRetentionOptions.Section}:KeepSyncedScansFor must not be negative.");
         services.AddSingleton<SyncHistory>();
         services.AddSingleton<SyncService>();
 

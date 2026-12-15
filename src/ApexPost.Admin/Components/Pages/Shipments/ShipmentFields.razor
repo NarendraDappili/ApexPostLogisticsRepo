@@ -1,0 +1,33 @@
+@* The recipient and weight inputs, shared by the create and edit forms. Each shows its own message, whether it comes
+   from the form's checks or from the API (ServerValidation). *@
+<div class="mb-3">
+    <label class="form-label" for="recipient-name">Recipient name</label>
+    <InputText class="form-control" id="recipient-name" @bind-Value="Model.RecipientName" maxlength="100" autocomplete="off" />
+    <ValidationMessage For="() => Model.RecipientName" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="recipient-phone">Phone</label>
+    <InputText class="form-control" id="recipient-phone" type="tel" @bind-Value="Model.RecipientPhone" maxlength="30" autocomplete="off" />
+    <div class="form-text">7 to 15 digits; a leading +, spaces, hyphens and brackets are fine.</div>
+    <ValidationMessage For="() => Model.RecipientPhone" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="recipient-address">Address</label>
+    <InputText class="form-control" id="recipient-address" @bind-Value="Model.RecipientAddress" maxlength="200" autocomplete="off" />
+    <ValidationMessage For="() => Model.RecipientAddress" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="city">City</label>
+    <InputText class="form-control" id="city" @bind-Value="Model.City" maxlength="80" autocomplete="off" />
+    <ValidationMessage For="() => Model.City" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="weight">Weight (kg)</label>
+    <InputNumber class="form-control" id="weight" @bind-Value="Model.WeightKg" step="0.1" min="0.1" max="70" ParsingErrorMessage="Enter the weight as a number, for example 2.5." />
+    <ValidationMessage For="() => Model.WeightKg" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ShipmentDetailsForm Model { get; set; } = default!;
+}

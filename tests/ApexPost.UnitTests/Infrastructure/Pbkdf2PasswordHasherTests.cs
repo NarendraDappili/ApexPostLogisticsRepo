@@ -39,6 +39,35 @@ public sealed class Pbkdf2PasswordHasherTests
     }
 
     [Fact]
+    public void The_default_work_factor_meets_the_owasp_figure_for_sha256_and_older_hashes_still_verify()
+    {
+        // SECURITY-FINDINGS.md: raised from 210,000 to OWASP's 600,000 for PBKDF2-HMAC-SHA256.
+        var current = new Pbkdf2PasswordHasher();
+        var older = new Pbkdf2PasswordHasher(210_000).Hash("stored-before-the-change");
+
+        Assert.Equal(600_000, Pbkdf2PasswordHasher.DefaultIterations);
+        Assert.StartsWith("PBKDF2-SHA256$600000$", current.Hash("new-password"), StringComparison.Ordinal);
+        Assert.True(current.Verify("stored-before-the-change", older));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("plain-text-password")]
+    [InlineData("PBKDF2-SHA256$abc$c2FsdA==$aGFzaA==")]
+    [InlineData("PBKDF2-SHA256$10000$not-base64$aGFzaA==")]
+    public void A_value_that_is_not_a_hash_has_no_work_factor(string? storedValue)
+    {
+        Assert.Null(Pbkdf2PasswordHasher.IterationsOf(storedValue));
+    }
+
+    [Fact]
+    public void A_hash_tells_its_work_factor()
+    {
+        Assert.Equal(10_000, Pbkdf2PasswordHasher.IterationsOf(_hasher.Hash("any-password")));
+    }
+
+    [Fact]
     public void A_hash_made_with_a_different_work_factor_still_verifies()
     {
         var older = new Pbkdf2PasswordHasher(20_000).Hash("rotating-work-factor");

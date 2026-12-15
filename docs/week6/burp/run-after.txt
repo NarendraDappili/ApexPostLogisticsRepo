@@ -1,0 +1,186 @@
+== cookies
+setup: created APX-24303174 -> 201
+PASS CK-01 admin panel session cookie
+     expected: Secure; HttpOnly; SameSite=Strict; Path=/; no Domain; __Host- prefix
+     actual:   __Host-apexpost-admin=<value>; path=/; secure; samesite=strict; httponly
+PASS XSS-02 stored XSS rendered by the admin panel
+     expected: the name is HTML-encoded: &lt;script&gt;
+     actual:   200, encoded true, raw false
+PASS CSRF-01 admin sign-out without the antiforgery token
+     expected: 400, still signed in
+     actual:   400
+PASS CK-02 Web sign-in cookie
+     expected: Secure (over HTTPS); HttpOnly; SameSite=Strict
+     actual:   ApexPost.Auth=<value>; path=/; secure; samesite=strict; httponly
+PASS CK-03 Web antiforgery cookie
+     expected: HttpOnly; SameSite=Strict; Secure over HTTPS
+     actual:   .AspNetCore.Antiforgery.CzJXyQDUZ6U=<value>; path=/; secure; samesite=strict; httponly
+PASS WIDOR-01 BR-NORTH clerk opens the BR-SOUTH dashboard
+     expected: 403 or access denied
+     actual:   302 https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FBranch%2FDashboard%3FbranchCode%3DBR-SOUTH
+PASS WIDOR-02 BR-NORTH clerk opens the label of SHP-0003 (BR-EAST)
+     expected: 403 or access denied
+     actual:   302 https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FShipping%2FLabel%2FSHP-0003
+PASS WIDOR-03 BR-NORTH clerk opens the label of SHP-0001 (own branch), the control
+     expected: 200
+     actual:   200
+PASS WIDOR-04 BR-NORTH clerk opens money order MO-0002 (BR-SOUTH)
+     expected: 403 or access denied
+     actual:   302 https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FMoneyOrders%2FVerify%2FMO-0002
+PASS WIDOR-05 clerk opens staff administration (Administrator only)
+     expected: 403 or access denied
+     actual:   302 https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FStaffAdmin
+PASS XSS-03 reflected XSS in the catalogue branchCode
+     expected: not reflected raw
+     actual:   302 https://localhost:7163/Account/AccessDenied?ReturnUrl=%2FCatalogue%3FbranchCode%3D%253Cscript%253Ealert(1)%253C%252Fscript%253E, raw reflected false
+PASS CSRF-02 Web sign-out without the antiforgery token
+     expected: 400
+     actual:   400
+
+12 tests, 12 as expected, gaps: none
+== partner
+setup: created APX-24306506 -> 201
+PASS PART-01 partner route without a key
+     expected: 401
+     actual:   401
+PASS PART-02 partner route with a wrong key
+     expected: 401
+     actual:   401
+PASS PART-03 partner route with an Admin bearer token and no key
+     expected: 401 (a token is not a key)
+     actual:   401
+PASS PART-04 partner route with the right key
+     expected: 200, and no recipient phone or address in the body
+     actual:   200, fields: trackingNumber, status, city, latestScan
+PASS PART-05 partner key on the bearer-only shipments route
+     expected: 401 (the key opens the partner route only)
+     actual:   401
+
+5 tests, 5 as expected, gaps: none
+== authz
+setup: created APX-24307103 -> 201
+PASS AUTHZ-01 Courier token creates a shipment
+     expected: 403 ProblemDetails naming the Admin role
+     actual:   403
+PASS AUTHZ-02 Courier token deletes a shipment
+     expected: 403
+     actual:   403
+PASS AUTHZ-03 Admin token changes a status (Courier only)
+     expected: 403
+     actual:   403
+PASS AUTHZ-04 Admin token uploads scans (Courier only)
+     expected: 403
+     actual:   403
+PASS IDOR-01 courier CR-1042 uploads a scan as CR-2077
+     expected: 403, and nothing stored
+     actual:   403, history after: []
+PASS IDOR-02 courier CR-1042 uploads as cr-1042 (case)
+     expected: 403: IDs compare exactly
+     actual:   403
+PASS IDOR-03 Courier token without a courierId claim uploads
+     expected: 403
+     actual:   403
+PASS IDOR-04 one own scan and one of another courier in one upload
+     expected: 403 for the whole upload
+     actual:   403
+
+8 tests, 8 as expected, gaps: none
+== inject
+setup: created APX-24307839 -> 201
+PASS INJ-01 SQL injection in the city filter: ' OR 1=1--
+     expected: 200 with no shipments (the value is a parameter)
+     actual:   200, totalCount 0
+PASS INJ-02 time-based SQL injection in the city filter
+     expected: 200 at once, no 5-second delay
+     actual:   200
+PASS INJ-03 SQL injection in the tracking number of the path
+     expected: 404 (the route accepts only APX- and eight digits)
+     actual:   404
+PASS INJ-04 injection in the status filter
+     expected: 400 (not a known status)
+     actual:   400
+PASS INJ-05 mass assignment: create sent "status":"Delivered"
+     expected: the shipment starts Created; the field is ignored
+     actual:   status Created
+PASS XSS-01 stored XSS: recipient name <script>alert(1)</script> through the API
+     expected: stored as text, returned as JSON (application/json), never as HTML
+     actual:   content-type application/json; charset=utf-8
+PASS INJ-06 malformed JSON body
+     expected: 400 ProblemDetails, no stack trace
+     actual:   400, {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validati
+PASS INJ-07 oversized name and negative weight
+     expected: 400 ValidationProblemDetails naming both fields
+     actual:   400
+
+8 tests, 8 as expected, gaps: none
+== headers
+setup: created APX-24308522 -> 201
+PASS HDR-01 API response with personal data: caching
+     expected: Cache-Control: no-store
+     actual:   Cache-Control: no-store
+PASS HDR-02 API response: MIME sniffing
+     expected: X-Content-Type-Options: nosniff
+     actual:   X-Content-Type-Options: nosniff
+PASS HDR-03 API response: framing
+     expected: X-Frame-Options: DENY or CSP frame-ancestors 'none'
+     actual:   X-Frame-Options: DENY, CSP: default-src 'none'; frame-ancestors 'none'
+PASS HDR-04 API response: server software
+     expected: no Server header
+     actual:   Server: (none)
+PASS HDR-05 CORS preflight from another site to the API
+     expected: no Access-Control-Allow-Origin
+     actual:   401, ACAO: (none)
+PASS HDR-06 admin panel: content security policy
+     expected: a Content-Security-Policy header
+     actual:   CSP: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; X-Frame-Options DENY; nosniff nosniff; Referrer-Policy no-referrer
+PASS HDR-07 admin panel: server software
+     expected: no Server header
+     actual:   Server: (none)
+PASS HDR-08 Web app: security headers
+     expected: CSP, nosniff, X-Frame-Options DENY, Referrer-Policy
+     actual:   CSP default-src 'self'; script-src 'self'; style-src 'self'; img…; nosniff nosniff; XFO DENY
+PASS HDR-09 Web app: server software
+     expected: no Server header
+     actual:   Server: (none)
+PASS HDR-10 API over plain HTTP
+     expected: 307 to HTTPS, or no answer
+     actual:   307 https://localhost:7245/api/v2/shipments
+
+10 tests, 10 as expected, gaps: none
+== auth
+setup: created APX-24309632 -> 201
+PASS AUTH-01 no token
+     expected: 401, WWW-Authenticate: Bearer, ProblemDetails
+     actual:   401, WWW-Authenticate: Bearer
+PASS AUTH-02 expired token (signed correctly)
+     expected: 401 with error_description "The token expired"
+     actual:   401, Bearer error="invalid_token", error_description="The token expired"
+PASS AUTH-03 courier token with role changed to Admin, old signature
+     expected: 401 (signature no longer matches)
+     actual:   401, Bearer error="invalid_token", error_description="The token is not valid"
+PASS AUTH-04 alg:none token
+     expected: 401
+     actual:   401, Bearer error="invalid_token", error_description="The token is not valid"
+PASS AUTH-05 token signed with another key
+     expected: 401
+     actual:   401
+PASS AUTH-06 token for another audience
+     expected: 401
+     actual:   401
+PASS AUTH-07 token from another issuer
+     expected: 401
+     actual:   401
+PASS AUTH-08 token in the query string instead of the header
+     expected: 401 (only the Authorization header is read)
+     actual:   401
+PASS AUTH-09 admin sign-in: wrong password vs unknown user
+     expected: both 401 with the same body
+     actual:   401 / 401, bodies identical
+PASS AUTH-10 sign-in guessing: 6 more attempts in a minute
+     expected: 429 with Retry-After once the 5 a minute are used
+     actual:   401,401,401,429,429,429, Retry-After: 60
+PASS AUTH-11 admin sign-in right password, while limited
+     expected: still 429: the limit is per client, not per password
+     actual:   429
+
+11 tests, 11 as expected, gaps: none

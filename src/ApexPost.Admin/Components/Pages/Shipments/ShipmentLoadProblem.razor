@@ -1,0 +1,33 @@
+@* What the details and edit pages show when the shipment itself cannot be loaded. A 404 and a 403 are answers about
+   the shipment, so each gets a page of its own with a way back; anything else (the API down or failing) shows the
+   error with "Try again". A 401 never gets here: AdminPage ends the session first. *@
+@switch (Error?.Status)
+{
+    case 404:
+        <h1>Shipment not found</h1>
+        <ApiErrorAlert Error="Error" />
+        <p id="load-problem" data-status="404">The shipment may have been deleted, or the tracking number may be mistyped. <a href="/shipments">Back to the list</a>.</p>
+        break;
+    case 403:
+        <h1>Not allowed</h1>
+        <ApiErrorAlert Error="Error" />
+        <p id="load-problem" data-status="403">Your account may not open shipment <strong>@TrackingNumber</strong>. If your work needs it, ask whoever manages the ApexPost admin accounts. <a href="/shipments">Back to the list</a>.</p>
+        break;
+    default:
+        <h1>@TrackingNumber</h1>
+        <ApiErrorAlert Error="Error" OnRetry="OnRetry" />
+        <p id="load-problem" data-status="@(Error?.Status?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "network")"><a href="/shipments">Back to the list</a></p>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ApiError? Error { get; set; }
+
+    [Parameter, EditorRequired]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    /// <summary>Loads the shipment again.</summary>
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+}

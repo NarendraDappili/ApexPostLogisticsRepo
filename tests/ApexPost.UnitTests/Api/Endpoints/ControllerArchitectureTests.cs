@@ -17,10 +17,13 @@ public sealed class ControllerArchitectureTests
 {
     private static readonly Type[] Controllers = [.. typeof(ShipmentsController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract)];
 
+    // Additions to v2 only: the partner route (D3) and the admin sign-in (Week 6, B1). The others come in both versions.
+    private static readonly Type[] V2Additions = [typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController), typeof(ApexPost.Api.Controllers.V2.AuthController)];
+
     [Fact]
     public void Every_controller_is_an_api_controller_with_an_attribute_route()
     {
-        Assert.Equal(5, Controllers.Length);
+        Assert.Equal(6, Controllers.Length);
         Assert.All(Controllers, controller =>
         {
             Assert.NotNull(controller.GetCustomAttribute<ApiControllerAttribute>());
@@ -29,9 +32,9 @@ public sealed class ControllerArchitectureTests
     }
 
     [Fact]
-    public void Controllers_depend_on_the_tracking_service_only()
+    public void The_shipment_controllers_depend_on_the_tracking_service_only()
     {
-        Assert.All(Controllers, controller =>
+        Assert.All(Controllers.Where(controller => controller != typeof(ApexPost.Api.Controllers.V2.AuthController)), controller =>
             Assert.All(controller.GetConstructors().SelectMany(constructor => constructor.GetParameters()), parameter =>
                 Assert.Equal(typeof(ShipmentTrackingService), parameter.ParameterType)));
     }
@@ -57,7 +60,9 @@ public sealed class ControllerArchitectureTests
             var version = Assert.Single(controller.GetCustomAttributes<ApiVersionAttribute>());
             var expected = controller.Namespace!.EndsWith(".V1", StringComparison.Ordinal) ? (1, true) : (2, false);
             Assert.Equal(expected, (version.Versions.Single().MajorVersion!.Value, version.Deprecated));
-            Assert.StartsWith(controller == typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController) ? "api/v{version:apiVersion}/partner/shipments" : "api/v{version:apiVersion}/shipments", controller.GetCustomAttribute<RouteAttribute>()!.Template, StringComparison.Ordinal);
+            var route = controller == typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController) ? "api/v{version:apiVersion}/partner/shipments"
+                : controller == typeof(ApexPost.Api.Controllers.V2.AuthController) ? "api/v{version:apiVersion}/auth" : "api/v{version:apiVersion}/shipments";
+            Assert.StartsWith(route, controller.GetCustomAttribute<RouteAttribute>()!.Template, StringComparison.Ordinal);
         });
     }
 
@@ -113,9 +118,23 @@ public sealed class ControllerArchitectureTests
         Assert.DoesNotContain(Controllers, controller => controller.Namespace!.EndsWith(".V1", StringComparison.Ordinal) && controller.Name.StartsWith("Partner", StringComparison.Ordinal));
     }
 
-    // The shipment and scan controllers, which both versions have. The partner route (D3) is an addition to v2 only.
+    [Fact]
+    public void The_sign_in_is_one_post_in_v2_only_and_touches_no_data()
+    {
+        var auth = typeof(ApexPost.Api.Controllers.V2.AuthController);
+        var action = Assert.Single(auth.GetMethods(), method => method.GetCustomAttributes<HttpMethodAttribute>().Any());
+
+        Assert.Equal(["POST"], action.GetCustomAttribute<HttpMethodAttribute>()!.HttpMethods);
+        Assert.Equal(2, auth.GetCustomAttribute<ApiVersionAttribute>()!.Versions.Single().MajorVersion);
+        // The accounts, the token issuer and a logger: no DbContext, repository or tracking service.
+        Assert.Equal(
+            [typeof(ApexPost.Api.Security.AdminAccounts), typeof(ApexPost.Api.Security.AccessTokenIssuer), typeof(Microsoft.Extensions.Logging.ILogger<ApexPost.Api.Controllers.V2.AuthController>)],
+            Assert.Single(auth.GetConstructors()).GetParameters().Select(parameter => parameter.ParameterType));
+    }
+
+    // The shipment and scan controllers, which both versions have; not the v2 additions.
     private static IEnumerable<MethodInfo> Actions(string versionNamespace) =>
-        Controllers.Where(controller => controller.Namespace!.EndsWith(versionNamespace, StringComparison.Ordinal) && controller != typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController))
+        Controllers.Where(controller => controller.Namespace!.EndsWith(versionNamespace, StringComparison.Ordinal) && !V2Additions.Contains(controller))
             .SelectMany(controller => controller.GetMethods().Where(method => method.GetCustomAttributes<HttpMethodAttribute>().Any()));
 
     private static List<string> Routes(string versionNamespace) =>

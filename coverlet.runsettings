@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Code coverage with coverlet in OpenCover format, the format SonarQube imports (sonar.cs.opencover.reportsPaths).
+  Used by scripts/sonar/Invoke-SonarAnalysis.ps1, which passes this file to dotnet test together with the
+  "XPlat Code Coverage" collector. (The command is not written here: an XML comment cannot contain a double hyphen.)
+
+  It measures production code only, with the same rules as the Week 5 ReportGenerator run (docs/testing.md):
+  no test projects, EF migrations, generated code (NSwag client, Razor views, source generators) or Program.cs.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>opencover</Format>
+          <Include>[ApexPost.*]*</Include>
+          <Exclude>[ApexPost.*Tests]*,[ApexPost.Specs]*,[*]*.Migrations.*,[*]AspNetCoreGeneratedDocument.*</Exclude>
+          <ExcludeByFile>**/Migrations/*.cs,**/Generated/*.cs,**/obj/**/*.cs,**/*.g.cs,**/Program.cs</ExcludeByFile>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+          <SkipAutoProps>true</SkipAutoProps>
+          <DeterministicReport>false</DeterministicReport>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

@@ -1,5 +1,5 @@
 using ApexPost.Application.Abstractions;
-using ApexPost.Web.Middleware;
+using ApexPost.Observability.Logging;
 
 namespace ApexPost.Web.Services;
 

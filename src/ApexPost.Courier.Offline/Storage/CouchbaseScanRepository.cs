@@ -75,6 +75,25 @@ public sealed class CouchbaseScanRepository : IScanRepository
         return true;
     }
 
+    public int PurgeSyncedBefore(DateTimeOffset cutoffUtc)
+    {
+        using var query = _database.Database.CreateQuery(ScanQueries.SyncedBefore);
+        query.Parameters = new Parameters()
+            .SetString(ScanQueries.SyncStatusParameter, nameof(SyncStatus.Synced))
+            .SetString(ScanQueries.SyncedBeforeParameter, ScanDocumentMapper.FormatTimestamp(cutoffUtc));
+        List<string> ids;
+        using (var results = query.Execute()) ids = [.. results.AllResults().Select(row => row.GetString("id")).OfType<string>()];
+        if (ids.Count == 0) return 0;
+
+        // Purge, not Delete: the server already has these scans, so no tombstone is kept. Compacting then drops their
+        // old revisions. SQLite may still hold the freed bytes until it reuses the space, and Couchbase Lite Community
+        // offers no secure delete, so the device's disk encryption stays the control (MOBILE-SECURITY.md).
+        foreach (var id in ids) _database.Scans.Purge(id);
+        _database.Database.PerformMaintenance(MaintenanceType.Compact);
+        _logger.LogInformation("Removed {Count} synced scan(s) from this device", ids.Count);
+        return ids.Count;
+    }
+
     public IReadOnlyList<ShipmentScan> ListAll()
     {
         using var query = _database.Database.CreateQuery(ScanQueries.ListAll);

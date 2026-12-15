@@ -7,6 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace ApexPost.Courier;
 
@@ -44,6 +47,18 @@ internal static class CourierAppHost
         // uploader, the outbox, automatic sync and the session (ApexPost.Courier.Core, ADR 0032).
         builder.Services.AddCourierCore(builder.Configuration);
 
+        // Week 6, S6 (OBSERVABILITY.md §7): the upload spans and the HTTP calls under them, so each call carries a W3C
+        // traceparent and the API's spans join the courier's trace. Exported over OTLP only when Telemetry:OtlpEndpoint
+        // is set, for example --Telemetry:OtlpEndpoint=http://localhost:4317 for the Aspire Dashboard.
+        var otlpEndpoint = OtlpEndpoint(builder.Configuration);
+        builder.Services.AddOpenTelemetry()
+            .ConfigureResource(resource => resource.AddService(CourierTelemetry.Name))
+            .WithTracing(tracing =>
+            {
+                tracing.AddSource(CourierTelemetry.Name).AddHttpClientInstrumentation(options => options.RecordException = false);
+                if (otlpEndpoint is not null) tracing.AddOtlpExporter(options => options.Endpoint = otlpEndpoint);
+            });
+
         // What this head supplies for the device: the token lives in memory only (a phone would use SecureStorage), and
         // the network comes from the operating system (a phone would use Connectivity).
         builder.Services.AddSingleton<ITokenStore, InMemoryTokenStore>();
@@ -61,6 +76,31 @@ internal static class CourierAppHost
         var host = builder.Build();
         // Check the API address now, so a wrong one stops the start with its reason, not the first sync.
         _ = host.Services.GetRequiredService<IOptions<ApexApiOptions>>().Value;
+        _ = host.Services.GetRequiredService<IOptions<ScanRetentionOptions>>().Value;
+        // The app does not start the host (Program.cs), so the tracer provider is created here: from now on the spans
+        // are recorded and every API call carries traceparent.
+        _ = host.Services.GetRequiredService<TracerProvider>();
         return host;
+    }
+
+    public const string OtlpEndpointSetting = "Telemetry:OtlpEndpoint";
+
+    /// <summary>
+    /// Where the spans go, or null to export nothing. The spans name tracking numbers, in their tags and in the URLs of
+    /// the API calls, so they cross a network only encrypted: plain http:// is for this machine only, the same rule as
+    /// the API address (MOBILE-SECURITY.md, SF-23).
+    /// </summary>
+    internal static Uri? OtlpEndpoint(IConfiguration configuration)
+    {
+        var value = configuration[OtlpEndpointSetting];
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var endpoint) || (endpoint.Scheme != Uri.UriSchemeHttp && endpoint.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new OptionsValidationException(OtlpEndpointSetting, typeof(Uri), [$"{OtlpEndpointSetting} must be an http:// or https:// URL such as http://localhost:4317."]);
+        }
+
+        return AuthHeaderHandler.IsSafeForSecrets(endpoint)
+            ? endpoint
+            : throw new OptionsValidationException(OtlpEndpointSetting, typeof(Uri), [$"{OtlpEndpointSetting} must use https://. Plain http:// is allowed only for this machine (localhost), because the spans name tracking numbers."]);
     }
 }

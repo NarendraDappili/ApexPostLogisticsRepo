@@ -64,7 +64,7 @@ public sealed class ScanQueryTests : IDisposable
         var synced = Save("APX-10000002", ScanType.Pickup, "CR-001", Morning.AddHours(1));
         var failed = Save("APX-10000003", ScanType.Pickup, "CR-001", Morning.AddHours(3));
         var earlier = Save("APX-10000004", ScanType.Pickup, "CR-002", Morning);
-        synced.MarkSynced();
+        synced.MarkSynced(Morning.AddMinutes(5));
         _repository.Update(synced);
         failed.MarkFailed();
         _repository.Update(failed);

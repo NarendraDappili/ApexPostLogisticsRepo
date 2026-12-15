@@ -23,6 +23,12 @@ public sealed class ScreenEdgeCaseTests
         Assert.Contains("<strong>Request ID:</strong>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Exception", page, StringComparison.Ordinal);
         Assert.Contains("no-store", error.Headers.CacheControl?.ToString(), StringComparison.Ordinal);
+        // CA5395: the read-only pages answer GET only (SECURITY-FINDINGS.md).
+        foreach (var path in new[] { "/", "/Home/Privacy", "/Home/Error" })
+        {
+            using var posted = await visitor.PostAsync(path, new FormUrlEncodedContent([]));
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, posted.StatusCode);
+        }
     }
 
     [Fact]
@@ -83,6 +89,30 @@ public sealed class ScreenEdgeCaseTests
         Assert.DoesNotContain("SECOND6789", page, StringComparison.Ordinal);
         Assert.Contains("****2345", page, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, (await VerifyAsync(clerk, "MO-NEVER-ISSUED", "THIRD12345")).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_incomplete_verification_form_is_shown_again_with_the_order_details_and_without_the_number()
+    {
+        await using var factory = new AuthWebApplicationFactory();
+        await factory.SeedAsync();
+        using var clerk = factory.CreateClient();
+        await SignInAsync(clerk, "STF-CLERK-01");
+        var orderId = $"MO-INVAL-{Guid.NewGuid():N}".ToUpperInvariant()[..20];
+        await CreateMoneyOrderAsync(clerk, orderId, "1500");
+        var token = await TokenAsync(clerk, "/MoneyOrders/Create");
+
+        // No document type: the form fails validation before the verification service is asked.
+        var response = await clerk.PostAsync("/MoneyOrders/Verify", Form(token, ("MoneyOrderId", orderId), ("DocumentType", ""), ("DocumentNumber", "NOTSHOWN99")));
+        var page = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("The Document type field is required.", page, StringComparison.Ordinal);
+        // The order's details are loaded again, as on every other redisplay of this form (1500 + 2.50 + 1 % = 1517.50).
+        Assert.Contains($"TX-{orderId}", page, StringComparison.Ordinal);
+        Assert.Contains("1500.00 / 17.50 / 1517.50", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("NOTSHOWN99", page, StringComparison.Ordinal);
+        Assert.Null((await factory.FindMoneyOrderAsync(orderId)).IdentityVerification);
     }
 
     [Fact]

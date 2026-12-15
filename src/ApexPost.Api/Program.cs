@@ -4,11 +4,21 @@ using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
 using ApexPost.Api.Validation;
+using ApexPost.Application.Tracking;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.Rewrite;
 using ApexPost.Infrastructure.Persistence;
+using ApexPost.Observability.Logging;
+using ApexPost.Observability.Telemetry;
 
 var builder = WebApplication.CreateBuilder(args);
+// Serilog (OBSERVABILITY.md): levels and sinks from the Serilog section of the configuration; enrichers, the
+// correlation ID and the masking of tokens, keys and personal data in code. A courier is identified by courierId,
+// never by name: the token's sub and name claims are not logged.
+builder.AddApexPostLogging("ApexPost.Api", new LogUserProperties(ApiRoles.CourierIdClaim, "CourierId"));
+// Week 6, S6: OpenTelemetry traces and metrics (OBSERVABILITY.md §7), with the scan upload's own span and metrics.
+// Exported over OTLP only when Telemetry:OtlpEndpoint is set (the "http-telemetry" launch profile does).
+builder.AddApexPostTelemetry("ApexPost.Api", TrackingTelemetry.Name);
 
 // The API works on the Week 3 SQL Server database. In Development the connection string is the same user-secret
 // that ApexPost.Web reads (dotnet user-secrets set "ConnectionStrings:ApexPostDb" "..."); elsewhere it comes from
@@ -49,6 +59,12 @@ builder.Services.AddApexPostOpenApi();
 builder.Services.AddApexPostAuthentication(builder.Configuration);
 // The partner route takes an API key instead (PartnerApi:Keys, user-secrets in Development; SECURITY.md).
 builder.Services.AddPartnerApiKeys(builder.Configuration);
+// Week 6, B1: the admin panel's sign-in, POST /api/v2/auth/token. The accounts are user names with PBKDF2 password
+// hashes (AdminAccounts:Accounts, user-secrets in Development); the tokens are signed like every other bearer token;
+// the attempts per client address are rate limited.
+builder.Services.AddAdminAccounts(builder.Configuration);
+builder.Services.AddSingleton<AccessTokenIssuer>();
+builder.Services.AddSignInRateLimit(builder.Configuration);
 // Transport security (SECURITY.md). Outside Development a plain-HTTP request is redirected with 308, which keeps the
 // method and body and tells the client to use the https URL from now on; Development keeps the default 307. HSTS
 // tells browsers to use HTTPS only for a year. No includeSubDomains or preload: those commit every subdomain and
@@ -56,11 +72,20 @@ builder.Services.AddPartnerApiKeys(builder.Configuration);
 builder.Services.AddHttpsRedirection(options =>
     options.RedirectStatusCode = builder.Environment.IsDevelopment() ? StatusCodes.Status307TemporaryRedirect : StatusCodes.Status308PermanentRedirect);
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+// No "Server: Kestrel" header: it tells an attacker which server and, with its version, which flaws to try (SF-19).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
 // Read the partner keys now, so a malformed key stops the start rather than the first partner request.
 _ = app.Services.GetRequiredService<PartnerApiKeys>();
-// First, so an exception anywhere later in the pipeline becomes ProblemDetails through ApiExceptionHandler.
+// The same for the admin accounts: a plain password where a hash belongs stops the start, with its reason.
+_ = app.Services.GetRequiredService<AdminAccounts>();
+// Before everything else: the correlation ID, then one structured event per request, which sees the final status
+// code, including the one the exception handler below sets.
+app.UseApexPostRequestLogging();
+// No caching, no sniffing, no framing on any answer, errors included (ApiSecurityHeaders, SF-18).
+app.UseApiSecurityHeaders();
+// So an exception anywhere later in the pipeline becomes ProblemDetails through ApiExceptionHandler.
 app.UseExceptionHandler();
 // Not in Development: a browser would remember HSTS for localhost and refuse plain HTTP to every local app for a year.
 if (!app.Environment.IsDevelopment())
@@ -78,6 +103,8 @@ app.UseHttpsRedirection();
 // must come after it, so the rewritten path is the one matched.
 app.UseRewriter(new RewriteOptions().AddRewrite("^api/shipments(/.*)?$", "api/v1/shipments$1", skipRemainingRules: true));
 app.UseRouting();
+// After routing, so it knows which endpoint asked for a limit ([EnableRateLimiting] on the admin sign-in).
+app.UseRateLimiter();
 // Mapping an endpoint adds no middleware, so the endpoints below still run after authentication and authorization,
 // which come last before them.
 // A probe for the hosting platform, not part of the client contract, so it stays out of the OpenAPI document (and
@@ -111,8 +138,7 @@ if (app.Environment.IsDevelopment())
 // policy (an authenticated caller) also applies to requests that match no endpoint, and the page that lets a
 // developer enter a token cannot itself require one.
 app.UseAuthentication();
+// The courier ID and role on every event written from here on, including authorization failures.
+app.UseApexPostLogUser();
 app.UseAuthorization();
-app.Run();
-
-/// <summary>The API host. Public so the integration tests can start it with WebApplicationFactory.</summary>
-public partial class Program;
+await app.RunAsync();

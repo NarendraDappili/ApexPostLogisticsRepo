@@ -368,6 +368,7 @@ The header then says `Uploads: on until 18:35 UTC`. The token lives in memory on
   - no answer, 401, or a 5xx stops the batch with every scan still Pending.
 - **Only the signed-in courier's scans** are sent; another courier's scans wait for that courier.
 - **Automatic sync:** `AutoSyncService` uploads Pending scans when the network comes back. `SystemNetworkStatus` watches `NetworkChange`, the console's counterpart of MAUI's `Connectivity.ConnectivityChanged`. It also syncs at start-up, and every minute while online, so the app finds the API again after an outage without the courier pressing anything. It does nothing without a network, a token, or anything Pending. Configure it with `Courier:AutoSync` (`Enabled`, `SettleDelay`, `Interval`).
+- **Retention:** after each sync, the scans the server has had for longer than `Courier:Retention:KeepSyncedScansFor` (7 days) are removed from the device. Pending and refused scans stay ([MOBILE-SECURITY.md](MOBILE-SECURITY.md#4-what-the-device-stores-and-for-how-long-masvs-storage-1-masvs-storage-2-masvs-privacy-1)).
 - **Live count:** the Part A change listener keeps the pending count in the header current as scans are marked.
 - **Out for Delivery:** scans have no such type, and the API takes a Delivered or Failed scan only from `OutForDelivery`. This action sends any Pending scans, then changes the status with `PATCH /api/v2/shipments/{trackingNumber}/status`, so a whole delivery works from the app. Unlike a scan it needs a connection. A Delivered scan recorded without it is refused and marked Failed with the reason; do Out for Delivery and record the scan again.
 
@@ -405,6 +406,27 @@ Every retry and circuit change is logged. **[RESILIENCE.md](RESILIENCE.md)** giv
 
 Its README is also a step-by-step script for the 3–5 minute video: login, scans in airplane mode, automatic sync, 401 and 403, and the circuit breaker opening and recovering. [docs/screenshots/README.md](docs/screenshots/README.md) maps every Week 4 requirement to its picture.
 
+## Admin panel (Week 6)
+
+[`ApexPost.Admin`](src/ApexPost.Admin) is the back office's admin panel, a Blazor Web App that works through the tracking API with the generated `ApexPost.Client`. Admins sign in with a user name and password, which the API checks at `POST /api/v2/auth/token` ([SECURITY.md](SECURITY.md#admin-sign-in-and-the-admin-panels-session)).
+
+**1. Create an admin account, once per machine.** The script asks for the password twice without showing it, and stores only its PBKDF2 hash in the API's user-secrets:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/admin/Set-AdminAccount.ps1 -UserName back.office
+```
+
+Windows blocks `.ps1` files by default. `-ExecutionPolicy Bypass` allows this one script in this one process only, and leaves the machine's setting as it is. A second account takes `-Index 1`. `-HashOnly` prints the settings instead of storing them, for a server's secret store.
+
+**2. Start the API, then the panel:**
+
+```powershell
+dotnet run --project src/ApexPost.Api --launch-profile https       # https://localhost:7245
+dotnet run --project src/ApexPost.Admin --launch-profile https     # https://localhost:7249
+```
+
+The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. **Screens:** a dashboard with the count of shipments per status; the shipments list with status and city filters, paging and "open by tracking number"; each shipment's details with its scan history; and forms to create, edit and delete a shipment (delete asks first). The status is not set here: it changes as couriers scan the parcel. Every refusal from the API is shown in plain words, with the reference to quote: a form's errors next to their fields, 403 and 404 as pages of their own, 409 with a way to reload or open the shipment, and "Try again" when the API is down. **[ADMIN-PANEL.md](ADMIN-PANEL.md)** has the decisions and their reasons, the structure, each error and what the admin sees, how a session ends, and the tests.
+
 ## Tests
 
 ```powershell
@@ -418,6 +440,7 @@ In Visual Studio, open **Test Explorer** and choose **Run All**; no set-up is ne
 
 **What the tests need:**
 - **`ApexPost.UnitTests` needs nothing:** no database, no files written, no network.
+- **`ApexPost.Admin.Tests` (Week 6) needs nothing either.** It holds the admin panel's unit tests, its components in bUnit, and the panel in memory with the API replaced by an in-memory handler.
 - **The courier tests need nothing installed.** In `ApexPost.Courier.Offline.IntegrationTests` and `ApexPost.Courier.IntegrationTests`, each test opens its own Couchbase Lite database in a temporary folder.
 - **The Infrastructure, Web and API integration tests need a SQL Server, and find one by themselves:**
   1. `APEXPOST_TEST_SQLSERVER`, if set;
@@ -488,15 +511,49 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [DESIGN.md](DESIGN.md): architecture, layer diagrams, ER diagram, normalisation, data access patterns, user interface, SOLID mapping, all ADRs.
 - [OFFLINE-DESIGN.md](OFFLINE-DESIGN.md): the courier offline store: save locally first, conflict handling, one process per database.
 - [API-NOTES.md](API-NOTES.md): the tracking API: endpoints and status codes, validation, errors, the idempotent scan upload.
-- [SECURITY.md](SECURITY.md): the tracking API's security: JWT bearer authentication and roles, partner API keys, HTTPS and HSTS, OAuth2 flows (Authorization Code with PKCE, Client Credentials), and moving to a real identity provider.
+- [SECURITY.md](SECURITY.md): the tracking API's security: JWT bearer authentication and roles, partner API keys, the admin sign-in and the admin panel's session (Week 6), HTTPS and HSTS, OAuth2 flows (Authorization Code with PKCE, Client Credentials), and moving to a real identity provider.
 - [RESILIENCE.md](RESILIENCE.md): the courier app's retry, circuit breaker and timeout values and the reasons for them; why the scan upload is safe to retry.
 - [TESTING-STRATEGY.md](TESTING-STRATEGY.md): the Week 5 testing strategy: risk map, test pyramid, xUnit choice, the review of every existing test class, mocks versus real databases, what is not tested. The five-minute viva and the roadmap diagram are in [docs/week5/PRESENTATION.md](docs/week5/PRESENTATION.md).
+- [QUALITY-REPORT.md](QUALITY-REPORT.md): the Week 6 SonarQube analysis: the baseline before any fix, the quality gate, the fixes, and the numbers after them. How to run SonarQube locally is in [scripts/sonar/README.md](scripts/sonar/README.md), and all Week 6 evidence is indexed in [docs/week6/README.md](docs/week6/README.md).
+- [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md): the Week 6 security review (SonarQube, the .NET security analyzers, the NuGet vulnerability scan, gitleaks over the whole history): SQL injection, XSS, insecure storage and secrets, with every finding fixed, a false positive or an accepted risk.
+- [OBSERVABILITY.md](OBSERVABILITY.md): Week 6 logging: Serilog in the API and the Web app (levels and sinks in configuration, the enrichers, one event per request with a correlation ID), message-template rules, and what is never logged, with the masking and the tests that prove it. Telemetry (S6): OpenTelemetry traces, metrics and logs over OTLP to the Aspire Dashboard, one trace from the courier app through the API to SQL Server, the custom `UploadScans` span and `apexpost.scans.uploaded` metric, and what is never exported.
+- [DEBUGGING-LOG.md](DEBUGGING-LOG.md): three Week 6 investigations, each from symptom to regression test: a conditional breakpoint and tracepoint (an `int` overflow into a negative SQL `OFFSET`), Visual Studio's Diagnostic Tools (every admin page read the API twice), and a memory dump analysed with `dotnet-dump` (a leak reproduced on purpose).
+- [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
+- [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.
 - [docs/security.md](docs/security.md), [docs/testing.md](docs/testing.md), [docs/business-rules.md](docs/business-rules.md), [docs/architecture/README.md](docs/architecture/README.md).
 - [AUDIT-SAMPLE.json](AUDIT-SAMPLE.json): the shape of the three audit tables (requests, data changes, security events).
 - [docs/screenshots/README.md](docs/screenshots/README.md): the Week 4 screenshots, one or more per requirement.
+
+## AI usage (Week 6)
+
+Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
+
+**What the student did:**
+- chose between the options for each decision (D1 to D7 in the Week 6 plan) and approved the plan for each step before it started;
+- reviewed every change before committing it;
+- made every commit, push, pull request and merge. Claude Code never committed;
+- created the SonarQube project, token and first quality gate in its web UI, and set up their own admin account.
+
+**What Claude Code did, step by step:**
+
+| Step | What Claude Code did |
+|---|---|
+| S1 to S3, quality and SAST | Wrote the SonarQube scripts (set-up, gate, profile, false positives, export) and ran the analyses and exports. Turned on the .NET security analyzers and ran the NuGet vulnerability scan and gitleaks. Made the fixes and refactorings with their tests. Wrote QUALITY-REPORT.md and SECURITY-FINDINGS.md |
+| S4, labelled demo | Wrote the vulnerable demo, its fix, the Semgrep rules and the demo tests on `week6-vuln-demo` |
+| S5 and S6, logging and telemetry | Wrote the Serilog and OpenTelemetry code, the masking and its tests, and OBSERVABILITY.md. Ran the live telemetry check and took the `obs-*` screenshots |
+| S7 to S9, admin panel | Wrote the Blazor admin panel, its bUnit and host tests and ADMIN-PANEL.md. Ran the live checks in headless Edge and took the `admin-*` screenshots |
+| S10, Burp Suite | Wrote the test matrix and the script that sent the requests through Burp's proxy. Ran both runs, took the `burp-*` screenshots and made the header fixes with their tests |
+| S11, debugging | Ran the three investigations: it drove its own Visual Studio instance through Visual Studio's automation interface, and ran `dotnet-dump`. Took the `dbg*` screenshots, made the fixes and wrote DEBUGGING-LOG.md |
+| S12, mobile security | Reviewed the courier client, made the two fixes with their tests and wrote MOBILE-SECURITY.md |
+| S13, final | Ran the final SonarQube analysis and wrote the final reports and the viva notes |
+
+**How the work was checked.**
+- Every fix has a test that fails without it.
+- Each step ended with the full build (warnings as errors) and every test suite.
+- Each deliverable records which tool produced each piece of evidence.
 
 ## Known limitations
 

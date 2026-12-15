@@ -1,0 +1,43 @@
+# ApexPost security rules for Semgrep (Week 6, A2; SECURITY-FINDINGS.md SF-D1 and SF-D2).
+# SonarQube Community and the .NET analyzers do not read Razor markup, so nothing else would report an unencoded
+# Html.Raw in a view. The SQL rule doubles EF Core's own EF1002/EF1003 analyzers for code built outside MSBuild.
+# Run from the repository root:
+#   docker run --rm -v "<repo>:/src" semgrep/semgrep semgrep scan --config tools/semgrep --metrics=off --error
+rules:
+  - id: apexpost-razor-unencoded-output
+    languages: [generic]
+    paths:
+      include: ["*.cshtml", "*.razor"]
+    pattern-either:
+      - pattern-regex: '@Html\.Raw\('
+      - pattern-regex: '\(MarkupString\)'
+      - pattern-regex: 'new\s+(Microsoft\.AspNetCore\.Html\.)?HtmlString\('
+    message: >-
+      Unencoded output: Razor HTML-encodes every @ expression, and this writes text into the page as markup instead.
+      If any part of it comes from a user or the database, it is cross-site scripting (CWE-79). Write it with @value.
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation (Cross-site Scripting)"
+      owasp: "A03:2021 - Injection"
+
+  - id: apexpost-ef-raw-sql-built-from-strings
+    languages: [csharp]
+    pattern-either:
+      - pattern: $DB.FromSqlRaw($A + $B, ...)
+      - pattern: $DB.SqlQueryRaw<$T>($A + $B, ...)
+      - pattern: $DB.ExecuteSqlRaw($A + $B, ...)
+      - pattern: $DB.ExecuteSqlRawAsync($A + $B, ...)
+      - pattern: $DB.FromSqlRaw(string.Format(...), ...)
+      - pattern: $DB.SqlQueryRaw<$T>(string.Format(...), ...)
+      - pattern: $DB.ExecuteSqlRaw(string.Format(...), ...)
+      - pattern: $DB.ExecuteSqlRawAsync(string.Format(...), ...)
+    message: >-
+      SQL text built from strings is passed to a raw EF Core method, so a quote in a value can change the statement
+      (SQL injection, CWE-89). Use FromSql/SqlQuery with an interpolated string, which EF Core turns into parameters,
+      or pass DbParameter objects.
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)"
+      owasp: "A03:2021 - Injection"

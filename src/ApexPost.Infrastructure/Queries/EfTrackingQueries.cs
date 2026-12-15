@@ -23,8 +23,14 @@ public sealed class EfTrackingQueries(ApexPostDbContext db) : ITrackingQueries
         ArgumentNullException.ThrowIfNull(query);
         var filtered = Filtered(query);
         var total = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
-        var page = filtered.OrderBy(shipment => shipment.TrackingNumber).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize);
-        var items = total == 0 ? [] : await WithLatestScansAsync(page, cancellationToken).ConfigureAwait(false);
+        // In long: (page - 1) * pageSize overflowed an int past page 107,374,183 at 20 a page, and SQL Server refused
+        // the negative OFFSET with a 500 (DEBUGGING-LOG.md investigation 1). A page past the end is empty without asking
+        // SQL Server, so the offset that is sent is below the total and fits in an int.
+        var offset = (long)(query.Page - 1) * query.PageSize;
+        if (offset >= total) return new PagedResult<TrackedShipmentView>([], query.Page, query.PageSize, total);
+
+        var page = filtered.OrderBy(shipment => shipment.TrackingNumber).Skip((int)offset).Take(query.PageSize);
+        var items = await WithLatestScansAsync(page, cancellationToken).ConfigureAwait(false);
         return new PagedResult<TrackedShipmentView>(items, query.Page, query.PageSize, total);
     }
 

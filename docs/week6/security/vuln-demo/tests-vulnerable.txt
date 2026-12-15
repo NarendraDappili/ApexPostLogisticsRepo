@@ -1,0 +1,12 @@
+# week6-vuln-demo, commit ad5d998 (vulnerable)
+# dotnet test tests/ApexPost.Web.IntegrationTests --filter FullyQualifiedName~VulnerableDemoTests
+# Each failure shows the page text that should not be there.
+  Failed ApexPost.Web.IntegrationTests.VulnerableDemoTests.A_script_in_the_term_is_shown_as_text [8 s]
+String: ···"eading">Results for <img src=x onerror=al"···
+  Failed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "' OR 1=1 --") [1 s]
+String: ···"y>\r\n            <tr><td>PRD-001</td><td>D"···
+  Failed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "x' UNION SELECT StaffCode, PasswordHash, 0 FROM db"···) [2 s]
+String: ···"y>\r\n            <tr><td>STF-ADMIN-01</td>"···
+  Failed ApexPost.Web.IntegrationTests.VulnerableDemoTests.An_injected_quote_in_the_term_matches_nothing_and_reads_no_other_table(payload: "x' UNION SELECT StaffCode, Name, 0 FROM dbo.Staff "···) [1 s]
+String: ···"y>\r\n            <tr><td>STF-ADMIN-01</td>"···
+  Passed ApexPost.Web.IntegrationTests.VulnerableDemoTests.The_search_finds_a_product_by_part_of_its_name [2 s]

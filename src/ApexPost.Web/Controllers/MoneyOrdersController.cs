@@ -1,6 +1,7 @@
 using ApexPost.Application.MoneyOrders;
 using ApexPost.Application.Queries;
 using ApexPost.Domain.ValueObjects;
+using ApexPost.Web.Filters;
 using ApexPost.Web.Middleware;
 using ApexPost.Web.Models;
 using ApexPost.Web.Security;
@@ -60,11 +61,19 @@ public sealed class MoneyOrdersController(MoneyOrderWorkflowService moneyOrders,
         catch (ArgumentException) { return BadRequest(); }
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    // HandlesInvalidModel: the action shows an invalid form again itself, with the order's details, which the global
+    // validation filter cannot load.
+    [HttpPost, ValidateAntiForgeryToken, HandlesInvalidModel]
     public async Task<IActionResult> Verify(MoneyOrderVerificationViewModel input, CancellationToken cancellationToken)
     {
         var branchCode = User.FindFirst(ApexPostClaimTypes.BranchCode)?.Value;
         if (string.IsNullOrWhiteSpace(branchCode)) return Forbid();
+        if (!ModelState.IsValid)
+        {
+            input.Summary = await OwnSummaryAsync(input.MoneyOrderId, cancellationToken);
+            return View(input);
+        }
+
         try
         {
             var order = await moneyOrders.VerifyIdentityAsync(new MoneyOrderId(input.MoneyOrderId), new BranchCode(branchCode), new IdentityVerificationRequest(input.DocumentType, input.DocumentNumber), cancellationToken);

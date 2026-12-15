@@ -36,7 +36,7 @@ internal sealed class StubServer : HttpMessageHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
-        _requests.Enqueue(new Recorded(request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), body));
+        _requests.Enqueue(new Recorded(request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), body, System.Diagnostics.Activity.Current?.Context));
         return RespondAsync is { } respondAsync ? await respondAsync(request, cancellationToken) : Respond(request);
     }
 
@@ -45,5 +45,9 @@ internal sealed class StubServer : HttpMessageHandler
     {
     }
 
-    public sealed record Recorded(HttpMethod Method, Uri Uri, string? Authorization, string? Body);
+    /// <param name="Span">
+    /// The span current when the request reached the wire. A real socket handler writes it as the W3C traceparent
+    /// header, so it is the trace the server joins (UploadTracingTests).
+    /// </param>
+    public sealed record Recorded(HttpMethod Method, Uri Uri, string? Authorization, string? Body, System.Diagnostics.ActivityContext? Span);
 }

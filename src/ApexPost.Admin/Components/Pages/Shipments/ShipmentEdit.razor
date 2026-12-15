@@ -1,0 +1,102 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@rendermode InteractiveServer
+@inherits AdminPage
+@inject IApexPostClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Edit @TrackingNumber · ApexPost admin</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/shipments">Shipments</a></li>
+        <li class="breadcrumb-item"><a href="@($"/shipments/{TrackingNumber}")">@TrackingNumber</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+</nav>
+
+@if (_shipment is null || _form is null)
+{
+    @if (Error is null)
+    {
+        <h1>Edit @TrackingNumber</h1>
+        <p>Loading…</p>
+    }
+    else
+    {
+        <ShipmentLoadProblem Error="Error" TrackingNumber="@TrackingNumber" OnRetry="LoadAsync" />
+    }
+}
+else if (!ShipmentStatuses.CanEdit(_shipment.Status))
+{
+    <h1>Edit @TrackingNumber</h1>
+    <ApiErrorAlert Error="Error" />
+    <div class="alert alert-info" role="status" id="final-status">
+        This shipment is @ShipmentStatuses.Label(_shipment.Status).ToLowerInvariant(), which is final: its details can no longer change.
+        <a href="@($"/shipments/{TrackingNumber}")">Back to the shipment</a>
+    </div>
+}
+else
+{
+    <h1>Edit @TrackingNumber</h1>
+
+    @if (_reloaded)
+    {
+        <div class="alert alert-info" role="status" id="reloaded">The form now shows the shipment as it is in the API. Make your changes again.</div>
+    }
+
+    <ApiErrorAlert Error="Error" FieldsShownByForm="ServerValidation.FieldsOf(_form)">
+        @if (Error?.Status == 409)
+        {
+            <div class="mt-2">
+                Your changes were not saved. Someone else changed the shipment meanwhile, or a courier's scan moved it on.
+                <button type="button" class="btn btn-sm btn-outline-danger ms-1" id="reload" @onclick="ReloadAsync">Reload the shipment</button>
+            </div>
+        }
+    </ApiErrorAlert>
+
+    <p class="text-body-secondary">The recipient and the weight can change until the shipment is delivered or its delivery fails. The tracking number and the status do not change here.</p>
+    <EditForm Model="_form" OnValidSubmit="SaveAsync" class="col-lg-6" id="shipment-form">
+        <DataAnnotationsValidator />
+        <ServerValidation Error="Error" />
+        <ShipmentFields Model="_form" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Saving…" : "Save changes")</button>
+            <a class="btn btn-outline-secondary" href="@($"/shipments/{TrackingNumber}")">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private ShipmentResponse? _shipment;
+    private ShipmentDetailsForm? _form;
+    private bool _saving;
+    private bool _reloaded;
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _shipment = await ReadApiOnceAsync($"shipment:{TrackingNumber}", cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+        _form = _shipment is null ? null : ShipmentDetailsForm.From(_shipment);
+    }
+
+    /// <summary>After a 409: the shipment as it is now replaces what the admin typed, which the API refused.</summary>
+    private async Task ReloadAsync()
+    {
+        await LoadAsync();
+        _reloaded = _shipment is not null;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _reloaded = false;
+        var saved = await CallApiAsync(cancellationToken => Api.UpdateShipmentAsync(TrackingNumber, _form!.ToUpdateRequest(), cancellationToken));
+        _saving = false;
+        if (saved is not null) Navigation.NavigateTo($"/shipments/{saved.TrackingNumber}?saved=true");
+    }
+}

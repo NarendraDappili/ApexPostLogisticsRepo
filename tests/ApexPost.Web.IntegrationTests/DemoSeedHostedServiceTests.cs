@@ -49,7 +49,16 @@ public sealed class DemoSeedHostedServiceTests
     [Fact]
     public async Task Stopping_the_seeder_does_nothing()
     {
-        await Service("Development", "true", null, new RefusingScopeFactory(), new CapturingLogger()).StopAsync(CancellationToken.None);
+        var scopes = new RefusingScopeFactory();
+        var logger = new CapturingLogger();
+
+        var stopping = Service("Development", "true", null, scopes, logger).StopAsync(CancellationToken.None);
+
+        // It finishes at once, opens no scope (no database work) and logs nothing.
+        Assert.True(stopping.IsCompletedSuccessfully);
+        await stopping;
+        Assert.Equal(0, scopes.Requests);
+        Assert.Empty(logger.Messages);
     }
 
     private static DemoDataSeedHostedService Service(string environment, string? enabled, string? password, IServiceScopeFactory scopes, ILogger<DemoDataSeedHostedService> logger)

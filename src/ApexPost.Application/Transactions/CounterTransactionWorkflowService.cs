@@ -60,7 +60,7 @@ public sealed class CounterTransactionWorkflowService
         var branchCode = new BranchCode(request.BranchCode);
         var counterCode = new CounterCode(request.CounterCode);
         var clerkId = new StaffId(request.ClerkId);
-        if (!Enum.IsDefined(request.PaymentMethod)) throw new ArgumentOutOfRangeException(nameof(request.PaymentMethod));
+        if (!Enum.IsDefined(request.PaymentMethod)) throw new ArgumentOutOfRangeException(nameof(request), "The payment method is not supported.");
         if (request.RetailLines is null || request.ShipmentIds is null || request.MoneyOrderIds is null) throw new ArgumentException("Transaction line collections are required.");
 
         await ValidatePointOfSaleAsync(id, branchCode, counterCode, clerkId, cancellationToken).ConfigureAwait(false);

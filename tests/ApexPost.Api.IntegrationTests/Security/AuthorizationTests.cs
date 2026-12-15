@@ -114,7 +114,12 @@ public sealed class AuthorizationTests
         ["UploadScans"] = ApiRoles.Courier,
         // v2 only, with a partner API key instead of a token.
         ["GetPartnerShipment"] = null,
+        // v2 only, open to anyone: it is where an admin gets a token (AdminSignInTests).
+        ["CreateAccessToken"] = null,
     };
+
+    /// <summary>The actions that exist in v2 only.</summary>
+    private static readonly string[] V2Only = ["GetPartnerShipment", "CreateAccessToken"];
 
     [Fact]
     public void Every_action_in_both_versions_has_its_role_and_declares_a_403_exactly_when_it_has_one()
@@ -124,7 +129,7 @@ public sealed class AuthorizationTests
             .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .ToList();
 
-        Assert.Equal((RoleByAction.Count - 1) * 2 + 1, actions.Count);
+        Assert.Equal((RoleByAction.Count - V2Only.Length) * 2 + V2Only.Length, actions.Count);
         Assert.All(actions, action =>
         {
             var role = RoleByAction[action.Name];
@@ -132,8 +137,11 @@ public sealed class AuthorizationTests
             Assert.Equal(role, action.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
             Assert.True(declares403 == (role is not null), $"{action.DeclaringType!.FullName}.{action.Name}");
             Assert.Equal(action.Name == "UploadScans", action.GetCustomAttribute<RequireOwnCourierIdAttribute>() is not null);
-            // Only an action that checks a partner key instead may skip the token, and it must check one.
-            Assert.Equal(action.GetCustomAttribute<RequirePartnerApiKeyAttribute>() is not null, action.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
+            // Only an action that checks a partner key instead may skip the token, and it must check one; the one
+            // other exception is the sign-in itself, which is rate limited instead.
+            var signIn = action.Name == "CreateAccessToken";
+            Assert.Equal(signIn || action.GetCustomAttribute<RequirePartnerApiKeyAttribute>() is not null, action.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
+            Assert.Equal(signIn, action.GetCustomAttribute<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>() is not null);
         });
     }
 
