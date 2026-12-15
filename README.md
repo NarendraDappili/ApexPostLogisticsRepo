@@ -535,7 +535,8 @@ Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working i
 - chose between the options for each decision (D1 to D7 in the Week 6 plan) and approved the plan for each step before it started;
 - reviewed every change before committing it;
 - made every commit, push, pull request and merge. Claude Code never committed;
-- created the SonarQube project, token and first quality gate in its web UI, and set up their own admin account.
+- created the SonarQube project, token and first quality gate in its web UI, and set up their own admin account;
+- took the two screenshots of the final SonarQube run (`sonar-dashboard-final.png`, `sonar-quality-gate-final.png`).
 
 **What Claude Code did, step by step:**
 
@@ -548,7 +549,7 @@ Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working i
 | S10, Burp Suite | Wrote the test matrix and the script that sent the requests through Burp's proxy. Ran both runs, took the `burp-*` screenshots and made the header fixes with their tests |
 | S11, debugging | Ran the three investigations: it drove its own Visual Studio instance through Visual Studio's automation interface, and ran `dotnet-dump`. Took the `dbg*` screenshots, made the fixes and wrote DEBUGGING-LOG.md |
 | S12, mobile security | Reviewed the courier client, made the two fixes with their tests and wrote MOBILE-SECURITY.md |
-| S13, final | Ran the final SonarQube analysis and wrote the final reports and the viva notes |
+| S13, final | Ran the final SonarQube analysis. It failed the gate with 10 new issues in the Week 6 code; Claude Code fixed them (SF-26 among them) with their tests, fixed a test that could count another test's span, and re-ran the analysis until the gate passed. Wrote the final reports, TEST-RUN.md and the viva notes |
 
 **How the work was checked.**
 - Every fix has a test that fails without it.
