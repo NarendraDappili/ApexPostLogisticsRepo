@@ -64,7 +64,8 @@ public sealed class NewShipmentForm : ShipmentDetailsForm
 {
     [Display(Name = "Tracking number")]
     [Required(ErrorMessage = "Enter the tracking number.")]
-    [RegularExpression(TrackingNumbers.Pattern, ErrorMessage = "A tracking number is APX- followed by eight digits, for example APX-24000001.")]
+    [RegularExpression(TrackingNumbers.Pattern, ErrorMessage = "A tracking number is APX- followed by eight digits, for example APX-24000001.",
+        MatchTimeoutInMilliseconds = TrackingNumbers.MatchTimeoutMilliseconds)]
     public string? TrackingNumber { get; set; }
 
     public CreateShipmentRequest ToCreateRequest() => new()
@@ -79,14 +80,24 @@ public sealed class NewShipmentForm : ShipmentDetailsForm
 }
 
 /// <summary>The tracking-number rule shared by the forms and the "open by tracking number" box.</summary>
-public static class TrackingNumbers
+public static partial class TrackingNumbers
 {
     /// <summary>The API's own pattern: APX- and eight ASCII digits. Surrounding spaces and lower case are forgiven.</summary>
     public const string Pattern = @"^\s*[Aa][Pp][Xx]-[0-9]{8}\s*$";
 
+    /// <summary>
+    /// How long one match may run. The box takes any text the admin types or pastes, so the regex is bounded
+    /// (SonarQube S6444, SF-26): a match that runs longer throws instead of holding the circuit's thread.
+    /// </summary>
+    internal const int MatchTimeoutMilliseconds = 100;
+
     /// <summary>The tracking number in the API's form, or null if it is not one.</summary>
     public static string? Normalise(string? value) =>
-        value is not null && System.Text.RegularExpressions.Regex.IsMatch(value, Pattern) ? value.Trim().ToUpperInvariant() : null;
+        value is not null && Matcher().IsMatch(value) ? value.Trim().ToUpperInvariant() : null;
+
+    /// <summary>The pattern, compiled when the panel is built, with its timeout.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(Pattern, System.Text.RegularExpressions.RegexOptions.None, MatchTimeoutMilliseconds)]
+    internal static partial System.Text.RegularExpressions.Regex Matcher();
 }
 
 /// <summary>What the panel says about each status, and what an admin may still do in it.</summary>

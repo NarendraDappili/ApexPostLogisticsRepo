@@ -35,7 +35,7 @@ public sealed class SensitiveDataMaskingEnricher : ILogEventEnricher
         _ => value,
     };
 
-    private static LogEventPropertyValue MaskStructure(StructureValue structure)
+    private static StructureValue MaskStructure(StructureValue structure)
     {
         var changed = false;
         var properties = structure.Properties.Select(property =>
@@ -47,14 +47,14 @@ public sealed class SensitiveDataMaskingEnricher : ILogEventEnricher
         return changed ? new StructureValue(properties, structure.TypeTag) : structure;
     }
 
-    private static LogEventPropertyValue MaskSequence(SequenceValue sequence)
+    private static SequenceValue MaskSequence(SequenceValue sequence)
     {
         var elements = sequence.Elements.Select(Mask).ToArray();
         return elements.Where((element, index) => !ReferenceEquals(element, sequence.Elements[index])).Any() ? new SequenceValue(elements) : sequence;
     }
 
     // Headers, form fields and other name/value collections arrive as dictionaries: the key decides, as a name does.
-    private static LogEventPropertyValue MaskDictionary(DictionaryValue dictionary)
+    private static DictionaryValue MaskDictionary(DictionaryValue dictionary)
     {
         var changed = false;
         var elements = dictionary.Elements.Select(element =>

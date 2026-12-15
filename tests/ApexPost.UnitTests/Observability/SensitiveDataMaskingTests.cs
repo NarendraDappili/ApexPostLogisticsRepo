@@ -231,6 +231,9 @@ public sealed class SensitiveDataMaskingTests
     {
         public string StaffId { get; } = staffId;
 
+        // An instance property on purpose: destructuring reads instance properties only, so a static one would not prove
+        // that the policy skips it.
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Must be an instance property for the destructuring policy to meet it.")]
         public string Password => throw new InvalidOperationException("The password was read.");
     }
 }

@@ -13,7 +13,7 @@ namespace ApexPost.Web.IntegrationTests;
 /// ID and role but not the staff member's name, and no password, antiforgery token, cookie or personal detail typed
 /// into a form reaches any sink. The test sink sees the events after masking, exactly as the console and the file do.
 /// </summary>
-public sealed class StructuredLoggingTests
+public sealed partial class StructuredLoggingTests
 {
     private const string RequestTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
 
@@ -49,7 +49,10 @@ public sealed class StructuredLoggingTests
         var authCookie = signedIn.Headers.GetValues("Set-Cookie").Select(header => header.Split(';')[0].Split('=', 2)[1]).OrderByDescending(value => value.Length).First();
         var token = await GetAntiforgeryTokenAsync(admin, "/StaffAdmin/Create");
 
-        var created = await admin.PostAsync("/StaffAdmin/Create", new FormUrlEncodedContent([
+        // The two attempts below run in a trace of their own. OpenTelemetry hears every span in the process, including
+        // those of other test classes running at the same time, so the span checks count only this trace.
+        var trace = ActivityTraceId.CreateRandom();
+        var created = await PostInTraceAsync(admin, "/StaffAdmin/Create", trace, new FormUrlEncodedContent([
             new("__RequestVerificationToken", token), new("StaffId", "STF-LOG-01"), new("Name", "Logging Check Clerk"),
             new("Email", "logging.check@example.test"), new("Role", "0"), new("BranchCode", "BR-NORTH"), new("Password", "logging-check-password") ]));
 
@@ -57,7 +60,7 @@ public sealed class StructuredLoggingTests
         // The same email again: SQL Server refuses it with "The duplicate key value is (logging.check@example.test)",
         // and EF Core logs that exception at Error before the app turns it into a 409 on the form.
         token = await GetAntiforgeryTokenAsync(admin, "/StaffAdmin/Create");
-        var duplicate = await admin.PostAsync("/StaffAdmin/Create", new FormUrlEncodedContent([
+        var duplicate = await PostInTraceAsync(admin, "/StaffAdmin/Create", trace, new FormUrlEncodedContent([
             new("__RequestVerificationToken", token), new("StaffId", "STF-LOG-02"), new("Name", "Logging Check Clerk"),
             new("Email", "logging.check@example.test"), new("Role", "0"), new("BranchCode", "BR-NORTH"), new("Password", "logging-check-password") ]));
 
@@ -74,8 +77,8 @@ public sealed class StructuredLoggingTests
         // closed the command span, so that span is not marked as an error; the request span shows the 409.)
         await factory.Spans.WaitForAsync(exported => exported.Count(span => span.Kind == ActivityKind.Server && span.DisplayName.StartsWith("POST", StringComparison.Ordinal)) >= 4);
         var spans = factory.Spans.Snapshot();
-        Assert.Contains(spans, span => span.Kind == ActivityKind.Server && span.GetTagItem("http.response.status_code") is 409);
-        Assert.Equal(2, spans.Count(span => span.Kind == ActivityKind.Client && span.DisplayName.Contains("[Staff]", StringComparison.Ordinal) && span.GetTagItem("db.query.text") is string text && text.Contains("INSERT INTO [Staff]", StringComparison.Ordinal)));
+        Assert.Contains(spans, span => span.TraceId == trace && span.Kind == ActivityKind.Server && span.GetTagItem("http.response.status_code") is 409);
+        Assert.Equal(2, spans.Count(span => span.TraceId == trace && span.Kind == ActivityKind.Client && span.DisplayName.Contains("[Staff]", StringComparison.Ordinal) && span.GetTagItem("db.query.text") is string text && text.Contains("INSERT INTO [Staff]", StringComparison.Ordinal)));
         Assert.All(spans, span => Assert.All(secrets, secret => Assert.DoesNotContain(secret, ExportedSpans.Exported(span), StringComparison.Ordinal)));
     }
 
@@ -86,10 +89,18 @@ public sealed class StructuredLoggingTests
             new("__RequestVerificationToken", token), new("StaffId", staffId), new("Password", password) ]));
     }
 
+    // A W3C traceparent the app continues, so the request and its SQL spans join the given trace.
+    private static async Task<HttpResponseMessage> PostInTraceAsync(HttpClient client, string path, ActivityTraceId trace, HttpContent content)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
+        request.Headers.Add("traceparent", $"00-{trace.ToHexString()}-{ActivitySpanId.CreateRandom().ToHexString()}-01");
+        return await client.SendAsync(request);
+    }
+
     private static async Task<string> GetAntiforgeryTokenAsync(HttpClient client, string path)
     {
         var page = await client.GetStringAsync(path);
-        var token = Regex.Match(page, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var token = AntiforgeryField().Match(page).Groups[1].Value;
         Assert.False(string.IsNullOrEmpty(token), $"No antiforgery token on {path}.");
         return token;
     }
@@ -100,4 +111,7 @@ public sealed class StructuredLoggingTests
     // All a sink could write for the event: the message, every property at any depth and the exception.
     private static string Written(LogEvent logged) =>
         string.Join(" ", [logged.RenderMessage(), .. logged.Properties.Select(property => $"{property.Key}={property.Value}"), logged.Exception?.ToString() ?? ""]);
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
+    private static partial Regex AntiforgeryField();
 }
