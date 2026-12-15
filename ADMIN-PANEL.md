@@ -85,6 +85,14 @@ That one method gives every page the same behaviour:
 - A failure the admin cannot fix (no answer, or a 5xx) is logged at Warning with its reference. A refusal (4xx) is not logged: the API has already recorded it.
 - Leaving the page cancels its calls.
 
+**What a page shows on opening is read once.** A page opened by its address renders twice: on the server for the first response (the prerender), then again when the browser's circuit starts. So the reads a page makes on opening go through `ReadApiOnceAsync`, which runs `CallApiAsync` in the prerender and passes the answer on to the circuit with `PersistentComponentState`:
+
+```csharp
+_shipment = await ReadApiOnceAsync($"shipment:{TrackingNumber}", cancellationToken => Api.GetShipmentAsync(TrackingNumber, cancellationToken));
+```
+
+Before this, the dashboard sent 14 requests per visit instead of 7, and each other page twice its reads ([DEBUGGING-LOG.md](DEBUGGING-LOG.md), investigation 2). An answer is taken only once, so Retry and the reload after a save still ask the API. A failure is not passed on.
+
 **The API is the only backend.** Architecture tests check this on every build:
 - `ApexPost.Admin.deps.json` contains no Entity Framework, no SQL client and no Dapper. The only ApexPost libraries in it are Admin, Client and Observability.
 - No source file creates an `HttpClient`, asks for `IHttpClientFactory`, or names a `DbContext`, `SqlConnection`, `SqlCommand` or `FromSql`.

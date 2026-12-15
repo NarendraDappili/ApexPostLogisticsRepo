@@ -6,7 +6,7 @@ This folder holds the evidence for the Week 6 deliverables. The deliverables the
 |---|---|---|
 | [QUALITY-REPORT.md](../../QUALITY-REPORT.md) | A1 SonarQube | [sonar/](sonar) (exported results of each analysis), `screenshots/sonar-*.png` |
 | [SECURITY-FINDINGS.md](../../SECURITY-FINDINGS.md) | A2 SAST, A3 Burp | [security/](security) (scanner output), `screenshots/burp-*.png` |
-| DEBUGGING-LOG.md | A4 debugging | `screenshots/debug-*.png` |
+| [DEBUGGING-LOG.md](../../DEBUGGING-LOG.md) | A4 debugging | [debugging/](debugging) (the dump analysis, the leak patch, the requests), `screenshots/dbg*.png` |
 | [OBSERVABILITY.md](../../OBSERVABILITY.md) | A5 logging and telemetry | [observability/](observability) (log samples, the CA2254 check), `screenshots/obs-*.png` |
 | MOBILE-SECURITY.md | courier client security | — |
 | ADMIN-PANEL.md | Part B admin panel | `screenshots/admin-*.png` |
@@ -54,6 +54,14 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [burp/run-after.txt](burp/run-after.txt) | The same run after the fixes: 54 of 54 |
 | [burp/before-fixes/summary.md](burp/before-fixes/summary.md), [burp/after-fixes/summary.md](burp/after-fixes/summary.md) | The two runs as saved in Burp's HTTP history, made into a redacted report by [scripts/burp](../../scripts/burp/README.md): one row per request with its status and security headers; every request and response in `items.json` |
 
+## Debugging
+
+| File | Shows |
+|---|---|
+| [debugging/dump-analysis.md](debugging/dump-analysis.md) | Investigation 3: the `dotnet-dump` commands and their output. The heap from 13 MB to 1,030 MB, 20,030 kept `DbContext`s in `dumpheap -stat`, the `gcroot` chain to the singleton options monitor, `dumpobj` on its change delegate, the threads from `clrstack -all`, and the regression test with and without the leak. No dump is committed |
+| [debugging/leak-demo.patch](debugging/leak-demo.patch) | The leak reproduced on purpose for investigation 3: a scoped service that subscribes to `IOptionsMonitor.OnChange` and drops the subscription. It was applied for the run with `git apply` and never committed to the code |
+| [debugging/investigation-1.http](debugging/investigation-1.http) | Investigation 1's requests for Visual Studio's HTTP client: page 1, the last page that fits, the first that overflowed, and `int.MaxValue` |
+
 ## Admin panel
 
 | File | Shows |
@@ -74,6 +82,13 @@ The viva and the step-by-step log are in [PRESENTATION.md](PRESENTATION.md).
 | [screenshots/obs-trace.png](screenshots/obs-trace.png) | That same trace in the Aspire Dashboard: from the courier app, through the API, to SQL Server, with the `UploadScans` span (OBSERVABILITY.md §7.6) |
 | [screenshots/obs-metric.png](screenshots/obs-metric.png) | The `apexpost.scans.uploaded` histogram in the dashboard |
 | [screenshots/obs-trace-logs.png](screenshots/obs-trace-logs.png) | The API's structured logs filtered by the same trace ID |
+| [screenshots/dbg1-condition.png](screenshots/dbg1-condition.png) | Investigation 1 in Visual Studio: the tracepoint in `EfTrackingQueries.ListAsync` and the breakpoint with the condition `(query.Page - 1) * query.PageSize < 0` |
+| [screenshots/dbg1-stopped.png](screenshots/dbg1-stopped.png) | Stopped by that condition on page 107374184: the Watch window shows the `int` offset -2147483636 and the `long` one 2147483660 |
+| [screenshots/dbg1-exception.png](screenshots/dbg1-exception.png) | The `SqlException` that followed: "The offset specified in a OFFSET clause may not be negative" |
+| [screenshots/dbg1-output.png](screenshots/dbg1-output.png) | The tracepoint's three lines in the Output window (offsets 0, 2147483640, -2147483636), then the exception |
+| [screenshots/dbg2-prerender-break.png](screenshots/dbg2-prerender-break.png) | Investigation 2: the dashboard's `LoadAsync` stopped in the prerender, `RendererInfo.Name` "Static", not interactive |
+| [screenshots/dbg2-interactive-break.png](screenshots/dbg2-interactive-break.png) | The same line stopped again on the circuit, "Server", interactive |
+| [screenshots/dbg2-diagnostic-events.png](screenshots/dbg2-diagnostic-events.png) | Diagnostic Tools, Events tab: the two stops on `Home.razor` line 59 in one visit, the second 836 ms after the first |
 | [screenshots/admin-login.png](screenshots/admin-login.png) | The admin panel's sign-in page after a wrong password, coming from a sign-out: the one generic message only, and the password field empty. Retaken in S8 ([how](admin/live-check-s8.md#screenshots)) |
 | [screenshots/admin-home.png](screenshots/admin-home.png) | The panel signed in (S7): "Signed in as", the session's end time, the shipment count from the API, and Sign out. Since S8 the home page is the dashboard (`admin-dashboard.png`) |
 | [screenshots/admin-session-expired.png](screenshots/admin-session-expired.png) | The sign-in page after the session ended, saying "Your session has expired. Sign in again to continue." |
