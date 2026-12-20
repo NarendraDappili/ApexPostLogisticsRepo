@@ -11,8 +11,9 @@ namespace ApexPost.Branch;
 /// </summary>
 public partial class App : Application
 {
-    // The one place that chooses where the data comes from.
-    private readonly IShipmentDataService _data = new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400));
+    // The one place that chooses where the data comes from. For the sample data, without a server:
+    // new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
+    private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri(ApiAddress.Value));
 
     public App()
     {
