@@ -44,7 +44,7 @@ public sealed class ShipmentDetailsViewModel : ViewModelBase
         private set => SetProperty(ref _shipment, value);
     }
 
-    /// <summary>The scans, newest first.</summary>
+    /// <summary>The scans, oldest first, as the back end returns them.</summary>
     public ObservableCollection<Scan> Scans { get; } = [];
 
     /// <summary>Which of the page's two views is shown: the scan history, or the overview.</summary>
