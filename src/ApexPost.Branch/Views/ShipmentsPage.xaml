@@ -7,7 +7,8 @@
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
              x:Name="Page"
-             Title="Shipments">
+             Title="Shipments"
+             HideSoftInputOnTapped="True">
 
     <ContentPage.Behaviors>
         <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
@@ -47,6 +48,7 @@
                 <Border Style="{StaticResource Card}" Padding="{OnPlatform Android='14,0', WinUI='12,2'}" MinimumHeightRequest="{StaticResource ControlHeight}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <Label Text="{x:Static res:Icons.Search}" Style="{StaticResource Icon}" />
+                        <!-- Android reads the placeholder aloud instead of a description. -->
                         <Entry Grid.Column="1"
                                Text="{Binding SearchText, Mode=TwoWay}"
                                Placeholder="{OnIdiom Phone='City or APX- number', Default='Search by city, or open a shipment by its tracking number'}"
@@ -54,7 +56,8 @@
                                IsTextPredictionEnabled="False"
                                ReturnType="Search"
                                ReturnCommand="{Binding SearchCommand}"
-                               SemanticProperties.Description="Search by city or tracking number" />
+                               Completed="OnSearchCompleted"
+                               SemanticProperties.Description="{OnPlatform WinUI='Search by city or tracking number'}" />
                     </Grid>
                 </Border>
                 <Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand}" VerticalOptions="Center" />

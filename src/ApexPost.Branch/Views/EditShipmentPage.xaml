@@ -6,7 +6,8 @@
              x:Class="ApexPost.Branch.Views.EditShipmentPage"
              Title="Edit shipment">
 
-    <ScrollView>
+    <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->
+    <ScrollView SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,32', Default='28,24,28,32'}" Spacing="16" MaximumWidthRequest="900">
             <Label Text="{Binding TrackingNumber, Mode=OneTime}" Style="{StaticResource Title}" />
 
