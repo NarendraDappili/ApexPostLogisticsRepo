@@ -430,8 +430,8 @@ The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` 
 ## Tests
 
 ```powershell
-dotnet build ApexPost.slnx -c Release -warnaserror
-dotnet test ApexPost.slnx -c Release --no-build                  # all tests
+dotnet build ApexPost.BackEnd.slnf -c Release -warnaserror       # everything except the .NET MAUI app
+dotnet test ApexPost.BackEnd.slnf -c Release --no-build          # all tests
 dotnet test tests/ApexPost.UnitTests -c Release --no-build       # unit tests only: seconds, nothing installed
 dotnet test tests/ApexPost.Specs -c Release --no-build           # the Gherkin acceptance scenarios (Reqnroll)
 ```

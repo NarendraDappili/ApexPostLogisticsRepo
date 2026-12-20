@@ -6,7 +6,7 @@ on:
   # Step PRs merge into a week branch first (week4-partA, week4/partB, week5-testing, week6-security-admin, ...), so they are checked on
   # Linux before the week reaches master. A '*' never matches '/', so the naming styles need one pattern each.
   pull_request:
-    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*', 'week6-*' ]
+    branches: [ master, 'week4-part*', 'week4/part*', 'week5-*', 'week6-*', 'week7-8-*' ]
 
 permissions:
   contents: read
@@ -21,12 +21,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The filter is the whole solution without the .NET MAUI app, whose Windows target cannot be built on Linux. The
+      # branch-app job below builds the app.
       - name: Restore
-        run: dotnet restore ApexPost.slnx
+        run: dotnet restore ApexPost.BackEnd.slnf
 
       # Warnings fail the build: the brief requires a zero-warning build.
       - name: Build
-        run: dotnet build ApexPost.slnx --no-restore --configuration Release -warnaserror
+        run: dotnet build ApexPost.BackEnd.slnf --no-restore --configuration Release -warnaserror
 
       # Every change to the EF Core model must come with a migration. This needs no database: the design-time
       # factory falls back to an offline connection string when no secret is set.
@@ -90,3 +92,22 @@ jobs:
         run: >-
           dotnet test tests/ApexPost.Web.IntegrationTests --no-build --configuration Release
           --filter "FullyQualifiedName~ProblemDetailsMappingTests|FullyQualifiedName~AuthenticationTests"
+
+  # ApexPost Branch App (.NET MAUI, Weeks 7 and 8): one project, built for both of its platforms with zero warnings.
+  branch-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the MAUI workloads
+        run: dotnet workload install maui-android maui-windows
+
+      - name: Build for Windows
+        run: dotnet build src/ApexPost.Branch -f net10.0-windows10.0.19041.0 --configuration Debug -warnaserror
+
+      - name: Build for Android
+        run: dotnet build src/ApexPost.Branch -f net10.0-android --configuration Debug -warnaserror
