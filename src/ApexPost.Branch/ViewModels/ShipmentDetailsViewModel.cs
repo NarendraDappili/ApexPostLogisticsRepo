@@ -15,17 +15,24 @@ public sealed class ShipmentDetailsViewModel : ViewModelBase
     private bool _isHistoryShown;
     private string _emptyMessage = string.Empty;
 
-    public ShipmentDetailsViewModel(IShipmentDataService data, Shipment shipment)
+    /// <param name="data">The back end.</param>
+    /// <param name="shipment">The shipment the user chose.</param>
+    /// <param name="openEdit">Opens the edit form of the shipment as it is now.</param>
+    public ShipmentDetailsViewModel(IShipmentDataService data, Shipment shipment, Func<Shipment, Task> openEdit)
         : base(data)
     {
         ArgumentNullException.ThrowIfNull(shipment);
+        ArgumentNullException.ThrowIfNull(openEdit);
         _shipment = shipment;
         LoadCommand = CreateCommand(LoadAsync);
+        EditCommand = CreateNavigationCommand(() => openEdit(Shipment));
         ShowOverviewCommand = new RelayCommand(() => IsHistoryShown = false);
         ShowHistoryCommand = new RelayCommand(() => IsHistoryShown = true);
     }
 
     public AsyncRelayCommand LoadCommand { get; }
+
+    public AsyncRelayCommand EditCommand { get; }
 
     public RelayCommand ShowOverviewCommand { get; }
 

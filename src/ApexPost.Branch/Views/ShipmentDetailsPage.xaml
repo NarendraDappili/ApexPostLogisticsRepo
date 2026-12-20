@@ -15,10 +15,11 @@
           Padding="{OnIdiom Phone='16,16,16,0', Default='28,24,28,0'}"
           MaximumWidthRequest="900">
 
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-            <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Title}" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+            <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Title}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
             <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="24" VerticalOptions="Center" />
             <controls:StatusBadge Grid.Column="2" Status="{Binding Shipment.Status}" />
+            <Button Grid.Column="3" Text="Edit" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" />
         </Grid>
 
         <controls:ErrorBanner Grid.Row="1" Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />

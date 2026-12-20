@@ -69,6 +69,13 @@ public abstract class ViewModelBase : ObservableObject
         return CreateCommand(parameter => RunAsync(() => call((T)parameter!)), parameter => parameter is T);
     }
 
+    /// <summary>A command that only moves to another page or asks a question. It too waits while a call runs.</summary>
+    protected AsyncRelayCommand CreateNavigationCommand(Func<Task> navigate)
+    {
+        ArgumentNullException.ThrowIfNull(navigate);
+        return CreateCommand(_ => navigate(), _ => true);
+    }
+
     /// <summary>Makes every command check again whether it can run; called when something they depend on changes.</summary>
     protected void RefreshCommands()
     {
