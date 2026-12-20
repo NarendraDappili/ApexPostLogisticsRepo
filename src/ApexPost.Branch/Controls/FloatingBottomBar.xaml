@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
+             xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             x:Class="ApexPost.Branch.Controls.FloatingBottomBar"
+             x:Name="Root"
+             HorizontalOptions="Center"
+             VerticalOptions="End"
+             Margin="16">
+
+    <ContentView.Resources>
+        <Style x:Key="BarItem" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+            <Setter Property="Padding" Value="0,6" />
+            <Setter Property="WidthRequest" Value="{OnIdiom Phone=98, Default=112}" />
+        </Style>
+        <Style x:Key="BarText" TargetType="Label" BasedOn="{StaticResource Caption}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+    </ContentView.Resources>
+
+    <Border BackgroundColor="{DynamicResource Surface}"
+            Stroke="{DynamicResource Outline}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 26"
+            Padding="6">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.25" Radius="16" Offset="0,4" />
+        </Border.Shadow>
+        <HorizontalStackLayout Spacing="4">
+            <Border Style="{StaticResource BarItem}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Dashboard}">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
+                                          CommandParameter="{x:Static nav:Routes.Dashboard}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout>
+                    <Label Text="{x:Static res:Icons.Dashboard}" Style="{StaticResource Icon}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Dashboard}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="Dashboard" Style="{StaticResource BarText}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Dashboard}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource BarItem}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Shipments}">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
+                                          CommandParameter="{x:Static nav:Routes.Shipments}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout>
+                    <Label Text="{x:Static res:Icons.AllShipments}" Style="{StaticResource Icon}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Shipments}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="Shipments" Style="{StaticResource BarText}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Shipments}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource BarItem}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Settings}">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
+                                          CommandParameter="{x:Static nav:Routes.Settings}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout>
+                    <Label Text="{x:Static res:Icons.Settings}" Style="{StaticResource Icon}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Settings}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="Settings" Style="{StaticResource BarText}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveRoute, Source={x:Reference Root}}" Value="{x:Static nav:Routes.Settings}">
+                                <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+        </HorizontalStackLayout>
+    </Border>
+
+</ContentView>
