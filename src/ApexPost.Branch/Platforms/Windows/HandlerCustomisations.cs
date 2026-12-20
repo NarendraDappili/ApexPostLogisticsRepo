@@ -1,8 +1,11 @@
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
+using Microsoft.UI.Xaml.Media;
 using WinUIBrush = Microsoft.UI.Xaml.Media.SolidColorBrush;
 using WinUIColors = Microsoft.UI.Colors;
 using WinUIControl = Microsoft.UI.Xaml.Controls.Control;
+using WinUIElement = Microsoft.UI.Xaml.UIElement;
+using WinUIPath = Microsoft.UI.Xaml.Shapes.Path;
 using WinUIThickness = Microsoft.UI.Xaml.Thickness;
 
 namespace ApexPost.Branch.Handlers;
@@ -50,6 +53,25 @@ internal static partial class HandlerCustomisations
             handler.PlatformView.FocusVisualPrimaryThickness = new WinUIThickness(3);
             handler.PlatformView.FocusVisualMargin = new WinUIThickness(-3);
         });
+
+    // Border -> BorderHandler -> ContentPanel with a Path. .NET MAUI moves the drawn Path by half the line's width, and
+    // WinUI then blends the finished picture over the pixels next to it. Moving the geometry before it is drawn gives a
+    // sharp line.
+    static partial void CustomiseBorder() =>
+        BorderHandler.Mapper.AppendToMapping(MappingKey, (handler, _) =>
+        {
+            if (handler.PlatformView.Children.OfType<WinUIPath>().FirstOrDefault() is not { } line) return;
+            MoveGeometry(line);
+            line.RegisterPropertyChangedCallback(WinUIElement.RenderTransformProperty, (_, _) => MoveGeometry(line));
+        });
+
+    private static void MoveGeometry(WinUIPath line)
+    {
+        // A border without a line is not moved, and its filled shape must be left alone.
+        if (line.RenderTransform is not TranslateTransform { X: > 0 } offset || line.Data is null) return;
+        line.Data.Transform = new TranslateTransform { X = offset.X, Y = offset.Y };
+        line.RenderTransform = null;
+    }
 
     private static void RemoveFrame(WinUIControl view, params ReadOnlySpan<string> resourceKeys)
     {

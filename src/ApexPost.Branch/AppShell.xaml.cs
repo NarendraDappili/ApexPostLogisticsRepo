@@ -61,11 +61,16 @@ public partial class AppShell : Shell
     private Task PushDetailsAsync(Shipment shipment) =>
         Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(_data, shipment, PushEditAsync)));
 
-    private Task PushEditAsync(Shipment shipment) =>
-        Navigation.PushAsync(new EditShipmentPage(new EditShipmentViewModel(
+    private Task PushEditAsync(Shipment shipment)
+    {
+        EditShipmentPage? page = null;
+        page = new EditShipmentPage(new EditShipmentViewModel(
             _data,
             shipment,
-            close: () => Navigation.PopAsync(),
+            // The user may have opened another page from the menu while it was saving. Then there is nothing to close.
+            close: () => Navigation.NavigationStack[^1] == page ? Navigation.PopAsync() : Task.CompletedTask,
             deleted: () => Navigation.PopToRootAsync(),
-            confirmDelete: trackingNumber => DisplayAlertAsync("Delete shipment", $"Delete {trackingNumber}? This cannot be undone.", "Delete", "Keep"))));
+            confirmDelete: trackingNumber => DisplayAlertAsync("Delete shipment", $"Delete {trackingNumber}? This cannot be undone.", "Delete", "Keep")));
+        return Navigation.PushAsync(page);
+    }
 }

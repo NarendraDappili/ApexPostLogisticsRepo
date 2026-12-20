@@ -17,4 +17,12 @@
     <Color x:Key="OnDanger">#FFFFFF</Color>
     <Color x:Key="DangerSurface">#FDECEC</Color>
 
+    <!-- The flyout. On Android it reaches behind the status bar, above the flyout's header, so its top is navy like the
+         header and the white clock can be read; the header covers the place where the colour changes. -->
+    <LinearGradientBrush x:Key="FlyoutSurface" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#14213D" Offset="0" />
+        <GradientStop Color="#14213D" Offset="{OnPlatform Android=0.12, WinUI=0}" />
+        <GradientStop Color="{StaticResource Surface}" Offset="{OnPlatform Android=0.12, WinUI=0}" />
+        <GradientStop Color="{StaticResource Surface}" Offset="1" />
+    </LinearGradientBrush>
 </ResourceDictionary>
