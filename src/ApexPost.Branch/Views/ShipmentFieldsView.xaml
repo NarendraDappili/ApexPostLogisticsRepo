@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentFieldsView">
+
+    <!-- A Grid keeps the fields aligned: one column on a phone, two in a wide window. -->
+    <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="14" ColumnSpacing="16">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidth">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Wide">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="800" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*,*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto,Auto" />
+                            <Setter TargetName="PhoneField" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="PhoneField" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="AddressField" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="AddressField" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="CityField" Property="Grid.Row" Value="2" />
+                            <Setter TargetName="WeightField" Property="Grid.Row" Value="2" />
+                            <Setter TargetName="WeightField" Property="Grid.Column" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </VisualStateManager.VisualStateGroups>
+
+        <controls:FormField Label="Recipient name" Error="{Binding Errors[recipientName]}">
+            <Entry Text="{Binding RecipientName, Mode=TwoWay}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
+        </controls:FormField>
+        <controls:FormField x:Name="PhoneField" Grid.Row="1" Label="Phone" Error="{Binding Errors[recipientPhone]}">
+            <Entry Text="{Binding RecipientPhone, Mode=TwoWay}" Placeholder="+91 90000 12345" Keyboard="Telephone" ReturnType="Next" />
+        </controls:FormField>
+        <controls:FormField x:Name="AddressField" Grid.Row="2" Label="Address" Error="{Binding Errors[recipientAddress]}">
+            <Entry Text="{Binding RecipientAddress, Mode=TwoWay}" Placeholder="House number and street" Keyboard="Text" ReturnType="Next" />
+        </controls:FormField>
+        <controls:FormField x:Name="CityField" Grid.Row="3" Label="City" Error="{Binding Errors[city]}">
+            <Entry Text="{Binding City, Mode=TwoWay}" Keyboard="Text" ReturnType="Next" />
+        </controls:FormField>
+        <controls:FormField x:Name="WeightField" Grid.Row="4" Label="Weight (kg)" Error="{Binding Errors[weightKg]}">
+            <Entry Text="{Binding Weight, Mode=TwoWay}" Placeholder="For example 2.5" Keyboard="Numeric" ReturnType="Done" />
+        </controls:FormField>
+    </Grid>
+
+</ContentView>
