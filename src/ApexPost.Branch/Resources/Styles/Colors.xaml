@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- The ApexPost brand. The icon and the splash screen use the same two colours. -->
+    <Color x:Key="BrandNavy">#14213D</Color>
+    <Color x:Key="BrandAmber">#FFB703</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+
+</ResourceDictionary>
