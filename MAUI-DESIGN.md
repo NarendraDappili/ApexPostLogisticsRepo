@@ -1,0 +1,294 @@
+# ApexPost Branch App: design
+
+The Branch App, [`src/ApexPost.Branch`](src/ApexPost.Branch), is a .NET MAUI app for the staff of a post-office branch, built for Android and Windows from one project. Staff sign in, see the totals per status, find a shipment, read its scan history, and create, edit and delete shipments. All its data comes from the existing ApexPost API v2, through the generated typed client `ApexPost.Client`. The API was not changed for it.
+
+How to run it is in the [README](README.md#branch-app-weeks-7-and-8). The screenshots are in [docs/week7-8](docs/week7-8/README.md).
+
+**Contents:**
+1. [Project structure](#1-project-structure)
+2. [Handlers: from a XAML control to a native one](#2-handlers-from-a-xaml-control-to-a-native-one)
+3. [XAML decisions](#3-xaml-decisions)
+4. [Layout per screen](#4-layout-per-screen)
+5. [Handler customisations and platform styling](#5-handler-customisations-and-platform-styling)
+6. [MVVM](#6-mvvm)
+7. [Navigation map](#7-navigation-map)
+8. [Screens and API endpoints](#8-screens-and-api-endpoints)
+9. [Errors: what the user sees](#9-errors-what-the-user-sees)
+10. [Connection and session](#10-connection-and-session)
+11. [What the app cannot do, because the API does not support it](#11-what-the-app-cannot-do-because-the-api-does-not-support-it)
+
+## 1. Project structure
+
+```text
+src/ApexPost.Branch/
+  ApexPost.Branch.csproj   one project, two targets: net10.0-android and net10.0-windows10.0.19041.0
+  MauiProgram.cs           builds the app: fonts and handler customisations
+  App.xaml(.cs)            resources, theme, the data service, sign-in page or Shell
+  AppShell.xaml(.cs)       the flyout with its four routes; creates each page with its ViewModel
+  Behaviors/               AppearingBehavior: runs a command when a page appears
+  Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar
+  Converters/              status to colour, status to text, scan type to status, has text, not
+  Handlers/                what is customised on the native controls (the platform halves are under Platforms)
+  MarkupExtensions/        StatusColorExtension
+  Models/                  Shipment, Scan, SignedInUser and the other types the screens show
+  Mvvm/                    ObservableObject, RelayCommand, AsyncRelayCommand
+  Navigation/              Routes: the route names, in one place
+  Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
+  Platforms/Windows/       entry point, manifest, handler code for WinUI
+  Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
+  Services/                IShipmentDataService, its live and its sample version, the API address, error mapping
+  Themes/                  LightTheme, DarkTheme, and AppThemes, which switches between them
+  ViewModels/              one per screen, with ViewModelBase and UserMessages
+  Views/                   the pages, and the views that are shown inside them
+```
+
+**One project, two platforms.** `TargetFrameworks` names both targets, and each build compiles the shared code once per target. A file under `Platforms/Android` is compiled only for Android, and one under `Platforms/Windows` only for Windows. Icons, images, the splash screen and fonts exist once, under `Resources`; the build makes the sizes and formats each platform needs.
+
+**How the platform differences are kept apart:**
+
+| Difference | Where it is handled |
+|---|---|
+| Native control code | a partial class: [`HandlerCustomisations`](src/ApexPost.Branch/Handlers/HandlerCustomisations.cs) declares the methods, and each platform folder implements its half |
+| The address of the API | conditional compilation, `#if ANDROID` / `#elif WINDOWS`, in one file: [`ApiAddress`](src/ApexPost.Branch/Services/ApiAddress.cs). A third platform fails the build until it gets an address |
+| Sizes, corner shapes and spacing | `OnPlatform` and `OnIdiom` in XAML |
+| Phone or wide window | `AdaptiveTrigger`, by the width of the window and not by platform, so a narrow Windows window gets the phone layout |
+
+**Dependencies.** The project references only `ApexPost.Client`. It knows nothing of the API's own projects or the database.
+
+## 2. Handlers: from a XAML control to a native one
+
+A MAUI control such as `Entry` draws nothing itself. It holds properties, and a **handler** creates the native control and keeps the two in step:
+
+```text
+<Entry Text="..."/>  →  Entry (IEntry)  →  EntryHandler  →  Android: AppCompatEditText
+                        cross-platform      mapper          Windows: TextBox (WinUI)
+```
+
+1. When the page is shown, MAUI finds the handler registered for `Entry` and asks it for the native view (`PlatformView`).
+2. The handler's **property mapper** is a table of property name → method. For `Text`, the method sets the text of the native control.
+3. When the property changes later, for example through a binding, MAUI runs that one method again.
+4. In the other direction, the handler listens to the native control. What the user types is written back to `Entry.Text`, and from there to the ViewModel.
+
+The same page therefore gives a real Android text field and a real Windows text box, with each platform's own keyboard, selection and accessibility. The mapper is also the place to change the native control: code appended to it runs for every `Entry` in the app ([section 5](#5-handler-customisations-and-platform-styling)).
+
+Compared with the renderers of Xamarin.Forms, a handler depends on an interface (`IEntry`) and not on the control class, adds no extra native view around the control, and can be changed by a mapping instead of a subclass.
+
+## 3. XAML decisions
+
+### XAML compilation
+
+The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configuration. The compiler (XamlC) turns each page into IL during the build.
+
+- **Mistakes fail the build.** An unknown control or property, or a value of the wrong type, is reported with its file and line. Without compilation, the same mistake shows only when the page is opened.
+- **Pages open faster**, because no XAML text is parsed while the app runs.
+- **Debug and Release behave the same.** By default, .NET 10 reads the XAML at run time in Debug builds, so this setting matters most during development.
+
+### Resources
+
+| File | Holds | Referenced with |
+|---|---|---|
+| [`Colors.xaml`](src/ApexPost.Branch/Resources/Styles/Colors.xaml) | the brand colours, which are the same in both themes | `StaticResource` |
+| [`LightTheme.xaml`](src/ApexPost.Branch/Themes/LightTheme.xaml), [`DarkTheme.xaml`](src/ApexPost.Branch/Themes/DarkTheme.xaml) | the same keys with different values: `PageBackground`, `Surface`, `TextPrimary`, `Primary`, `Danger` and others | `DynamicResource` |
+| [`Styles.xaml`](src/ApexPost.Branch/Resources/Styles/Styles.xaml) | converters, sizes per platform, all styles | `StaticResource` |
+
+`App.xaml` merges them, so every page can use them.
+
+### Styles
+
+- **Implicit** (no key): every `Label`, `Button`, `Entry`, `Picker`, `Switch`, `ActivityIndicator` and `ContentPage` has the app's look without asking for it.
+- **Explicit** (with a key): `Title`, `Subtitle`, `Caption`, `ErrorText`, `Card`, `SecondaryButton`, `DangerButton`, `IconButton`, `TabButton`.
+- **`BasedOn`**: for example `BaseButton` → `SecondaryButton` → `IconButton`. Each style sets only what differs. A style cannot be based on an implicit style by its type in .NET MAUI, so labels and buttons have a named base style that both kinds build on.
+- **Visual states**: `BaseButton` defines `PointerOver`, `Pressed` and `Disabled`, so a command that cannot run is visibly disabled.
+
+### Themes
+
+The app starts in the device's theme. The switch in Settings calls [`AppThemes.Apply`](src/ApexPost.Branch/Themes/AppThemes.cs), which replaces the theme dictionary. Every themed colour is a `DynamicResource`, so the open pages repaint at once, without a restart. It also sets `UserAppTheme`, which the parts drawn by the platform (a picker's list, the keyboard) follow. The choice is not stored: the next start uses the device's theme again.
+
+### Markup extensions
+
+| Extension | Example in the app |
+|---|---|
+| `StaticResource` | `Style="{StaticResource Card}"` |
+| `DynamicResource` | `TextColor="{DynamicResource TextPrimary}"` |
+| `Binding` with a converter | a badge's colour, through the `StatusToColor` converter |
+| `Binding` with `StringFormat` | `{Binding ExpiresAtUtc.LocalDateTime, StringFormat='Signed in until {0:HH:mm}'}` |
+| `RelativeSource`, `x:Reference`, `TemplateBinding` | a filter chip or bottom-bar item reaching the command of its page or control; the parts of `FormField` reaching its own properties |
+| `x:Static` | `Route="{x:Static nav:Routes.Shipments}"`, so route names and icons are written once |
+| `OnPlatform` | `HeightRequest="{OnPlatform Android=52, WinUI=44}"` |
+| `OnIdiom` | `FlyoutWidth="{OnIdiom Phone=290, Desktop=250, Default=270}"` |
+| **`ext:StatusColor`**, the app's own | `Accent="{ext:StatusColor Delivered}"` on the dashboard's cards |
+
+[`StatusColorExtension`](src/ApexPost.Branch/MarkupExtensions/StatusColorExtension.cs) gives the colour of a fixed status. It reads the same table as the converter, so a status has one colour everywhere. Its value is the `ShipmentStatus` enum and not a resource key, so a misspelled status fails the build.
+
+## 4. Layout per screen
+
+| Screen | Main layout | Why |
+|---|---|---|
+| Sign in | `ScrollView` with a `VerticalStackLayout` | a short form in one column; it can scroll when the keyboard covers half of a phone |
+| Dashboard, cards | `Grid` | four equal cards: 2 × 2 on a phone, one row from 1000 units wide |
+| Dashboard, quick actions | `FlexLayout` that wraps | the tiles fill the row and move to the next one when there is no room |
+| Shipments | `AbsoluteLayout` over the whole page | the "New shipment" button and the bottom bar float over the list at fixed places |
+| Shipments, status filters | `FlexLayout` that wraps | seven chips of different width: one row on a desktop, more on a phone |
+| Shipments, list and its rows | `CollectionView` in a `RefreshView`, with a `Grid` per row | only the visible rows exist as controls; pull to refresh; aligned columns. No `ScrollView` around it, because that would turn the virtualisation off |
+| Shipment details | `Grid` (`Auto,…,*`) | the header keeps its height, and the content below takes the rest |
+| Overview (inside details) | `ScrollView` with a `Grid` | a table of labels and values; the label column is 96 wide on a phone and 180 on a desktop |
+| Scan history (inside details) | `CollectionView` with a `Grid` per scan | any number of scans, each with its badge, place and time |
+| New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | one column on a phone, two columns from 800 units wide |
+| Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
+| Settings | `ScrollView` with a `Grid` per row | the label on the left, the value or switch on the right |
+
+**Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. Both cases are visible in the screenshots `03-dashboard` and `17-narrow-dashboard`.
+
+## 5. Handler customisations and platform styling
+
+All are registered once at start-up in [`HandlerCustomisations`](src/ApexPost.Branch/Handlers/HandlerCustomisations.cs), before the first control exists.
+
+| Control | Android ([code](src/ApexPost.Branch/Platforms/Android/HandlerCustomisations.cs)) | Windows ([code](src/ApexPost.Branch/Platforms/Windows/HandlerCustomisations.cs)) | Why |
+|---|---|---|---|
+| `Entry` | no underline (the background of the `EditText`) | no frame or background, in any state of the `TextBox` | the app's `FormField` draws one border, the same on both platforms, which turns red on an error |
+| `Picker` | no underline | no frame; the title is a placeholder and not a header above the box | it lines up with the entries of the form |
+| `Button` | no shadow, no capitals | a 3-pixel amber ring on keyboard focus | flat buttons on Android; on a desktop, the Tab key must show where it is |
+| `Border` | — | the line is moved onto whole pixels | MAUI shifts the drawn line by half its width, and WinUI then blurs it over two pixels |
+
+They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapping` where MAUI's own step must be replaced (the picker's title).
+
+**Platform styling.** The app follows Material on Android and Fluent on Windows:
+
+| | Android | Windows |
+|---|---|---|
+| Card corners | 16 | 8 |
+| Button corners | 24 | 6 |
+| Height of buttons and fields | 48, for a finger | 40, for a mouse |
+| Body text | 16 | 14 |
+| Flyout rows | 52 high | 44 high |
+
+**Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner` and `FloatingBottomBar` are the others. Each has bindable properties and knows no ViewModel.
+
+## 6. MVVM
+
+```mermaid
+flowchart LR
+    View["View<br/>XAML page"] -- "bindings and commands" --> ViewModel["ViewModel<br/>state, commands, validation"]
+    ViewModel -- "PropertyChanged,<br/>CanExecuteChanged" --> View
+    ViewModel --> Service["IShipmentDataService<br/>ApiShipmentDataService"]
+    Service --> Client["IApexPostClient<br/>typed client, generated<br/>from the API's contract"]
+    Client -- "HTTPS, JSON,<br/>bearer token" --> Api["ApexPost API v2"]
+```
+
+| Part | Responsibility | Does not |
+|---|---|---|
+| **View** | layout, bindings, visual details such as moving the focus | call the service or decide anything |
+| **ViewModel** | state for the screen, commands, validation, error text | use any MAUI type |
+| **Service** | one method per task; turns the API's types into the app's models, and each failure into a `DataServiceException` | know about screens |
+| **Typed client** | the HTTP calls, generated from `contracts/v2.json` | — |
+
+**The base classes are the app's own**, without a toolkit:
+- [`ObservableObject`](src/ApexPost.Branch/Mvvm/ObservableObject.cs) implements `INotifyPropertyChanged`. `SetProperty` raises the event only when the value has changed.
+- [`RelayCommand`](src/ApexPost.Branch/Mvvm/RelayCommand.cs) is for immediate work, and [`AsyncRelayCommand`](src/ApexPost.Branch/Mvvm/AsyncRelayCommand.cs) for work that takes time. While an `AsyncRelayCommand` runs, it cannot start again, so a double tap on Save cannot create two shipments.
+- [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense.
+
+**`CanExecute`.** Sign in needs both fields, Save needs every required field, Next and Previous need another page, and no command can start while `IsBusy`. The bound buttons disable themselves.
+
+**Validation.** The app checks what only it can know: that every required field is filled, and that the weight is a number (both `2.5` and `2,5` are understood). The rules for the values themselves, such as the format of a phone number, stay in the API, so there is one set of rules. Its messages appear under the fields, with the field's label in place of the API's name for it, and a message goes away as soon as the user corrects that field.
+
+**Collections.** The list and the scan history are `ObservableCollection`s, so the rows follow the collection without reloading the page.
+
+**One line chooses the data source**, in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs):
+
+```csharp
+private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri(ApiAddress.Value));
+// Sample data, without a server:            new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400));
+```
+
+No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.
+
+## 7. Navigation map
+
+```mermaid
+flowchart TD
+    SignIn["Sign in"] -- "signed in: the window's page becomes the Shell" --> Dashboard
+    subgraph Shell["AppShell"]
+        Dashboard -- "GoToAsync: card or tile" --> Shipments
+        Dashboard -- "GoToAsync: tile" --> NewShipment["New shipment"]
+        Dashboard -- "GoToAsync: tile" --> Settings
+        Shipments -- "GoToAsync: floating button" --> NewShipment
+        Shipments -- "PushAsync" --> Details["Shipment details<br/>Overview | Scan history"]
+        Details -- "PushAsync" --> Edit["Edit shipment"]
+        Edit -- "saved: PopAsync" --> Details
+        Edit -- "deleted: PopToRootAsync" --> Shipments
+        NewShipment -- "created: GoToAsync, then PushAsync" --> Details
+    end
+    Settings -- "sign out" --> SignIn
+```
+
+| Screen | Flyout | Bottom bar | Stack | Content switching |
+|---|:-:|:-:|---|:-:|
+| Sign in | | | outside the Shell | |
+| Dashboard | ✓ | ✓ | | |
+| Shipments | ✓ | ✓ | root of the stack | |
+| New shipment | ✓ | | | |
+| Settings | ✓ | ✓ | | |
+| Shipment details | | | pushed on Shipments | ✓ |
+| Edit shipment | | | pushed on Details | |
+
+- **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
+- **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
+- **Stack with constructor passing.** Details and Edit get their ViewModel, with the shipment in it, through the constructor. The dashboard, the list and the details load again each time they appear, so going back shows the saved changes.
+- **Content switching.** The two buttons at the top of the details page swap a `ContentView` inside the page. Nothing is pushed, and both views are created only once.
+- **Bottom bar.** `FloatingBottomBar` is the app's own control and not a Shell `TabBar`. It highlights the active page, and the command of the active item cannot run.
+- **ViewModels do not know the Shell.** `AppShell` gives them their navigation as functions, such as `openDetails`.
+- **Back is blocked while an edit is being saved.** Otherwise the user could leave, and not learn that the save failed.
+
+## 8. Screens and API endpoints
+
+| Screen | Endpoint | Note |
+|---|---|---|
+| Sign in | `POST /api/v2/auth/token` | returns the token and its expiry |
+| Dashboard | `GET /api/v2/shipments?page=1&pageSize=1`, four times | once without a status, then `InTransit`, `Delivered` and `Failed`; only `totalCount` is used |
+| Shipments | `GET /api/v2/shipments?page&pageSize&status&city` | the API filters and pages |
+| Shipments, search by number | `GET /api/v2/shipments/{trackingNumber}` | a text that starts with `APX-` opens that shipment; any other text is a city |
+| Shipment details, Overview | `GET /api/v2/shipments/{trackingNumber}` | |
+| Shipment details, Scan history | `GET /api/v2/shipments/{trackingNumber}/scans` | oldest first |
+| New shipment | `POST /api/v2/shipments` | |
+| Edit shipment, details | `PUT /api/v2/shipments/{trackingNumber}` | only if a detail was changed |
+| Edit shipment, status | `PATCH /api/v2/shipments/{trackingNumber}/status` | only if the status was changed, after the details. The API refuses it with 403 ([section 11](#11-what-the-app-cannot-do-because-the-api-does-not-support-it)) |
+| Edit shipment, delete | `DELETE /api/v2/shipments/{trackingNumber}` | after a confirmation; the API allows it only while the status is `Created` |
+| Settings | none | shows the user, the API address and the theme |
+
+## 9. Errors: what the user sees
+
+[`ApiErrors`](src/ApexPost.Branch/Services/ApiErrors.cs) turns each failed call into one kind of `DataServiceException`, and [`UserMessages`](src/ApexPost.Branch/ViewModels/UserMessages.cs) holds every text. A page shows it in its `ErrorBanner`.
+
+| Response | What the user sees | Screenshot |
+|---|---|---|
+| 400 | "Please correct the marked fields.", and the API's message under each field | `11-create-400-validation` |
+| 401 on signing in | "The user name or password is incorrect." | `02-sign-in-401-wrong-password` |
+| 401 on any other call | back to the sign-in page: "Session expired. Please sign in again." | `21-session-expired-401` |
+| 403 | "You don't have permission to do this." If the details were saved before it: "The details were saved. The status was not changed." | `14-edit-403-forbidden` |
+| 404 | "Shipment not found." | `07-shipments-404-not-found` |
+| 409 | the API's own sentence, for example that the tracking number already exists | `12-create-409-duplicate` |
+| 429 | "Too many attempts. Wait a minute, then try again." | `22-sign-in-429-too-many-attempts` |
+| 500 and others | "The server had a problem. Please try again." | — |
+| No connection, or no answer in 30 seconds | "Can't reach the server. Check the connection and try again.", with a "Try again" button | `20-server-unreachable` |
+
+## 10. Connection and session
+
+| App on | Address | Why |
+|---|---|---|
+| Windows | `https://localhost:7245/` | the API runs on the same PC, and its development certificate is trusted there |
+| Android emulator | `http://10.0.2.2:5245/` | `10.0.2.2` is the PC as the emulator sees it; its own `localhost` is the emulated phone. The emulator does not trust the PC's development certificate |
+
+**Plain HTTP is a development exception, and a narrow one.** `network_security_config.xml` allows it for `10.0.2.2` only, and only Debug builds use that file. [`SessionTokenHandler`](src/ApexPost.Branch/Services/SessionTokenHandler.cs) refuses to send the password or the token over plain HTTP to any other machine. A real deployment needs an HTTPS address in `ApiAddress`.
+
+**The token stays in memory.** It is never written to the device, so closing the app signs the user out. The API's tokens last one hour; the next call after that gets a 401 and leads to the sign-in page.
+
+## 11. What the app cannot do, because the API does not support it
+
+| Wanted | What the API offers | What the app does |
+|---|---|---|
+| Change a shipment's status as branch staff | `PATCH …/status` is for couriers only, and the sign-in endpoint issues only admin tokens | the edit page has the status picker and sends the call. The API's 403 is shown in words, and the saved details are kept |
+| "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts all shipments |
+| A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
+| Choose a branch for a shipment | a shipment has no branch | the form has no branch picker |
+| Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
+| The status "Booked" | the first status is `Created` | the app uses the API's names |
