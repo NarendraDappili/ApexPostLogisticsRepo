@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Views.ShipmentOverviewView">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="14" Padding="0,0,0,24">
+            <Label Text="Recipient" Style="{StaticResource Subtitle}" />
+            <!-- A Grid, so every value starts at the same place whatever the length of its label. -->
+            <Border Style="{StaticResource Card}">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                      ColumnDefinitions="{OnIdiom Phone='96,*', Default='180,*'}"
+                      RowSpacing="12"
+                      ColumnSpacing="12">
+                    <Label Grid.Row="0" Text="Name" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Shipment.RecipientName}" />
+                    <Label Grid.Row="1" Text="Phone" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Shipment.RecipientPhone}" />
+                    <Label Grid.Row="2" Text="Address" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Shipment.RecipientAddress}" />
+                    <Label Grid.Row="3" Text="City" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Shipment.City}" />
+                </Grid>
+            </Border>
+
+            <Label Text="Parcel" Style="{StaticResource Subtitle}" />
+            <Border Style="{StaticResource Card}">
+                <Grid RowDefinitions="Auto,Auto,Auto"
+                      ColumnDefinitions="{OnIdiom Phone='96,*', Default='180,*'}"
+                      RowSpacing="12"
+                      ColumnSpacing="12">
+                    <Label Grid.Row="0" Text="Weight" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:F2} kg'}" />
+                    <Label Grid.Row="1" Text="Status" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Shipment.Status, Converter={StaticResource StatusToText}}" />
+                    <Label Grid.Row="2" Text="Last scan" Style="{StaticResource Caption}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Shipment.LatestScan.Location, FallbackValue='Not scanned yet', TargetNullValue='Not scanned yet'}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentView>

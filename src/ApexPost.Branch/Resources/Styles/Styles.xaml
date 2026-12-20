@@ -6,6 +6,7 @@
     <!-- Converters, one instance each for the whole app. -->
     <converters:StatusToColorConverter x:Key="StatusToColor" />
     <converters:StatusToTextConverter x:Key="StatusToText" />
+    <converters:ScanTypeToStatusConverter x:Key="ScanTypeToStatus" />
     <converters:HasTextConverter x:Key="HasText" />
     <converters:InvertedBoolConverter x:Key="Not" />
 
@@ -120,6 +121,18 @@
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="BackgroundColor" Value="{DynamicResource Danger}" />
         <Setter Property="TextColor" Value="{DynamicResource OnDanger}" />
+    </Style>
+
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="FontFamily" Value="MaterialIcons" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="{StaticResource ControlHeight}" />
+        <Setter Property="HeightRequest" Value="{StaticResource ControlHeight}" />
+    </Style>
+
+    <Style x:Key="TabButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
     <Style x:Key="Title" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
