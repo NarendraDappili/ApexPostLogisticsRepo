@@ -5,7 +5,7 @@
        xmlns:res="clr-namespace:ApexPost.Branch.Resources"
        x:Class="ApexPost.Branch.AppShell"
        Title="ApexPost Branch"
-       FlyoutBackgroundColor="{DynamicResource Surface}"
+       FlyoutBackground="{DynamicResource FlyoutSurface}"
        FlyoutWidth="{OnIdiom Phone=290, Desktop=250, Default=270}"
        Shell.BackgroundColor="{DynamicResource Surface}"
        Shell.ForegroundColor="{DynamicResource TextPrimary}"

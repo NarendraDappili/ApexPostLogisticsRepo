@@ -16,7 +16,8 @@
 
     <ContentPage.Resources>
         <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
-            <Setter Property="Margin" Value="0,0,12,12" />
+            <!-- FlexLayout counts a child's margin twice, so this is a gap of 12. -->
+            <Setter Property="Margin" Value="0,0,6,6" />
             <Setter Property="Padding" Value="18,14" />
         </Style>
     </ContentPage.Resources>
@@ -96,9 +97,11 @@
                 </Grid>
 
                 <Label Text="Quick actions" Style="{StaticResource Subtitle}" />
-                <!-- A FlexLayout, because the tiles have different widths and must wrap when the window is narrow. -->
-                <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
-                    <Border Style="{StaticResource Tile}">
+                <!-- A FlexLayout, because the tiles have different widths and must wrap when the window is narrow.
+                     On a phone each one grows to fill its row. The negative margin takes back the gap after the last
+                     tile, so the row ends where the cards above end. -->
+                <FlexLayout Margin="0,0,-12,0" Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding NewShipmentCommand}" />
                         </Border.GestureRecognizers>
@@ -107,7 +110,7 @@
                             <Label Text="New shipment" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
-                    <Border Style="{StaticResource Tile}">
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding OpenShipmentsCommand}" />
                         </Border.GestureRecognizers>
@@ -116,7 +119,7 @@
                             <Label Text="Browse shipments" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
-                    <Border Style="{StaticResource Tile}">
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SettingsCommand}" />
                         </Border.GestureRecognizers>

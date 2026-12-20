@@ -15,8 +15,9 @@
                         StrokeThickness="1"
                         Padding="{OnPlatform Android='14,0', WinUI='12,2'}"
                         MinimumHeightRequest="{StaticResource ControlHeight}">
+                    <!-- The shape's own line is 1 wide unless it says otherwise, and would move the Border's line inwards. -->
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=6}" />
+                        <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=6}" StrokeThickness="0" />
                     </Border.StrokeShape>
                     <Border.Triggers>
                         <DataTrigger TargetType="Border"

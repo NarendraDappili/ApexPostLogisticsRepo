@@ -14,6 +14,7 @@ internal static partial class HandlerCustomisations
         CustomiseEntry();
         CustomisePicker();
         CustomiseButton();
+        CustomiseBorder();
     }
 
     /// <summary>No native frame or underline: the app's FormField draws the same border on both platforms.</summary>
@@ -24,4 +25,7 @@ internal static partial class HandlerCustomisations
 
     /// <summary>Android: no shadow and no all-capitals text. Windows: the keyboard focus ring in the brand colour.</summary>
     static partial void CustomiseButton();
+
+    /// <summary>Windows: a thin border line stays sharp instead of being spread over two or three pixels.</summary>
+    static partial void CustomiseBorder();
 }

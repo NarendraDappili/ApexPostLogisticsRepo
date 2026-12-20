@@ -6,6 +6,11 @@
              x:Class="ApexPost.Branch.Views.EditShipmentPage"
              Title="Edit shipment">
 
+    <!-- No way back while it saves or deletes: the page closes itself after that, or shows why it was refused. -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior x:Name="BackArrow" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+    </Shell.BackButtonBehavior>
+
     <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->
     <ScrollView SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,32', Default='28,24,28,32'}" Spacing="16" MaximumWidthRequest="900">
