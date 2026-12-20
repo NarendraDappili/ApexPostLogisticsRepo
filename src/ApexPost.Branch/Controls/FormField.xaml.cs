@@ -59,11 +59,38 @@ public partial class FormField : ContentView
 
     private static void OnLabelChanged(BindableObject field, object oldValue, object newValue) => ((FormField)field).DescribeInput();
 
-    private void OnInputFocusChanged(object? sender, FocusEventArgs e) => SetValue(IsInputFocusedPropertyKey, e.IsFocused);
+    private void OnInputFocusChanged(object? sender, FocusEventArgs e)
+    {
+        SetValue(IsInputFocusedPropertyKey, e.IsFocused);
+#if ANDROID
+        // The keyboard opens after the focus has moved, and may cover the field. This waits for its animation.
+        if (e.IsFocused) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(350), ScrollIntoView);
+#endif
+    }
+
+#if ANDROID
+    /// <summary>Moves the field to the middle of the page, which is above the keyboard.</summary>
+    private void ScrollIntoView()
+    {
+        if (!IsInputFocused) return;
+        for (var parent = Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent is not ScrollView page) continue;
+            _ = page.ScrollToAsync(this, ScrollToPosition.Center, animated: true);
+            return;
+        }
+    }
+#endif
 
     /// <summary>A screen reader names the input by the label above it.</summary>
     private void DescribeInput()
     {
-        if (_input is not null) SemanticProperties.SetDescription(_input, Label);
+        if (_input is null) return;
+#if ANDROID
+        // Never a description: Android joins it with the text of the input, so a screen reader would say a password aloud.
+        SemanticProperties.SetHint(_input, Label);
+#else
+        SemanticProperties.SetDescription(_input, Label);
+#endif
     }
 }

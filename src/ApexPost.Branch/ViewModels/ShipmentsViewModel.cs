@@ -113,6 +113,13 @@ public sealed class ShipmentsViewModel : ViewModelBase
         Page = 1;
     }
 
+    /// <summary>The list has no form to mark: a refused filter, such as a city that is too long, is named in the banner.</summary>
+    protected override void ShowFieldErrors(IReadOnlyDictionary<string, string> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        if (errors.TryGetValue(ApiFields.City, out var message)) ErrorMessage = UserMessages.ForField(message, ApiFields.City, "City");
+    }
+
     private void Select(ShipmentStatus? status)
     {
         foreach (var filter in Filters) filter.IsSelected = filter.Status == status;

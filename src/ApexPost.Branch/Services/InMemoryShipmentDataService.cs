@@ -169,12 +169,12 @@ public sealed class InMemoryShipmentDataService(TimeSpan delay) : IShipmentDataS
                 street,
                 city,
                 null);
-            var last = CreateScans(shipment).FirstOrDefault();
+            var last = CreateScans(shipment).LastOrDefault();
             return last is null ? shipment : shipment with { LatestScan = new LatestScan(last.Type, last.Location, last.ScannedAtUtc) };
         })];
     }
 
-    /// <summary>A believable history for a shipment's status, newest first, as the API returns it.</summary>
+    /// <summary>A believable history for a shipment's status, oldest first, as the API returns it.</summary>
     private static List<Scan> CreateScans(Shipment shipment)
     {
         (ScanType Type, string Location, string? Notes)[] journey =
@@ -199,7 +199,6 @@ public sealed class InMemoryShipmentDataService(TimeSpan delay) : IShipmentDataS
                 step.Location,
                 "courier-07",
                 new DateTimeOffset(start.AddHours(i * 20), TimeSpan.Zero),
-                i == 2 && shipment.Status == ShipmentStatus.Failed ? "Nobody at the address after three attempts" : step.Notes))
-            .Reverse()];
+                i == 2 && shipment.Status == ShipmentStatus.Failed ? "Nobody at the address after three attempts" : step.Notes))];
     }
 }

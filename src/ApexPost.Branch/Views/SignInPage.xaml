@@ -3,10 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Views.SignInPage"
-             Title="Sign in">
+             Title="Sign in"
+             BackgroundColor="{StaticResource BrandNavy}"
+             SafeAreaEdges="None,Container,None,None">
 
-    <!-- A ScrollView, so the button can still be reached when a phone's keyboard covers half of the screen. -->
-    <ScrollView>
+    <!-- On a phone the content starts below the status bar, where the page's own colour shows: the navy that Shell has
+         there on the other pages, so the white clock and icons can be read in both themes.
+         The ScrollView ends above the keyboard, so the password and the button can always be reached. -->
+    <ScrollView BackgroundColor="{DynamicResource PageBackground}" SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="24"
                              Spacing="{OnIdiom Phone=20, Desktop=16, Default=18}"
                              MaximumWidthRequest="440"
