@@ -17,12 +17,22 @@ public partial class AppShell : Shell
         InitializeComponent();
         BindingContext = data.User;
 
+        // Created here and not with its page, because the dashboard sets its filter before the page is first opened.
+        var shipments = new ShipmentsViewModel(
+            data,
+            openDetails: shipment => Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(data, shipment))),
+            openNewShipment: () => OpenAsync(Routes.NewShipment));
+
         DashboardContent.ContentTemplate = new DataTemplate(() => new DashboardPage(new DashboardViewModel(
             data,
-            openShipments: _ => OpenAsync(Routes.Shipments),
+            openShipments: status =>
+            {
+                shipments.ShowOnly(status);
+                return OpenAsync(Routes.Shipments);
+            },
             openNewShipment: () => OpenAsync(Routes.NewShipment),
             openSettings: () => OpenAsync(Routes.Settings))));
-        ShipmentsContent.ContentTemplate = new DataTemplate(() => new PlaceholderPage("Shipments", Routes.Shipments));
+        ShipmentsContent.ContentTemplate = new DataTemplate(() => new ShipmentsPage(shipments));
         NewShipmentContent.ContentTemplate = new DataTemplate(() => new PlaceholderPage("New shipment", Routes.NewShipment));
         SettingsContent.ContentTemplate = new DataTemplate(() => new SettingsPage(new SettingsViewModel(
             data,
