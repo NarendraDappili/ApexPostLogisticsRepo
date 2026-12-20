@@ -26,6 +26,8 @@
     -->
     <MauiXamlInflator>XamlC</MauiXamlInflator>
     <NoWarn>$(NoWarn);MAUI1001</NoWarn>
+    <!-- These two only suggest compiled bindings (x:DataType), which are outside this assignment's scope. -->
+    <NoWarn>$(NoWarn);XC0022;XC0025</NoWarn>
     <!-- Windows only: the rule reports a start-up file that the Windows App SDK package adds to the build, not this
          project's code, which has no P/Invoke (SECURITY-FINDINGS.md, section 4). -->
     <NoWarn Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(NoWarn);CA5392</NoWarn>
