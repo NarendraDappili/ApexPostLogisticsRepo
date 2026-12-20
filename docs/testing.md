@@ -3,8 +3,8 @@
 ## Commands
 
 ```powershell
-dotnet build ApexPost.slnx -c Release -warnaserror
-dotnet test ApexPost.slnx -c Release --no-build                              # everything
+dotnet build ApexPost.BackEnd.slnf -c Release -warnaserror                   # everything except the .NET MAUI app
+dotnet test ApexPost.BackEnd.slnf -c Release --no-build                      # all tests
 
 dotnet test tests/ApexPost.UnitTests -c Release --no-build                   # unit level: seconds, nothing installed
 dotnet test tests/ApexPost.Infrastructure.IntegrationTests -c Release --no-build   # one integration project at a time
@@ -41,7 +41,7 @@ The Week 3 error-handling tests also pass with `DOTNET_TieredCompilation=0` (55 
 It is measured with the collector built into `Microsoft.NET.Test.Sdk`, so no package is needed. The one merged result is turned into a report by ReportGenerator, a local tool pinned in `dotnet-tools.json`:
 
 ```powershell
-dotnet test ApexPost.slnx -c Release --no-build --collect "Code Coverage;Format=cobertura" --results-directory TestResults/coverage
+dotnet test ApexPost.BackEnd.slnf -c Release --no-build --collect "Code Coverage;Format=cobertura" --results-directory TestResults/coverage
 dotnet tool restore
 dotnet reportgenerator "-reports:TestResults/coverage/*/*.cobertura.xml" "-targetdir:TestResults/coverage/report" "-reporttypes:Html;MarkdownSummaryGithub" "-assemblyfilters:+ApexPost.*;-*Tests;-ApexPost.Specs" "-classfilters:-*.Migrations.*;-AspNetCoreGeneratedDocument.*;-*.Generated.*" "-filefilters:-*.g.cs;-*\obj\*;-*Program.cs"
 ```
