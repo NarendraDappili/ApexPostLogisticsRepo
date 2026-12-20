@@ -2,9 +2,21 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
+    <!-- Colours that are the same in both themes, so pages use them with StaticResource. The colours that change with
+         the theme are in Themes/LightTheme.xaml and Themes/DarkTheme.xaml, and pages use those with DynamicResource. -->
+
     <!-- The ApexPost brand. The icon and the splash screen use the same two colours. -->
     <Color x:Key="BrandNavy">#14213D</Color>
     <Color x:Key="BrandAmber">#FFB703</Color>
     <Color x:Key="White">#FFFFFF</Color>
+
+    <!-- One colour per shipment status: the badge, the statistic cards and the scan history all take them from here.
+         White text on each of them has a contrast of at least 4.5:1 (WCAG AA). -->
+    <Color x:Key="StatusCreated">#475569</Color>
+    <Color x:Key="StatusPickedUp">#6D28D9</Color>
+    <Color x:Key="StatusInTransit">#1D4ED8</Color>
+    <Color x:Key="StatusOutForDelivery">#B45309</Color>
+    <Color x:Key="StatusDelivered">#15803D</Color>
+    <Color x:Key="StatusFailed">#B91C1C</Color>
 
 </ResourceDictionary>

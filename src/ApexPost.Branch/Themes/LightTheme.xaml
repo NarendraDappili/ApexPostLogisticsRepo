@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Themes.LightTheme">
+
+    <!-- Same keys as DarkTheme.xaml. AppThemes swaps one dictionary for the other while the app runs. -->
+    <Color x:Key="PageBackground">#F3F6FB</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceAlt">#E6ECF6</Color>
+    <Color x:Key="Outline">#C4CFDF</Color>
+    <Color x:Key="TextPrimary">#14213D</Color>
+    <Color x:Key="TextSecondary">#4E5D78</Color>
+    <Color x:Key="Primary">#1E3A8A</Color>
+    <Color x:Key="OnPrimary">#FFFFFF</Color>
+    <Color x:Key="Highlight">#8A5A00</Color>
+    <Color x:Key="Danger">#B91C1C</Color>
+    <Color x:Key="OnDanger">#FFFFFF</Color>
+    <Color x:Key="DangerSurface">#FDECEC</Color>
+
+</ResourceDictionary>
