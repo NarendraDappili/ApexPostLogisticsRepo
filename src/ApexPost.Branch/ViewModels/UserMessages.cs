@@ -1,0 +1,39 @@
+using ApexPost.Branch.Services;
+
+namespace ApexPost.Branch.ViewModels;
+
+/// <summary>Every failure of the back end in words for the user. The only place these texts are written.</summary>
+public static class UserMessages
+{
+    public const string SessionExpired = "Session expired. Please sign in again.";
+    public const string Unexpected = "Something went wrong in the app. Please try again.";
+
+    public static string For(DataServiceException failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        return failure.Error switch
+        {
+            DataServiceError.Invalid => failure.FieldErrors.Count > 0 ? "Please correct the marked fields." : failure.Detail ?? "The details are not valid.",
+            DataServiceError.SignInRefused => "The user name or password is incorrect.",
+            DataServiceError.SessionExpired => SessionExpired,
+            DataServiceError.Forbidden => "You don't have permission to do this.",
+            DataServiceError.NotFound => "Shipment not found.",
+            // The API says exactly what the conflict is, so its own text is shown.
+            DataServiceError.Conflict => failure.Detail ?? "The shipment has changed. Open it again and retry.",
+            DataServiceError.TooManyAttempts => "Too many attempts. Wait a minute, then try again.",
+            DataServiceError.Unreachable => "Can't reach the server. Check the connection and try again.",
+            _ => "The server had a problem. Please try again.",
+        };
+    }
+
+    /// <summary>
+    /// An API field message with the label the user sees: "recipientPhone must have…" becomes "Phone must have…".
+    /// </summary>
+    public static string ForField(string message, string apiName, string label)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        return message.Replace($"The {apiName} field", label, StringComparison.OrdinalIgnoreCase)
+            .Replace($"The field {apiName}", label, StringComparison.OrdinalIgnoreCase)
+            .Replace(apiName, label, StringComparison.OrdinalIgnoreCase);
+    }
+}
