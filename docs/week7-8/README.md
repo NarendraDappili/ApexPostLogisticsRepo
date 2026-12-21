@@ -1,6 +1,6 @@
 # Weeks 7 and 8 evidence: the ApexPost Branch App
 
-Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional, and the account `branch.test` was made for the test.
+Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional: the same 34 shipments that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database. The account `branch.test` was made for the test.
 
 The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-and-8).
 

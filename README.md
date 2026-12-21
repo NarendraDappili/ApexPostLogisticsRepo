@@ -455,7 +455,16 @@ The last command creates the account to sign in with; it is the same one as for 
 
 `10.0.2.2` is the PC as the emulator sees it. The emulator does not trust the PC's development certificate, so it needs the `http` profile; the `https` profile redirects every call to HTTPS. Plain HTTP is allowed for this one address only, and only in Debug builds. The addresses are in [`ApiAddress.cs`](src/ApexPost.Branch/Services/ApiAddress.cs).
 
-**3. Run the app**, in a second terminal:
+**3. Add the sample shipments, once**, in a second terminal while the API runs:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/branch/Add-SampleShipments.ps1                                    # API on the https profile
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/branch/Add-SampleShipments.ps1 -ApiBaseUrl http://localhost:5245/  # API on the http profile
+```
+
+A new database has no shipments for the app: the Web app's demo seed fills the counter's tables, not the API's. [`Add-SampleShipments.ps1`](scripts/branch/Add-SampleShipments.ps1) adds the 34 fictional shipments of the screenshots, in every status, with their scans. It goes through the API itself, with a token from `POST /dev/token`, which exists only in Development. A tracking number that is already there is skipped, so running it again changes nothing.
+
+**4. Run the app**, in the same terminal:
 
 ```powershell
 dotnet run --project src/ApexPost.Branch -f net10.0-windows10.0.19041.0        # Windows
@@ -617,6 +626,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | S11, conflict evidence | After a review against the brief, took the 409 refusals for editing a Delivered shipment and deleting one in transit, on both platforms in both themes, and added them to the index |
 | S12, design notes | Added to MAUI-DESIGN.md what the code-behind of each page does, why App and AppShell create the pages, and two more things the API does not support |
 | S13, robustness | Guarded every command that only changes the page, so an error there shows a message instead of closing the app, and made the app remember the chosen theme. Checked live on Windows and Android that the theme is kept after a restart and that every page change still works |
+| S14, sample data | After a review against the earlier weeks' remarks, wrote `scripts/branch/Add-SampleShipments.ps1`, so a fresh clone has shipments and scans to show, and tested it from an empty database |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
