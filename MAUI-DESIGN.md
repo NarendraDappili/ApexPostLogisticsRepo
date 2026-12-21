@@ -137,7 +137,7 @@ The app starts in the device's theme. The switch in Settings calls [`AppThemes.A
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | the label on the left, the value or switch on the right |
 
-**Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. Both cases are visible in the screenshots `03-dashboard` and `17-narrow-dashboard`.
+**Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. The Windows screenshots `03-dashboard` and `17-narrow-dashboard` show both. A phone in landscape is wide enough for the form's two columns (Android, `23-landscape-new-shipment`).
 
 ## 5. Handler customisations and platform styling
 
