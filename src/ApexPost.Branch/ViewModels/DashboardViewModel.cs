@@ -21,9 +21,9 @@ public sealed class DashboardViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(openSettings);
         LoadCommand = CreateCommand(LoadAsync);
         // Moving to another page is not a call to the back end, so it works while the totals are still loading.
-        OpenShipmentsCommand = new AsyncRelayCommand(status => openShipments(status as ShipmentStatus?));
-        NewShipmentCommand = new AsyncRelayCommand(openNewShipment);
-        SettingsCommand = new AsyncRelayCommand(openSettings);
+        OpenShipmentsCommand = CreateMoveCommand(status => openShipments(status as ShipmentStatus?));
+        NewShipmentCommand = CreateMoveCommand(_ => openNewShipment());
+        SettingsCommand = CreateMoveCommand(_ => openSettings());
     }
 
     public AsyncRelayCommand LoadCommand { get; }

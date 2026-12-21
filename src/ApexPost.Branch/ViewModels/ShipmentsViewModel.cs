@@ -42,8 +42,8 @@ public sealed class ShipmentsViewModel : ViewModelBase
         });
         NextPageCommand = CreateCommand(() => LoadAsync(Page + 1), () => Page < TotalPages);
         PreviousPageCommand = CreateCommand(() => LoadAsync(Page - 1), () => Page > 1);
-        OpenCommand = new AsyncRelayCommand(OpenSelectedAsync);
-        NewShipmentCommand = new AsyncRelayCommand(openNewShipment);
+        OpenCommand = CreateMoveCommand(_ => OpenSelectedAsync());
+        NewShipmentCommand = CreateMoveCommand(_ => openNewShipment());
     }
 
     public ObservableCollection<Shipment> Shipments { get; } = [];

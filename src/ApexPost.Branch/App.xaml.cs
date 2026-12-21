@@ -18,8 +18,8 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        // The device's own choice, until the user picks a theme in Settings.
-        AppThemes.Apply(this, PlatformAppTheme);
+        // The theme chosen in Settings at an earlier start, or the device's own until the user picks one.
+        AppThemes.Apply(this, AppThemes.Chosen(PlatformAppTheme));
         // Any 401, from any screen, ends here.
         _data.SessionExpired += (_, _) => Dispatcher.Dispatch(() => ShowSignIn(UserMessages.SessionExpired));
     }

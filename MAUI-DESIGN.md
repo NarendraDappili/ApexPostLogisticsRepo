@@ -102,7 +102,7 @@ The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configur
 
 ### Themes
 
-The app starts in the device's theme. The switch in Settings calls [`AppThemes.Apply`](src/ApexPost.Branch/Themes/AppThemes.cs), which replaces the theme dictionary. Every themed colour is a `DynamicResource`, so the open pages repaint at once, without a restart. It also sets `UserAppTheme`, which the parts drawn by the platform (a picker's list, the keyboard) follow. The choice is not stored: the next start uses the device's theme again.
+The app starts in the theme chosen in Settings at an earlier start, or in the device's theme until one is chosen. The switch in Settings calls [`AppThemes.Choose`](src/ApexPost.Branch/Themes/AppThemes.cs), which replaces the theme dictionary and stores the word `Light` or `Dark` in the app's .NET MAUI `Preferences` on the device. Every themed colour is a `DynamicResource`, so the open pages repaint at once, without a restart. It also sets `UserAppTheme`, which the parts drawn by the platform (a picker's list, the keyboard) follow.
 
 ### Markup extensions
 
@@ -185,7 +185,7 @@ flowchart LR
 **The base classes are the app's own**, without a toolkit:
 - [`ObservableObject`](src/ApexPost.Branch/Mvvm/ObservableObject.cs) implements `INotifyPropertyChanged`. `SetProperty` raises the event only when the value has changed.
 - [`RelayCommand`](src/ApexPost.Branch/Mvvm/RelayCommand.cs) is for immediate work, and [`AsyncRelayCommand`](src/ApexPost.Branch/Mvvm/AsyncRelayCommand.cs) for work that takes time. While an `AsyncRelayCommand` runs, it cannot start again, so a double tap on Save cannot create two shipments.
-- [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense.
+- [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense. A command that only moves to another page is guarded too: a command runs as `async void`, so an error there would close the app. Instead the user keeps the screen and sees "Something went wrong in the app". The bottom bar's own command does the same and leaves the user on the page.
 
 **`CanExecute`.** Sign in needs both fields, Save needs every required field, Next and Previous need another page, and no command can start while `IsBusy`. The bound buttons disable themselves.
 

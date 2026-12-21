@@ -73,7 +73,17 @@ public abstract class ViewModelBase : ObservableObject
     protected AsyncRelayCommand CreateNavigationCommand(Func<Task> navigate)
     {
         ArgumentNullException.ThrowIfNull(navigate);
-        return CreateCommand(_ => navigate(), _ => true);
+        return CreateCommand(_ => NavigateAsync(navigate), _ => true);
+    }
+
+    /// <summary>
+    /// A command that only moves to another page and works even while a call runs, such as a tile on the dashboard
+    /// while its totals load. The parameter is the bound CommandParameter.
+    /// </summary>
+    protected AsyncRelayCommand CreateMoveCommand(Func<object?, Task> navigate)
+    {
+        ArgumentNullException.ThrowIfNull(navigate);
+        return new AsyncRelayCommand(parameter => NavigateAsync(() => navigate(parameter)));
     }
 
     /// <summary>Makes every command check again whether it can run; called when something they depend on changes.</summary>
@@ -99,6 +109,23 @@ public abstract class ViewModelBase : ObservableObject
         var command = new AsyncRelayCommand(execute, parameter => !IsBusy && canExecute(parameter));
         _commands.Add(command);
         return command;
+    }
+
+    /// <summary>
+    /// Moves to another page. A command runs as "async void", so an error here would close the app: the user keeps the
+    /// screen and sees a message instead, and the developer sees the cause.
+    /// </summary>
+    private async Task NavigateAsync(Func<Task> navigate)
+    {
+        try
+        {
+            await navigate();
+        }
+        catch (Exception unexpected)
+        {
+            Debug.WriteLine(unexpected);
+            ErrorMessage = UserMessages.Unexpected;
+        }
     }
 
     /// <summary>Runs one call to the back end: IsBusy around it, and a message instead of a crash when it fails.</summary>
