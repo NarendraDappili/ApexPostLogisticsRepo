@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             Title="Shipment">
+
+    <ContentPage.Behaviors>
+        <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          RowSpacing="14"
+          Padding="{OnIdiom Phone='16,16,16,0', Default='28,24,28,0'}"
+          MaximumWidthRequest="900">
+
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+            <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Title}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="24" VerticalOptions="Center" />
+            <controls:StatusBadge Grid.Column="2" Status="{Binding Shipment.Status}" />
+            <Button Grid.Column="3" Text="Edit" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" />
+        </Grid>
+
+        <controls:ErrorBanner Grid.Row="1" Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+
+        <!-- The header that switches the content below. -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="4" BackgroundColor="{DynamicResource SurfaceAlt}" StrokeThickness="0">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Button Text="Overview" Style="{StaticResource TabButton}" Command="{Binding ShowOverviewCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsHistoryShown}" Value="False">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Grid.Column="1" Text="Scan history" Style="{StaticResource TabButton}" Command="{Binding ShowHistoryCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsHistoryShown}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                            <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- The content host: ShipmentDetailsPage.xaml.cs puts the chosen ContentView here. -->
+        <ContentView x:Name="ContentHost" Grid.Row="3" />
+    </Grid>
+
+</ContentPage>

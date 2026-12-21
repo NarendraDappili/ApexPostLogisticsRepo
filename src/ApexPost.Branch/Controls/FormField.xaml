@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.FormField">
+
+    <!-- The input itself (an Entry or a Picker) is written on the page, inside the field, and appears at the
+         ContentPresenter. -->
+    <ContentView.ControlTemplate>
+        <ControlTemplate>
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{TemplateBinding Label}" Style="{StaticResource Caption}" FontFamily="OpenSansSemibold" />
+
+                <Border BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Outline}"
+                        StrokeThickness="1"
+                        Padding="{OnPlatform Android='14,0', WinUI='12,2'}"
+                        MinimumHeightRequest="{StaticResource ControlHeight}">
+                    <!-- The shape's own line is 1 wide unless it says otherwise, and would move the Border's line inwards. -->
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{OnPlatform Android=12, WinUI=6}" StrokeThickness="0" />
+                    </Border.StrokeShape>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsInputFocused, Source={RelativeSource TemplatedParent}}"
+                                     Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                        <!-- Last, so a refused field stays red while it is being corrected. -->
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}"
+                                     Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource Danger}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <ContentPresenter />
+                </Border>
+
+                <Label Text="{TemplateBinding Error}"
+                       IsVisible="{TemplateBinding Error, Converter={StaticResource HasText}}"
+                       Style="{StaticResource ErrorText}" />
+            </VerticalStackLayout>
+        </ControlTemplate>
+    </ContentView.ControlTemplate>
+
+</ContentView>

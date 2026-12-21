@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             x:Class="ApexPost.Branch.Views.EditShipmentPage"
+             Title="Edit shipment">
+
+    <!-- No way back while it saves or deletes: the page closes itself after that, or shows why it was refused. -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior x:Name="BackArrow" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+    </Shell.BackButtonBehavior>
+
+    <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->
+    <ScrollView SafeAreaEdges="SoftInput">
+        <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,32', Default='28,24,28,32'}" Spacing="16" MaximumWidthRequest="900">
+            <Label Text="{Binding TrackingNumber, Mode=OneTime}" Style="{StaticResource Title}" />
+
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+            <Label Text="{Binding Notice}" IsVisible="{Binding Notice, Converter={StaticResource HasText}}" FontFamily="OpenSansSemibold" />
+
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <controls:FormField Label="Status" Error="{Binding Errors[status]}">
+                        <Picker ItemsSource="{Binding Statuses, Mode=OneTime}"
+                                ItemDisplayBinding="{Binding ., Converter={StaticResource StatusToText}}"
+                                SelectedItem="{Binding Status, Mode=TwoWay}" />
+                    </controls:FormField>
+                    <views:ShipmentFieldsView />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Delete stands apart from Save, so it is not tapped by mistake. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Save" Command="{Binding SaveCommand}" />
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button Grid.Column="1" Text="Delete" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

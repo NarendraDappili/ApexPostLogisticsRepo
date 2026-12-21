@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ApexPost Branch App (Weeks 7 and 8, MAUI-DESIGN.md): one .NET MAUI project for Android and Windows.
+    It knows the back end only through ApexPost.Client, the typed client generated from the API's contract.
+    The MAUI workload is needed to build it:  dotnet workload install maui-android maui-windows
+  -->
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <!-- The Windows target needs Windows' own build tools, so another system builds the Android app only. -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ApexPost.Branch</RootNamespace>
+    <LangVersion>14.0</LangVersion>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!--
+      XAML compilation, in Debug too. Without this line .NET 10 reads the XAML at run time in Debug builds, so a
+      mistake in a page would show only when that page opens. With XamlC it fails the build.
+      MAUI1001 only advises the newer source generator instead; the project uses XamlC on purpose.
+    -->
+    <MauiXamlInflator>XamlC</MauiXamlInflator>
+    <NoWarn>$(NoWarn);MAUI1001</NoWarn>
+    <!-- These two only suggest compiled bindings (x:DataType), which are outside this assignment's scope. -->
+    <NoWarn>$(NoWarn);XC0022;XC0025</NoWarn>
+    <!-- Windows only: the rule reports a start-up file that the Windows App SDK package adds to the build, not this
+         project's code, which has no P/Invoke (SECURITY-FINDINGS.md, section 4). -->
+    <NoWarn Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(NoWarn);CA5392</NoWarn>
+
+    <ApplicationTitle>ApexPost Branch</ApplicationTitle>
+    <ApplicationId>com.apexpost.branch</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- A plain .exe on Windows: no certificate and no package installation are needed to run it. -->
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <!-- Shared resources: one source file each; the build makes every size and format the two platforms need. -->
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#14213D" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#14213D" BaseSize="160,160" />
+    <MauiImage Include="Resources\Images\*" />
+    <MauiFont Include="Resources\Fonts\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+  </ItemGroup>
+
+</Project>

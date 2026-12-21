@@ -1,0 +1,28 @@
+{
+  "solution": {
+    "path": "ApexPost.slnx",
+    "projects": [
+      "src/ApexPost.Admin/ApexPost.Admin.csproj",
+      "src/ApexPost.Api/ApexPost.Api.csproj",
+      "src/ApexPost.Application/ApexPost.Application.csproj",
+      "src/ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj",
+      "src/ApexPost.Client/ApexPost.Client.csproj",
+      "src/ApexPost.Courier.Core/ApexPost.Courier.Core.csproj",
+      "src/ApexPost.Courier.Offline.Harness/ApexPost.Courier.Offline.Harness.csproj",
+      "src/ApexPost.Courier.Offline/ApexPost.Courier.Offline.csproj",
+      "src/ApexPost.Courier/ApexPost.Courier.csproj",
+      "src/ApexPost.Domain/ApexPost.Domain.csproj",
+      "src/ApexPost.Infrastructure/ApexPost.Infrastructure.csproj",
+      "src/ApexPost.Observability/ApexPost.Observability.csproj",
+      "src/ApexPost.Web/ApexPost.Web.csproj",
+      "tests/ApexPost.Admin.Tests/ApexPost.Admin.Tests.csproj",
+      "tests/ApexPost.UnitTests/ApexPost.UnitTests.csproj",
+      "tests/ApexPost.Api.IntegrationTests/ApexPost.Api.IntegrationTests.csproj",
+      "tests/ApexPost.Courier.IntegrationTests/ApexPost.Courier.IntegrationTests.csproj",
+      "tests/ApexPost.Courier.Offline.IntegrationTests/ApexPost.Courier.Offline.IntegrationTests.csproj",
+      "tests/ApexPost.Infrastructure.IntegrationTests/ApexPost.Infrastructure.IntegrationTests.csproj",
+      "tests/ApexPost.Web.IntegrationTests/ApexPost.Web.IntegrationTests.csproj",
+      "tests/ApexPost.Specs/ApexPost.Specs.csproj"
+    ]
+  }
+}

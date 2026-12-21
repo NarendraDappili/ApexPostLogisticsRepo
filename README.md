@@ -11,6 +11,8 @@ Data lives in **Microsoft SQL Server** (`ApexPostDb`), accessed through **EF Cor
 
 Week 4 adds the courier side. **Part A** is an offline store for the courier device: shipment scans saved as JSON documents in an embedded **Couchbase Lite** database, with an outbox that uploads them later ([details below](#courier-offline-store-week-4-part-a), [OFFLINE-DESIGN.md](OFFLINE-DESIGN.md)). **Part B** is **ApexPost.Api**, a REST API for tracked shipments and the idempotent upload of those scans, on the same SQL Server database ([details below](#tracking-api-week-4-part-b), [API-NOTES.md](API-NOTES.md)). **Part C** documents that API with OpenAPI and Swagger UI and versions it: v1 keeps the Part B contract and is deprecated, and v2 is current. It also adds **ApexPost.Client**, a typed C# client generated from the committed contract ([details below](#api-documentation-openapi-and-swagger-ui-week-4-part-c), [VERSIONING.md](VERSIONING.md)). **Part D** secures the API, with JWT bearer tokens and Courier/Admin roles, a check that couriers upload only their own scans, API keys for one read-only partner route, and HTTPS with HSTS ([SECURITY.md](SECURITY.md)). It also adds **ApexPost.Courier**, the courier's app. It is a console program on top of the offline store that signs in, uploads Pending scans through a typed client with retries and a circuit breaker, and syncs by itself when the network comes back ([details below](#courier-app-week-4-part-d), [RESILIENCE.md](RESILIENCE.md)).
 
+Weeks 7 and 8 add **ApexPost.Branch**, a .NET MAUI app for branch staff on **Android and Windows**, which works through the tracking API ([details below](#branch-app-weeks-7-and-8), [MAUI-DESIGN.md](MAUI-DESIGN.md)).
+
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -427,11 +429,48 @@ dotnet run --project src/ApexPost.Admin --launch-profile https     # https://loc
 
 The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. **Screens:** a dashboard with the count of shipments per status; the shipments list with status and city filters, paging and "open by tracking number"; each shipment's details with its scan history; and forms to create, edit and delete a shipment (delete asks first). The status is not set here: it changes as couriers scan the parcel. Every refusal from the API is shown in plain words, with the reference to quote: a form's errors next to their fields, 403 and 404 as pages of their own, 409 with a way to reload or open the shipment, and "Try again" when the API is down. **[ADMIN-PANEL.md](ADMIN-PANEL.md)** has the decisions and their reasons, the structure, each error and what the admin sees, how a session ends, and the tests.
 
+## Branch app (Weeks 7 and 8)
+
+[`ApexPost.Branch`](src/ApexPost.Branch) is a .NET MAUI app for branch staff, for **Android and Windows** from one project. It works through the tracking API with the generated `ApexPost.Client`: sign in, dashboard, shipments with search, filters and paging, shipment details with the scan history, and create, edit and delete. **[MAUI-DESIGN.md](MAUI-DESIGN.md)** explains how it is built, and [docs/week7-8](docs/week7-8/README.md) has the screenshots.
+
+**1. Set up, once per machine:**
+
+```powershell
+dotnet workload install maui-android maui-windows                       # in a terminal run as administrator
+dotnet dev-certs https --trust                                          # the Windows app uses HTTPS
+dotnet tool restore
+dotnet ef database update --project src/ApexPost.Infrastructure         # needs the connection string (section 1 above)
+dotnet user-jwts create --project src/ApexPost.Api --role Admin         # creates the API's token signing key, if there is none yet
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/admin/Set-AdminAccount.ps1 -UserName back.office
+```
+
+The last command creates the account to sign in with; it is the same one as for the admin panel. The Android app also needs the Android SDK and an emulator, which Visual Studio installs with its ".NET Multi-platform App UI development" workload.
+
+**2. Start the API with the profile for the platform:**
+
+| App on | Start the API with | Address the app uses |
+|---|---|---|
+| Windows | `dotnet run --project src/ApexPost.Api --launch-profile https` | `https://localhost:7245/` |
+| Android emulator | `dotnet run --project src/ApexPost.Api --launch-profile http` | `http://10.0.2.2:5245/` |
+
+`10.0.2.2` is the PC as the emulator sees it. The emulator does not trust the PC's development certificate, so it needs the `http` profile; the `https` profile redirects every call to HTTPS. Plain HTTP is allowed for this one address only, and only in Debug builds. The addresses are in [`ApiAddress.cs`](src/ApexPost.Branch/Services/ApiAddress.cs).
+
+**3. Run the app**, in a second terminal:
+
+```powershell
+dotnet run --project src/ApexPost.Branch -f net10.0-windows10.0.19041.0        # Windows
+dotnet build src/ApexPost.Branch -t:Run -f net10.0-android                     # Android: start the emulator first
+```
+
+In Visual Studio, set `ApexPost.Branch` as the start-up project and choose "Windows Machine" or the emulator next to the Run button. The API must already be running.
+
+To see the app without a server, use the sample data: in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs), replace `new ApiShipmentDataService(…)` with `new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))`. Any user name and password then sign in, except the password `wrong`, which shows the refusal.
+
 ## Tests
 
 ```powershell
-dotnet build ApexPost.slnx -c Release -warnaserror
-dotnet test ApexPost.slnx -c Release --no-build                  # all tests
+dotnet build ApexPost.BackEnd.slnf -c Release -warnaserror       # everything except the .NET MAUI app
+dotnet test ApexPost.BackEnd.slnf -c Release --no-build          # all tests
 dotnet test tests/ApexPost.UnitTests -c Release --no-build       # unit tests only: seconds, nothing installed
 dotnet test tests/ApexPost.Specs -c Release --no-build           # the Gherkin acceptance scenarios (Reqnroll)
 ```
@@ -520,6 +559,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [DEBUGGING-LOG.md](DEBUGGING-LOG.md): three Week 6 investigations, each from symptom to regression test: a conditional breakpoint and tracepoint (an `int` overflow into a negative SQL `OFFSET`), Visual Studio's Diagnostic Tools (every admin page read the API twice), and a memory dump analysed with `dotnet-dump` (a leak reproduced on purpose).
 - [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
 - [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
+- [MAUI-DESIGN.md](MAUI-DESIGN.md): the Weeks 7 and 8 Branch App for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.
@@ -556,6 +596,33 @@ Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working i
 - Each step ended with the full build (warnings as errors) and every test suite.
 - Each deliverable records which tool produced each piece of evidence.
 
+## AI usage (Weeks 7 and 8)
+
+The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
+
+**What the student did:**
+- set the goals: both platforms, the best look on each, the required deliverables before any extras, and work in separate steps;
+- decided the scope on the way: Blazor stays the admin panel, sign-in for couriers is left for later, and the Android screenshots are a step of their own;
+- tried the app during the work and reported what was missing;
+- made every commit, push, pull request and merge. Claude Code never committed.
+
+**What Claude Code did, step by step:**
+
+| Step | What Claude Code did |
+|---|---|
+| S1 to S8, the app | Wrote the plan and the code of `src/ApexPost.Branch`: the project and its CI job, themes and controls, the MVVM classes, the screens and their navigation, the data service over the API, the handler customisations and the fixes for each platform |
+| S7 and S8, live checks | Ran the app on Windows and on the Android emulator against the API, caused each error response, and fixed what it found |
+| S9, documents | Took the Windows screenshots with a script against a test database, and wrote MAUI-DESIGN.md and these README sections |
+| S10, Android evidence | Ran the app on the Android emulator with the command in this README, went through every screen and error case in both themes and in landscape, and took the Android screenshots |
+| S11, conflict evidence | After a review against the brief, took the 409 refusals for editing a Delivered shipment and deleting one in transit, on both platforms in both themes, and added them to the index |
+| S12, design notes | Added to MAUI-DESIGN.md what the code-behind of each page does, why App and AppShell create the pages, and two more things the API does not support |
+| S13, robustness | Guarded every command that only changes the page, so an error there shows a message instead of closing the app, and made the app remember the chosen theme. Checked live on Windows and Android that the theme is kept after a restart and that every page change still works |
+
+**How the work was checked.**
+- Each step ended with a build for both platforms without warnings. CI builds both too.
+- Every screen and each error case was run against the live API; the screenshots are in [docs/week7-8](docs/week7-8/README.md).
+- The app has no automated tests, because the assignment leaves them out.
+
 ## Known limitations
 
 - **Simulated services.** Notifications are log entries; identity verification and courier tracking are simulated. There is no payment processing, MFA, account lockout or password rotation.
@@ -565,5 +632,7 @@ Week 6 was done with **Claude Code**, Anthropic's AI coding assistant, working i
 - **The tracking API's tokens are development tokens.** Every request needs a valid JWT bearer token with the right role, but the tokens come from `dotnet user-jwts` or `/dev/token`, not from a real identity provider ([SECURITY.md](SECURITY.md#using-a-real-identity-provider)). Run it only locally.
 - **The partner route uses API keys.** They are hashed, compared in constant time and never logged, but they are long-lived shared secrets; OAuth2 Client Credentials would replace them ([SECURITY.md](SECURITY.md#why-api-keys-are-weaker-than-oauth2-tokens)).
 - **The courier app is a console program, not a MAUI app.** Its token lives in memory only, so the courier signs in again after restarting it. Network changes come from the operating system rather than MAUI's `Connectivity` ([ADR 0029](docs/adr/0029-courier-app-as-console-program.md)).
+- **Branch staff cannot change a shipment's status.** The API allows that to couriers only, and its sign-in endpoint issues only admin tokens. The Branch App sends the change and shows the API's refusal (403) ([MAUI-DESIGN.md](MAUI-DESIGN.md#11-what-the-app-cannot-do-because-the-api-does-not-support-it)).
+- **The Branch App has development addresses only.** It reaches the API on the same PC, from Windows or from the Android emulator. A real phone needs an API address with HTTPS and a trusted certificate.
 - **v1 of the tracking API is deprecated.** It answers until 31 May 2027, and so do the unversioned Part B URLs (`/api/shipments…`), which are an alias of v1. New clients should use `/api/v2`.
 - **Counter and tracked shipments are not linked.** A parcel accepted at the counter does not get a tracking number automatically ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)).

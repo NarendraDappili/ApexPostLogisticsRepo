@@ -159,6 +159,7 @@ The running apps were tested on localhost with 54 requests, all sent through Bur
 | [.gitleaks.toml](.gitleaks.toml) | Path `^docs/week6/sonar/.+\.json$` | SF-03. The default rules still apply to every other file |
 | [.gitleaks.toml](.gitleaks.toml) | The exact text `eyJhbGciOiJIUzI1NiIs...` | SF-04. A real token would be longer, so it would still be reported |
 | SonarQube server | S6418 resolved as false positive, with a comment | SF-02, through `scripts/sonar/Resolve-FalsePositives.ps1` |
+| [ApexPost.Branch.csproj](src/ApexPost.Branch/ApexPost.Branch.csproj) | `NoWarn` for CA5392 on the Windows target of the .NET MAUI app only | Added in Week 7. The rule reports `UndockedRegFreeWinRT-AutoInitializer.cs`, a start-up file that Microsoft's Windows App SDK package compiles into the app. The project itself has no P/Invoke. |
 
 ## 5. The labelled demo: `week6-vuln-demo` (kept off the main line)
 

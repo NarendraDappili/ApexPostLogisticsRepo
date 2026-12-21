@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs a full SonarQube analysis of ApexPost.slnx with test results and coverlet coverage (OpenCover).
+    Runs a full SonarQube analysis of ApexPost.BackEnd.slnf (the solution without the MAUI app) with test results and coverlet coverage (OpenCover).
 
 .DESCRIPTION
     1. dotnet-sonarscanner begin  (the local tool pinned in dotnet-tools.json)
@@ -65,7 +65,7 @@ Invoke-Checked {
 } 'sonarscanner begin'
 
 Write-Host '2/4 build'
-Invoke-Checked { dotnet build ApexPost.slnx --configuration Release --no-incremental } 'dotnet build'
+Invoke-Checked { dotnet build ApexPost.BackEnd.slnf --configuration Release --no-incremental } 'dotnet build'
 
 Write-Host '3/4 tests with coverage'
 # Every test project runs even if one fails, so the analysis still gets complete coverage. A failed test stops the
@@ -73,7 +73,7 @@ Write-Host '3/4 tests with coverage'
 $testsFailed = $false
 try {
     Invoke-Checked {
-        dotnet test ApexPost.slnx --configuration Release --no-build --settings coverlet.runsettings `
+        dotnet test ApexPost.BackEnd.slnf --configuration Release --no-build --settings coverlet.runsettings `
             --collect 'XPlat Code Coverage' --logger trx --results-directory $results
     } 'dotnet test'
 }

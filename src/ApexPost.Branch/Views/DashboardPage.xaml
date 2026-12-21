@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
+             xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             x:Class="ApexPost.Branch.Views.DashboardPage"
+             Title="Dashboard">
+
+    <ContentPage.Behaviors>
+        <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
+            <!-- FlexLayout counts a child's margin twice, so this is a gap of 12. -->
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="18,14" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- One cell with two layers: the scrolling page, and the bar that floats over it. -->
+    <Grid>
+        <!-- The four cards stand two by two on a phone or in a narrow window, and in one row in a wide window. -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidth">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Wide">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="1000" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="Cards" Property="Grid.ColumnDefinitions" Value="*,*,*,*" />
+                            <Setter TargetName="DeliveredCard" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="DeliveredCard" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="FailedCard" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="FailedCard" Property="Grid.Column" Value="3" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </VisualStateManager.VisualStateGroups>
+
+        <ScrollView>
+            <!-- The space at the bottom keeps the last row clear of the floating bar. -->
+            <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,110', Default='28,24,28,110'}" Spacing="18">
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding Greeting}" Style="{StaticResource Title}" LineBreakMode="TailTruncation" />
+                        <Label Text="Tap a card to open its list" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />
+                    <Button Grid.Column="2" Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" VerticalOptions="Center" />
+                </Grid>
+
+                <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+
+                <Grid x:Name="Cards" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <controls:StatCard Title="All shipments"
+                                       Value="{Binding Totals.All, Mode=OneWay}"
+                                       Icon="{x:Static res:Icons.AllShipments}"
+                                       Accent="{ext:StatusColor Created}"
+                                       Command="{Binding OpenShipmentsCommand}" />
+                    <controls:StatCard Grid.Column="1"
+                                       Title="In transit"
+                                       Value="{Binding Totals.InTransit, Mode=OneWay}"
+                                       Icon="{x:Static res:Icons.InTransit}"
+                                       Accent="{ext:StatusColor InTransit}"
+                                       Command="{Binding OpenShipmentsCommand}"
+                                       CommandParameter="{x:Static models:ShipmentStatus.InTransit}" />
+                    <controls:StatCard x:Name="DeliveredCard"
+                                       Grid.Row="1"
+                                       Title="Delivered"
+                                       Value="{Binding Totals.Delivered, Mode=OneWay}"
+                                       Icon="{x:Static res:Icons.Delivered}"
+                                       Accent="{ext:StatusColor Delivered}"
+                                       Command="{Binding OpenShipmentsCommand}"
+                                       CommandParameter="{x:Static models:ShipmentStatus.Delivered}" />
+                    <controls:StatCard x:Name="FailedCard"
+                                       Grid.Row="1"
+                                       Grid.Column="1"
+                                       Title="Failed"
+                                       Value="{Binding Totals.Failed, Mode=OneWay}"
+                                       Icon="{x:Static res:Icons.Error}"
+                                       Accent="{ext:StatusColor Failed}"
+                                       Command="{Binding OpenShipmentsCommand}"
+                                       CommandParameter="{x:Static models:ShipmentStatus.Failed}" />
+                </Grid>
+
+                <Label Text="Quick actions" Style="{StaticResource Subtitle}" />
+                <!-- A FlexLayout, because the tiles have different widths and must wrap when the window is narrow.
+                     On a phone each one grows to fill its row. The negative margin takes back the gap after the last
+                     tile, so the row ends where the cards above end. -->
+                <FlexLayout Margin="0,0,-12,0" Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding NewShipmentCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="New shipment" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenShipmentsCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Search}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Browse shipments" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SettingsCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Settings}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Settings" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:FloatingBottomBar ActiveRoute="{x:Static nav:Routes.Dashboard}" />
+    </Grid>
+
+</ContentPage>
