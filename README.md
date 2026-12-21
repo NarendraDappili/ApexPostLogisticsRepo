@@ -613,6 +613,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | S1 to S8, the app | Wrote the plan and the code of `src/ApexPost.Branch`: the project and its CI job, themes and controls, the MVVM classes, the screens and their navigation, the data service over the API, the handler customisations and the fixes for each platform |
 | S7 and S8, live checks | Ran the app on Windows and on the Android emulator against the API, caused each error response, and fixed what it found |
 | S9, documents | Took the Windows screenshots with a script against a test database, and wrote MAUI-DESIGN.md and these README sections |
+| S10, Android evidence | Ran the app on the Android emulator with the command in this README, went through every screen and error case in both themes and in landscape, and took the Android screenshots |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
