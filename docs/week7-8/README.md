@@ -1,6 +1,6 @@
 # Weeks 7 and 8 evidence: the ApexPost Branch App
 
-Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional: the same 34 shipments that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database. The account `branch.test` was made for the test.
+Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional: the same 34 shipments that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database. The account `branch.test` was made for the test. The screenshots of the two forms were taken again when the form gained its Branch picker (step S16).
 
 The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-and-8).
 
@@ -34,6 +34,7 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Shipment details, Overview | [view](windows/light/08-details-overview.png) | [view](windows/dark/08-details-overview.png) |
 | Shipment details, Scan history | [view](windows/light/09-details-scan-history.png) | [view](windows/dark/09-details-scan-history.png) |
 | New shipment | [view](windows/light/10-create.png) | [view](windows/dark/10-create.png) |
+| New shipment, the branch list | [view](windows/light/26-create-branch-picker.png) | [view](windows/dark/26-create-branch-picker.png) |
 | Edit shipment | [view](windows/light/13-edit.png) | [view](windows/dark/13-edit.png) |
 | Edit shipment, a Delivered shipment (409) | [view](windows/light/24-edit-409-delivered.png) | [view](windows/dark/24-edit-409-delivered.png) |
 | Delete, the confirmation | [view](windows/light/15-delete-confirm.png) | [view](windows/dark/15-delete-confirm.png) |
@@ -60,6 +61,7 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Shipment details, Overview | [view](android/light/08-details-overview.png) | [view](android/dark/08-details-overview.png) |
 | Shipment details, Scan history | [view](android/light/09-details-scan-history.png) | [view](android/dark/09-details-scan-history.png) |
 | New shipment | [view](android/light/10-create.png) | [view](android/dark/10-create.png) |
+| New shipment, the branch list | [view](android/light/26-create-branch-picker.png) | [view](android/dark/26-create-branch-picker.png) |
 | New shipment, refused fields (400) | [view](android/light/11-create-400-validation.png) | [view](android/dark/11-create-400-validation.png) |
 | New shipment, duplicate number (409) | [view](android/light/12-create-409-duplicate.png) | [view](android/dark/12-create-409-duplicate.png) |
 | Edit shipment | [view](android/light/13-edit.png) | [view](android/dark/13-edit.png) |
@@ -72,4 +74,4 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Server not reachable | [view](android/light/20-server-unreachable.png) | [view](android/dark/20-server-unreachable.png) |
 | Session expired (401) | [view](android/light/21-session-expired-401.png) | [view](android/dark/21-session-expired-401.png) |
 | Landscape, dashboard | [view](android/light/19-landscape-dashboard.png) | [view](android/dark/19-landscape-dashboard.png) |
-| Landscape, new shipment in two columns | [view](android/light/23-landscape-new-shipment.png) | [view](android/dark/23-landscape-new-shipment.png) |
+| Landscape, new shipment in three columns | [view](android/light/23-landscape-new-shipment.png) | [view](android/dark/23-landscape-new-shipment.png) |

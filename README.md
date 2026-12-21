@@ -624,6 +624,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | Changed the screenshot scope: first Windows with one Android dashboard, then every Android screen as a step of its own | S10 added the Android screenshots of every screen and error case |
 | Before merging, asked for a review of the whole work, and noticed that a sign-in password looked like a GUID | It was the generated password of the throwaway screenshot account, typed into the sign-in page by the screenshot script. The app makes no passwords, and that account and its password never reached the repository |
 | Asked for an evaluation against the brief, and then against the trainer's remarks on Weeks 2 to 6 | S11 to S15: the 409 screenshots, the design notes, the page-change guard and the remembered theme, the sample data for a fresh clone, and the run evidence |
+| Accepted the second Picker only as a helper for the City field, so the app keeps the API as the judge of the city, and kept the published Git history as it is rather than rewriting it | S16 added the Branch picker; the long first lines of the early commit messages stay |
 
 **What Claude Code did, step by step:**
 
@@ -638,6 +639,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | S13, robustness | Guarded every command that only changes the page, so an error there shows a message instead of closing the app, and made the app remember the chosen theme. Checked live on Windows and Android that the theme is kept after a restart and that every page change still works |
 | S14, sample data | After a review against the earlier weeks' remarks, wrote `scripts/branch/Add-SampleShipments.ps1`, so a fresh clone has shipments and scans to show, and tested it from an empty database |
 | S15, run evidence | Ran the back end, all tests and both app builds as CI does, and recorded the output in [docs/week7-8/TEST-RUN.md](docs/week7-8/TEST-RUN.md). One courier test failed once in the first run and passed in every run after it; TEST-RUN.md says so, and no test was changed. Also wrote this section's list of the student's changes |
+| S16, branch picker | After the evaluation found that the form had one Picker where the brief names two (status and branch), added a Branch picker beside City. The API has no branch, so the branch cities are kept in one place in the app, and picking one only fills in City. Took the form screenshots again on both platforms and in both themes, with a new one of the open branch list, and updated MAUI-DESIGN.md |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
