@@ -1,8 +1,12 @@
 # Weeks 7 and 8 evidence: the ApexPost Branch App
 
-Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional, and the account `branch.test` was made for the test.
+Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional: the same 34 shipments that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database. The account `branch.test` was made for the test.
 
 The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-and-8).
+
+**Build and test run:** [TEST-RUN.md](TEST-RUN.md) has the commands and their output.
+
+**Git:** the brief's `main` is this repository's `master`. Every step had its own branch and pull request into `week7-8-maui` (#97 to #109 and #111 onwards), and `week7-8-maui` reaches `master` only by pull request (#110 for steps S1 to S13).
 
 ## The error cases the assignment asks for
 

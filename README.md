@@ -455,7 +455,16 @@ The last command creates the account to sign in with; it is the same one as for 
 
 `10.0.2.2` is the PC as the emulator sees it. The emulator does not trust the PC's development certificate, so it needs the `http` profile; the `https` profile redirects every call to HTTPS. Plain HTTP is allowed for this one address only, and only in Debug builds. The addresses are in [`ApiAddress.cs`](src/ApexPost.Branch/Services/ApiAddress.cs).
 
-**3. Run the app**, in a second terminal:
+**3. Add the sample shipments, once**, in a second terminal while the API runs:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/branch/Add-SampleShipments.ps1                                    # API on the https profile
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/branch/Add-SampleShipments.ps1 -ApiBaseUrl http://localhost:5245/  # API on the http profile
+```
+
+A new database has no shipments for the app: the Web app's demo seed fills the counter's tables, not the API's. [`Add-SampleShipments.ps1`](scripts/branch/Add-SampleShipments.ps1) adds the 34 fictional shipments of the screenshots, in every status, with their scans. It goes through the API itself, with a token from `POST /dev/token`, which exists only in Development. A tracking number that is already there is skipped, so running it again changes nothing.
+
+**4. Run the app**, in the same terminal:
 
 ```powershell
 dotnet run --project src/ApexPost.Branch -f net10.0-windows10.0.19041.0        # Windows
@@ -602,9 +611,19 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 
 **What the student did:**
 - set the goals: both platforms, the best look on each, the required deliverables before any extras, and work in separate steps;
-- decided the scope on the way: Blazor stays the admin panel, sign-in for couriers is left for later, and the Android screenshots are a step of their own;
-- tried the app during the work and reported what was missing;
-- made every commit, push, pull request and merge. Claude Code never committed.
+- reviewed the result of every step before the next one started, and made every commit, push, pull request and merge. Claude Code never committed.
+
+**What the student changed.** These are the student's own findings and decisions, and what each one changed in the work:
+
+| The student's finding or decision | What changed |
+|---|---|
+| Stopped the emulator set-up at the start: the deliverables come first, the screenshots after | The screens were built first; the screenshots became steps S9 and S10 at the end |
+| Found that the first start page led nowhere: no sign-in and no way to the other screens | S4 replaced it with the sign-in page, which opens the Shell after signing in |
+| Asked whether the Blazor admin panel was being replaced, and decided that it stays | The Branch App became a separate app for branch staff; the admin panel is unchanged |
+| Deferred sign-in for couriers and the scan upload until confirmed | The app signs in admin accounts only, and MAUI-DESIGN.md section 11 records the limit |
+| Changed the screenshot scope: first Windows with one Android dashboard, then every Android screen as a step of its own | S10 added the Android screenshots of every screen and error case |
+| Before merging, asked for a review of the whole work, and noticed that a sign-in password looked like a GUID | It was the generated password of the throwaway screenshot account, typed into the sign-in page by the screenshot script. The app makes no passwords, and that account and its password never reached the repository |
+| Asked for an evaluation against the brief, and then against the trainer's remarks on Weeks 2 to 6 | S11 to S15: the 409 screenshots, the design notes, the page-change guard and the remembered theme, the sample data for a fresh clone, and the run evidence |
 
 **What Claude Code did, step by step:**
 
@@ -617,6 +636,8 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | S11, conflict evidence | After a review against the brief, took the 409 refusals for editing a Delivered shipment and deleting one in transit, on both platforms in both themes, and added them to the index |
 | S12, design notes | Added to MAUI-DESIGN.md what the code-behind of each page does, why App and AppShell create the pages, and two more things the API does not support |
 | S13, robustness | Guarded every command that only changes the page, so an error there shows a message instead of closing the app, and made the app remember the chosen theme. Checked live on Windows and Android that the theme is kept after a restart and that every page change still works |
+| S14, sample data | After a review against the earlier weeks' remarks, wrote `scripts/branch/Add-SampleShipments.ps1`, so a fresh clone has shipments and scans to show, and tested it from an empty database |
+| S15, run evidence | Ran the back end, all tests and both app builds as CI does, and recorded the output in [docs/week7-8/TEST-RUN.md](docs/week7-8/TEST-RUN.md). One courier test failed once in the first run and passed in every run after it; TEST-RUN.md says so, and no test was changed. Also wrote this section's list of the student's changes |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
