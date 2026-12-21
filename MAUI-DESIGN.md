@@ -266,7 +266,7 @@ flowchart TD
 | 401 on any other call | back to the sign-in page: "Session expired. Please sign in again." | `21-session-expired-401` |
 | 403 | "You don't have permission to do this." If the details were saved before it: "The details were saved. The status was not changed." | `14-edit-403-forbidden` |
 | 404 | "Shipment not found." | `07-shipments-404-not-found` |
-| 409 | the API's own sentence, for example that the tracking number already exists | `12-create-409-duplicate` |
+| 409 | the API's own sentence: the tracking number already exists, a Delivered or Failed shipment can no longer be edited, or only a `Created` shipment can be deleted | `12-create-409-duplicate`, `24-edit-409-delivered`, `25-delete-409-in-transit` |
 | 429 | "Too many attempts. Wait a minute, then try again." | `22-sign-in-429-too-many-attempts` |
 | 500 and others | "The server had a problem. Please try again." | — |
 | No connection, or no answer in 30 seconds | "Can't reach the server. Check the connection and try again.", with a "Try again" button | `20-server-unreachable` |
