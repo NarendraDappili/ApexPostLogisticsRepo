@@ -615,6 +615,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 | S9, documents | Took the Windows screenshots with a script against a test database, and wrote MAUI-DESIGN.md and these README sections |
 | S10, Android evidence | Ran the app on the Android emulator with the command in this README, went through every screen and error case in both themes and in landscape, and took the Android screenshots |
 | S11, conflict evidence | After a review against the brief, took the 409 refusals for editing a Delivered shipment and deleting one in transit, on both platforms in both themes, and added them to the index |
+| S12, design notes | Added to MAUI-DESIGN.md what the code-behind of each page does, why App and AppShell create the pages, and two more things the API does not support |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.

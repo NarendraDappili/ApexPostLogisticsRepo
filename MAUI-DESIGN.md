@@ -202,6 +202,24 @@ private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri
 
 No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.
 
+**Code-behind.** A page's code-behind holds `InitializeComponent`, the `BindingContext` and, in four pages, one visual detail:
+
+| Code-behind | Besides InitializeComponent and the BindingContext |
+|---|---|
+| `DashboardPage`, `CreateShipmentPage`, `SettingsPage` and the three `ContentView`s of the details and the forms | nothing |
+| [`SignInPage`](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | the keyboard's Next key moves the focus to the password |
+| [`ShipmentsPage`](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs) | closes a phone's keyboard after a search; the search itself is the ViewModel's `SearchCommand` |
+| [`ShipmentDetailsPage`](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml.cs) | puts the view that the ViewModel's `IsHistoryShown` names into the content host |
+| [`EditShipmentPage`](src/ApexPost.Branch/Views/EditShipmentPage.xaml.cs) | ignores Android's Back button while `IsBusy`, as the arrow in the title bar does |
+
+The reusable controls under `Controls` are not screens. Their code-behind declares their bindable properties, and `FormField` also scrolls a focused field into view above the keyboard.
+
+**The composition root.** [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and [`AppShell.xaml.cs`](src/ApexPost.Branch/AppShell.xaml.cs) are the one deliberate exception to "XAML only". The brief asks for the data service to be created once and passed to the ViewModels through their constructors, with no DI container and no navigation service. So one place has to create each page with its ViewModel and tell the ViewModel how to move on:
+- `App` creates the one `IShipmentDataService` and chooses the window's page: the sign-in page, or the Shell after signing in. Signing out and `SessionExpired` bring back the sign-in page.
+- `AppShell` creates every flyout page and every pushed page with its ViewModel, and gives the ViewModels their navigation as functions, such as `openDetails`, `close`, `deleted` and `confirmDelete`. It keeps one reference, the shipments ViewModel, so that a dashboard card can set the list's filter before the list opens. It holds no data and makes no call to the API. That keeps the ViewModels free of Shell and of every .NET MAUI type.
+
+**The flyout header** binds to [`SignedInUser`](src/ApexPost.Branch/Models/SignedInUser.cs) itself: a read-only record of the user name and the time the token expires. It does not change while the Shell exists, because each sign-in creates a new Shell, so a ViewModel would only copy its two values.
+
 ## 7. Navigation map
 
 ```mermaid
@@ -292,3 +310,5 @@ flowchart TD
 | Choose a branch for a shipment | a shipment has no branch | the form has no branch picker |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
 | The status "Booked" | the first status is `Created` | the app uses the API's names |
+| A status for a new shipment | `POST /api/v2/shipments` takes no status; every new shipment starts as `Created` | the new shipment form has no status picker. The edit form has it (`13-edit`, and `18-edit-status-picker` on Android) |
+| A 403 for Delete | `DELETE` needs the Admin role, and the sign-in endpoint issues only admin tokens, so the API never refuses the app a delete with 403 | the app would show the same "You don't have permission to do this." as for the status (`14-edit-403-forbidden`). The 409 for a delete is shown in `25-delete-409-in-transit` |
