@@ -9,7 +9,9 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Case | What the app does | Windows, light | Windows, dark | Android, light | Android, dark |
 |---|---|---|---|---|---|
 | 400 validation error | marks each refused field with the API's message | [view](windows/light/11-create-400-validation.png) | [view](windows/dark/11-create-400-validation.png) | [view](android/light/11-create-400-validation.png) | [view](android/dark/11-create-400-validation.png) |
-| 409 conflict | shows the API's sentence about the duplicate tracking number | [view](windows/light/12-create-409-duplicate.png) | [view](windows/dark/12-create-409-duplicate.png) | [view](android/light/12-create-409-duplicate.png) | [view](android/dark/12-create-409-duplicate.png) |
+| 409 conflict, new shipment | shows the API's sentence about the duplicate tracking number | [view](windows/light/12-create-409-duplicate.png) | [view](windows/dark/12-create-409-duplicate.png) | [view](android/light/12-create-409-duplicate.png) | [view](android/dark/12-create-409-duplicate.png) |
+| 409 conflict, edit | a Delivered shipment: shows the API's sentence that its details can no longer change | [view](windows/light/24-edit-409-delivered.png) | [view](windows/dark/24-edit-409-delivered.png) | [view](android/light/24-edit-409-delivered.png) | [view](android/dark/24-edit-409-delivered.png) |
+| 409 conflict, delete | a shipment in transit: shows the API's sentence that only a Created shipment can be deleted | [view](windows/light/25-delete-409-in-transit.png) | [view](windows/dark/25-delete-409-in-transit.png) | [view](android/light/25-delete-409-in-transit.png) | [view](android/dark/25-delete-409-in-transit.png) |
 | 403 refusal | says that the user may not change the status | [view](windows/light/14-edit-403-forbidden.png) | [view](windows/dark/14-edit-403-forbidden.png) | [view](android/light/14-edit-403-forbidden.png) | [view](android/dark/14-edit-403-forbidden.png) |
 | Session expired (401) | returns to the sign-in page with the reason | [view](windows/light/21-session-expired-401.png) | [view](windows/dark/21-session-expired-401.png) | [view](android/light/21-session-expired-401.png) | [view](android/dark/21-session-expired-401.png) |
 
@@ -29,7 +31,9 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Shipment details, Scan history | [view](windows/light/09-details-scan-history.png) | [view](windows/dark/09-details-scan-history.png) |
 | New shipment | [view](windows/light/10-create.png) | [view](windows/dark/10-create.png) |
 | Edit shipment | [view](windows/light/13-edit.png) | [view](windows/dark/13-edit.png) |
+| Edit shipment, a Delivered shipment (409) | [view](windows/light/24-edit-409-delivered.png) | [view](windows/dark/24-edit-409-delivered.png) |
 | Delete, the confirmation | [view](windows/light/15-delete-confirm.png) | [view](windows/dark/15-delete-confirm.png) |
+| Delete, a shipment in transit (409) | [view](windows/light/25-delete-409-in-transit.png) | [view](windows/dark/25-delete-409-in-transit.png) |
 | Settings | [view](windows/light/16-settings.png) | [view](windows/dark/16-settings.png) |
 | Server not reachable | [view](windows/light/20-server-unreachable.png) | [view](windows/dark/20-server-unreachable.png) |
 | Narrow window, dashboard | [view](windows/light/17-narrow-dashboard.png) | [view](windows/dark/17-narrow-dashboard.png) |
@@ -57,7 +61,9 @@ The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is i
 | Edit shipment | [view](android/light/13-edit.png) | [view](android/dark/13-edit.png) |
 | Edit shipment, the status picker | [view](android/light/18-edit-status-picker.png) | [view](android/dark/18-edit-status-picker.png) |
 | Edit shipment, status refused (403) | [view](android/light/14-edit-403-forbidden.png) | [view](android/dark/14-edit-403-forbidden.png) |
+| Edit shipment, a Delivered shipment (409) | [view](android/light/24-edit-409-delivered.png) | [view](android/dark/24-edit-409-delivered.png) |
 | Delete, the confirmation | [view](android/light/15-delete-confirm.png) | [view](android/dark/15-delete-confirm.png) |
+| Delete, a shipment in transit (409) | [view](android/light/25-delete-409-in-transit.png) | [view](android/dark/25-delete-409-in-transit.png) |
 | Settings | [view](android/light/16-settings.png) | [view](android/dark/16-settings.png) |
 | Server not reachable | [view](android/light/20-server-unreachable.png) | [view](android/dark/20-server-unreachable.png) |
 | Session expired (401) | [view](android/light/21-session-expired-401.png) | [view](android/dark/21-session-expired-401.png) |
