@@ -63,7 +63,28 @@ public abstract class ShipmentFormViewModel : ViewModelBase
     public string City
     {
         get => _city;
-        set => SetField(ref _city, value, ApiFields.City);
+        set
+        {
+            SetField(ref _city, value, ApiFields.City);
+            OnPropertyChanged(nameof(Branch));
+        }
+    }
+
+    /// <summary>The cities the Branch picker offers.</summary>
+    public IReadOnlyList<string> Branches { get; } = BranchCities.All;
+
+    /// <summary>
+    /// The branch of the city in the form, so the picker shows it when the city is typed or loaded. Picking a branch
+    /// puts its city into City; the picker has no value of its own, and the API judges the city, not the branch.
+    /// </summary>
+    public string? Branch
+    {
+        get => BranchCities.Of(City);
+        set
+        {
+            // The picker sends null when its selection is cleared because a city without a branch was typed.
+            if (value is not null && !string.Equals(value, BranchCities.Of(City), StringComparison.Ordinal)) City = value;
+        }
     }
 
     /// <summary>The weight as typed. It becomes a number when the form is saved.</summary>
