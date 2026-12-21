@@ -44,7 +44,7 @@ public partial class AppShell : Shell
             data,
             ApiAddress.Value,
             isDarkTheme: Application.Current!.UserAppTheme == AppTheme.Dark,
-            useDarkTheme: dark => AppThemes.Apply(Application.Current!, dark ? AppTheme.Dark : AppTheme.Light),
+            useDarkTheme: dark => AppThemes.Choose(Application.Current!, dark ? AppTheme.Dark : AppTheme.Light),
             signedOut)));
     }
 

@@ -6,6 +6,24 @@ namespace ApexPost.Branch.Themes;
 /// </summary>
 public static class AppThemes
 {
+    // Only the word Light or Dark is stored, in the app's own preferences on the device.
+    private const string PreferenceKey = "theme";
+
+    /// <summary>The theme the user chose in Settings, kept from an earlier start; the device's own until they choose.</summary>
+    public static AppTheme Chosen(AppTheme deviceTheme) => Preferences.Default.Get(PreferenceKey, string.Empty) switch
+    {
+        nameof(AppTheme.Dark) => AppTheme.Dark,
+        nameof(AppTheme.Light) => AppTheme.Light,
+        _ => deviceTheme,
+    };
+
+    /// <summary>The switch in Settings: shows the theme at once and keeps it for the next start.</summary>
+    public static void Choose(Application app, AppTheme theme)
+    {
+        Apply(app, theme);
+        Preferences.Default.Set(PreferenceKey, theme.ToString());
+    }
+
     public static void Apply(Application app, AppTheme theme)
     {
         ArgumentNullException.ThrowIfNull(app);

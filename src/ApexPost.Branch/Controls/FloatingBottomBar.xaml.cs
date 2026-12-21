@@ -17,9 +17,22 @@ public partial class FloatingBottomBar : ContentView
     {
         // Before InitializeComponent, because the XAML binds to it.
         NavigateCommand = new AsyncRelayCommand(
-            route => Shell.Current.GoToAsync(Routes.Absolute((string)route!)),
+            route => NavigateAsync((string)route!),
             route => route is string target && target != ActiveRoute);
         InitializeComponent();
+    }
+
+    /// <summary>A command runs as "async void", so an error must not leave it: the user stays on this page and can tap again.</summary>
+    private static async Task NavigateAsync(string route)
+    {
+        try
+        {
+            await Shell.Current.GoToAsync(Routes.Absolute(route));
+        }
+        catch (Exception unexpected)
+        {
+            System.Diagnostics.Debug.WriteLine(unexpected);
+        }
     }
 
     /// <summary>The route of the page the bar is on, from <see cref="Routes"/>.</summary>
