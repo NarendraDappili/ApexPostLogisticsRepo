@@ -4,6 +4,10 @@ Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Bran
 
 The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-and-8).
 
+**Build and test run:** [TEST-RUN.md](TEST-RUN.md) has the commands and their output.
+
+**Git:** the brief's `main` is this repository's `master`. Every step had its own branch and pull request into `week7-8-maui` (#97 to #109 and #111 onwards), and `week7-8-maui` reaches `master` only by pull request (#110 for steps S1 to S13).
+
 ## The error cases the assignment asks for
 
 | Case | What the app does | Windows, light | Windows, dark | Android, light | Android, dark |
