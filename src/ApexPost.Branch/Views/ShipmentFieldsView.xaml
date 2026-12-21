@@ -4,8 +4,8 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Views.ShipmentFieldsView">
 
-    <!-- A Grid keeps the fields aligned: one column on a phone, two in a wide window. -->
-    <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="14" ColumnSpacing="16">
+    <!-- A Grid keeps the fields aligned: two columns on a phone, three in a wide window. The branch is always beside the city. -->
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="14" ColumnSpacing="16">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="WindowWidth">
@@ -19,34 +19,44 @@
                             <AdaptiveTrigger MinWindowWidth="800" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Property="ColumnDefinitions" Value="*,*" />
+                            <Setter Property="ColumnDefinitions" Value="*,*,*" />
                             <Setter Property="RowDefinitions" Value="Auto,Auto,Auto" />
+                            <Setter TargetName="NameField" Property="Grid.ColumnSpan" Value="1" />
                             <Setter TargetName="PhoneField" Property="Grid.Row" Value="0" />
                             <Setter TargetName="PhoneField" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="PhoneField" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="WeightField" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="WeightField" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="WeightField" Property="Grid.ColumnSpan" Value="1" />
                             <Setter TargetName="AddressField" Property="Grid.Row" Value="1" />
-                            <Setter TargetName="AddressField" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="AddressField" Property="Grid.ColumnSpan" Value="3" />
+                            <Setter TargetName="BranchField" Property="Grid.Row" Value="2" />
                             <Setter TargetName="CityField" Property="Grid.Row" Value="2" />
-                            <Setter TargetName="WeightField" Property="Grid.Row" Value="2" />
-                            <Setter TargetName="WeightField" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="CityField" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="CityField" Property="Grid.ColumnSpan" Value="2" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateGroupList>
         </VisualStateManager.VisualStateGroups>
 
-        <controls:FormField Label="Recipient name" Error="{Binding Errors[recipientName]}">
+        <controls:FormField x:Name="NameField" Grid.ColumnSpan="2" Label="Recipient name" Error="{Binding Errors[recipientName]}">
             <Entry Text="{Binding RecipientName, Mode=TwoWay}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
         </controls:FormField>
-        <controls:FormField x:Name="PhoneField" Grid.Row="1" Label="Phone" Error="{Binding Errors[recipientPhone]}">
+        <controls:FormField x:Name="PhoneField" Grid.Row="1" Grid.ColumnSpan="2" Label="Phone" Error="{Binding Errors[recipientPhone]}">
             <Entry Text="{Binding RecipientPhone, Mode=TwoWay}" Placeholder="+91 90000 12345" Keyboard="Telephone" ReturnType="Next" />
         </controls:FormField>
-        <controls:FormField x:Name="AddressField" Grid.Row="2" Label="Address" Error="{Binding Errors[recipientAddress]}">
+        <controls:FormField x:Name="AddressField" Grid.Row="2" Grid.ColumnSpan="2" Label="Address" Error="{Binding Errors[recipientAddress]}">
             <Entry Text="{Binding RecipientAddress, Mode=TwoWay}" Placeholder="House number and street" Keyboard="Text" ReturnType="Next" />
         </controls:FormField>
-        <controls:FormField x:Name="CityField" Grid.Row="3" Label="City" Error="{Binding Errors[city]}">
+        <!-- Picking a branch fills in the City field, where any other city can still be typed. The API has no branch (MAUI-DESIGN.md section 11). -->
+        <controls:FormField x:Name="BranchField" Grid.Row="3" Label="Branch">
+            <Picker Title="Choose a branch" ItemsSource="{Binding Branches, Mode=OneTime}" SelectedItem="{Binding Branch, Mode=TwoWay}" />
+        </controls:FormField>
+        <controls:FormField x:Name="CityField" Grid.Row="3" Grid.Column="1" Label="City" Error="{Binding Errors[city]}">
             <Entry Text="{Binding City, Mode=TwoWay}" Keyboard="Text" ReturnType="Next" />
         </controls:FormField>
-        <controls:FormField x:Name="WeightField" Grid.Row="4" Label="Weight (kg)" Error="{Binding Errors[weightKg]}">
+        <controls:FormField x:Name="WeightField" Grid.Row="4" Grid.ColumnSpan="2" Label="Weight (kg)" Error="{Binding Errors[weightKg]}">
             <Entry Text="{Binding Weight, Mode=TwoWay}" Placeholder="For example 2.5" Keyboard="Numeric" ReturnType="Done" />
         </controls:FormField>
     </Grid>

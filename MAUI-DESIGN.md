@@ -30,7 +30,7 @@ src/ApexPost.Branch/
   Converters/              status to colour, status to text, scan type to status, has text, not
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
-  Models/                  Shipment, Scan, SignedInUser and the other types the screens show
+  Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
   Mvvm/                    ObservableObject, RelayCommand, AsyncRelayCommand
   Navigation/              Routes: the route names, in one place
   Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
@@ -133,11 +133,11 @@ The app starts in the theme chosen in Settings at an earlier start, or in the de
 | Shipment details | `Grid` (`Auto,…,*`) | the header keeps its height, and the content below takes the rest |
 | Overview (inside details) | `ScrollView` with a `Grid` | a table of labels and values; the label column is 96 wide on a phone and 180 on a desktop |
 | Scan history (inside details) | `CollectionView` with a `Grid` per scan | any number of scans, each with its badge, place and time |
-| New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | one column on a phone, two columns from 800 units wide |
+| New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | two columns on a phone, where only the branch and the city share a row; three from 800 units wide |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | the label on the left, the value or switch on the right |
 
-**Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. The Windows screenshots `03-dashboard` and `17-narrow-dashboard` show both. A phone in landscape is wide enough for the form's two columns (Android, `23-landscape-new-shipment`).
+**Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. The Windows screenshots `03-dashboard` and `17-narrow-dashboard` show both. A phone in landscape is wide enough for the form's three columns (Android, `23-landscape-new-shipment`).
 
 ## 5. Handler customisations and platform styling
 
@@ -190,6 +190,8 @@ flowchart LR
 **`CanExecute`.** Sign in needs both fields, Save needs every required field, Next and Previous need another page, and no command can start while `IsBusy`. The bound buttons disable themselves.
 
 **Validation.** The app checks what only it can know: that every required field is filled, and that the weight is a number (both `2.5` and `2,5` are understood). The rules for the values themselves, such as the format of a phone number, stay in the API, so there is one set of rules. Its messages appear under the fields, with the field's label in place of the API's name for it, and a message goes away as soon as the user corrects that field.
+
+**The Branch picker.** `ShipmentFormViewModel.Branch` has no value of its own: it is worked out from `City`. Picking a branch sets the city, and typing the name of a branch city selects that branch, so the picker and the City field never disagree.
 
 **Collections.** The list and the scan history are `ObservableCollection`s, so the rows follow the collection without reloading the page.
 
@@ -307,7 +309,7 @@ flowchart TD
 | Change a shipment's status as branch staff | `PATCH …/status` is for couriers only, and the sign-in endpoint issues only admin tokens | the edit page has the status picker and sends the call. The API's 403 is shown in words, and the saved details are kept |
 | "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts all shipments |
 | A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
-| Choose a branch for a shipment | a shipment has no branch | the form has no branch picker |
+| Choose a branch for a shipment | a shipment has no branch, and there is no list of branches | the form has a Branch picker with the cities that have a branch, kept in one place in the app ([`BranchCities`](src/ApexPost.Branch/Models/BranchCities.cs)). Picking one only fills in City, where any other city can still be typed, and the API checks the city as before (`26-create-branch-picker`) |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
 | The status "Booked" | the first status is `Created` | the app uses the API's names |
 | A status for a new shipment | `POST /api/v2/shipments` takes no status; every new shipment starts as `Created` | the new shipment form has no status picker. The edit form has it (`13-edit`, and `18-edit-status-picker` on Android) |
