@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:views="clr-namespace:ApexPost.Branch.Views"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
              Title="Shipment">
 
@@ -46,8 +47,20 @@
             </Grid>
         </Border>
 
-        <!-- The content host: ShipmentDetailsPage.xaml.cs puts the chosen ContentView here. -->
-        <ContentView x:Name="ContentHost" Grid.Row="3" />
+        <!-- The content host. It shows the overview, and the trigger puts the scan history in its place while
+             IsHistoryShown is true. Each view is created once, so it keeps its state. -->
+        <ContentView Grid.Row="3">
+            <ContentView.Triggers>
+                <DataTrigger TargetType="ContentView" Binding="{Binding IsHistoryShown}" Value="True">
+                    <Setter Property="Content">
+                        <Setter.Value>
+                            <views:ScanHistoryView />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </ContentView.Triggers>
+            <views:ShipmentOverviewView />
+        </ContentView>
     </Grid>
 
 </ContentPage>
