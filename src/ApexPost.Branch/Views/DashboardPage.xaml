@@ -56,7 +56,7 @@
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="{Binding Greeting}" Style="{StaticResource Title}" LineBreakMode="TailTruncation" />
-                        <Label Text="Tap a card to open its list" Style="{StaticResource Caption}" />
+                        <Label Text="Created shipments are awaiting pickup. Tap a card to open its list." Style="{StaticResource Caption}" />
                     </VerticalStackLayout>
                     <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />
                     <Button Grid.Column="2" Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" VerticalOptions="Center" />
@@ -65,11 +65,12 @@
                 <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
 
                 <Grid x:Name="Cards" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                    <controls:StatCard Title="All shipments"
-                                       Value="{Binding Totals.All, Mode=OneWay}"
+                    <controls:StatCard Title="Created"
+                                       Value="{Binding Totals.Created, Mode=OneWay}"
                                        Icon="{x:Static res:Icons.AllShipments}"
                                        Accent="{ext:StatusColor Created}"
-                                       Command="{Binding OpenShipmentsCommand}" />
+                                       Command="{Binding OpenShipmentsCommand}"
+                                       CommandParameter="{x:Static models:ShipmentStatus.Created}" />
                     <controls:StatCard Grid.Column="1"
                                        Title="In transit"
                                        Value="{Binding Totals.InTransit, Mode=OneWay}"

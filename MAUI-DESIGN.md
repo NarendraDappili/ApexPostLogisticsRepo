@@ -204,14 +204,13 @@ private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri
 
 No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.
 
-**Code-behind.** A page's code-behind holds `InitializeComponent`, the `BindingContext` and, in four pages, one visual detail:
+**Code-behind.** A page's code-behind holds `InitializeComponent`, the `BindingContext` and, in three pages, one visual detail:
 
 | Code-behind | Besides InitializeComponent and the BindingContext |
 |---|---|
-| `DashboardPage`, `CreateShipmentPage`, `SettingsPage` and the three `ContentView`s of the details and the forms | nothing |
+| `DashboardPage`, `ShipmentDetailsPage`, `CreateShipmentPage`, `SettingsPage` and the three `ContentView`s of the details and the forms | nothing |
 | [`SignInPage`](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | the keyboard's Next key moves the focus to the password |
 | [`ShipmentsPage`](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs) | closes a phone's keyboard after a search; the search itself is the ViewModel's `SearchCommand` |
-| [`ShipmentDetailsPage`](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml.cs) | puts the view that the ViewModel's `IsHistoryShown` names into the content host |
 | [`EditShipmentPage`](src/ApexPost.Branch/Views/EditShipmentPage.xaml.cs) | ignores Android's Back button while `IsBusy`, as the arrow in the title bar does |
 
 The reusable controls under `Controls` are not screens. Their code-behind declares their bindable properties, and `FormField` also scrolls a focused field into view above the keyboard.
@@ -254,7 +253,7 @@ flowchart TD
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
 - **Stack with constructor passing.** Details and Edit get their ViewModel, with the shipment in it, through the constructor. The dashboard, the list and the details load again each time they appear, so going back shows the saved changes.
-- **Content switching.** The two buttons at the top of the details page swap a `ContentView` inside the page. Nothing is pushed, and both views are created only once.
+- **Content switching.** The two buttons at the top of the details page swap a `ContentView` inside the page: a `DataTrigger` on the content host in XAML follows the ViewModel's `IsHistoryShown`, so the page subscribes to no event. Nothing is pushed, and both views are created only once.
 - **Bottom bar.** `FloatingBottomBar` is the app's own control and not a Shell `TabBar`. It highlights the active page, and the command of the active item cannot run.
 - **ViewModels do not know the Shell.** `AppShell` gives them their navigation as functions, such as `openDetails`.
 - **Back is blocked while an edit is being saved.** Otherwise the user could leave, and not learn that the save failed.
@@ -264,7 +263,7 @@ flowchart TD
 | Screen | Endpoint | Note |
 |---|---|---|
 | Sign in | `POST /api/v2/auth/token` | returns the token and its expiry |
-| Dashboard | `GET /api/v2/shipments?page=1&pageSize=1`, four times | once without a status, then `InTransit`, `Delivered` and `Failed`; only `totalCount` is used |
+| Dashboard | `GET /api/v2/shipments?page=1&pageSize=1`, four times | once each for `Created`, `InTransit`, `Delivered` and `Failed`; only `totalCount` is used |
 | Shipments | `GET /api/v2/shipments?page&pageSize&status&city` | the API filters and pages |
 | Shipments, search by number | `GET /api/v2/shipments/{trackingNumber}` | a text that starts with `APX-` opens that shipment; any other text is a city |
 | Shipment details, Overview | `GET /api/v2/shipments/{trackingNumber}` | |
@@ -307,7 +306,7 @@ flowchart TD
 | Wanted | What the API offers | What the app does |
 |---|---|---|
 | Change a shipment's status as branch staff | `PATCH …/status` is for couriers only, and the sign-in endpoint issues only admin tokens | the edit page has the status picker and sends the call. The API's 403 is shown in words, and the saved details are kept |
-| "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts all shipments |
+| "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts the `Created` shipments, which are awaiting pickup, and opens that list. This is the closest the API can give; a real "today" needs a created date and a date filter in the API |
 | A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
 | Choose a branch for a shipment | a shipment has no branch, and there is no list of branches | the form has a Branch picker with the cities that have a branch, kept in one place in the app ([`BranchCities`](src/ApexPost.Branch/Models/BranchCities.cs)). Picking one only fills in City, where any other city can still be typed, and the API checks the city as before (`26-create-branch-picker`) |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
