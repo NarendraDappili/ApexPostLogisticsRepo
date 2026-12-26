@@ -51,7 +51,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService
     /// <summary>The API has no summary endpoint, so each number is the total of a list of one shipment, asked for together.</summary>
     public Task<ShipmentTotals> GetTotalsAsync() => CallAsync(async () =>
     {
-        var totals = await Task.WhenAll(CountAsync(null), CountAsync(TrackingStatus.InTransit), CountAsync(TrackingStatus.Delivered), CountAsync(TrackingStatus.Failed));
+        var totals = await Task.WhenAll(CountAsync(TrackingStatus.Created), CountAsync(TrackingStatus.InTransit), CountAsync(TrackingStatus.Delivered), CountAsync(TrackingStatus.Failed));
         return new ShipmentTotals(totals[0], totals[1], totals[2], totals[3]);
     });
 

@@ -30,7 +30,7 @@ public sealed class InMemoryShipmentDataService(TimeSpan delay) : IShipmentDataS
     public async Task<ShipmentTotals> GetTotalsAsync()
     {
         await Task.Delay(delay);
-        return new ShipmentTotals(_shipments.Count, Count(ShipmentStatus.InTransit), Count(ShipmentStatus.Delivered), Count(ShipmentStatus.Failed));
+        return new ShipmentTotals(Count(ShipmentStatus.Created), Count(ShipmentStatus.InTransit), Count(ShipmentStatus.Delivered), Count(ShipmentStatus.Failed));
     }
 
     public async Task<ShipmentPage> GetShipmentsAsync(ShipmentQuery query)
