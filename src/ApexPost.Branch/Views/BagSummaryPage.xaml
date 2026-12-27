@@ -60,6 +60,9 @@
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="There are no parcels in this bag." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" MinimumHeightRequest="80" Padding="24" />
+            </CollectionView.EmptyView>
         </CollectionView>
 
         <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
