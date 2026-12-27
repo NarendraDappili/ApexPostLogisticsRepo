@@ -5,6 +5,18 @@ namespace ApexPost.Branch.ViewModels;
 /// <summary>Every failure of the back end in words for the user. The only place these texts are written.</summary>
 public static class UserMessages
 {
+    /// <summary>The API's field names as the user knows them.</summary>
+    private static readonly Dictionary<string, string> Labels = new()
+    {
+        [ApiFields.TrackingNumber] = "Tracking number",
+        [ApiFields.RecipientName] = "Name",
+        [ApiFields.RecipientPhone] = "Phone",
+        [ApiFields.RecipientAddress] = "Address",
+        [ApiFields.City] = "City",
+        [ApiFields.WeightKg] = "Weight",
+        [ApiFields.Status] = "Status",
+    };
+
     public const string SessionExpired = "Session expired. Please sign in again.";
     public const string Unexpected = "Something went wrong in the app. Please try again.";
 
@@ -72,12 +84,23 @@ public static class UserMessages
         };
     }
 
+    /// <summary>Why the back end refused one row of an import. Its field messages are in the text, as a row has no marked fields.</summary>
+    public static string ForRow(DataServiceException failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        return failure.FieldErrors.Count > 0
+            ? string.Join(" ", failure.FieldErrors.Select(error => ForField(error.Value, error.Key)))
+            : For(failure);
+    }
+
     /// <summary>
     /// An API field message with the label the user sees: "recipientPhone must have…" becomes "Phone must have…".
     /// </summary>
-    public static string ForField(string message, string apiName, string label)
+    public static string ForField(string message, string apiName)
     {
         ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(apiName);
+        var label = Labels.GetValueOrDefault(apiName, apiName);
         return message.Replace($"The {apiName} field", label, StringComparison.OrdinalIgnoreCase)
             .Replace($"The field {apiName}", label, StringComparison.OrdinalIgnoreCase)
             .Replace(apiName, label, StringComparison.OrdinalIgnoreCase);

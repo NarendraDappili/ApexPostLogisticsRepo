@@ -13,17 +13,6 @@ namespace ApexPost.Branch.ViewModels;
 /// </summary>
 public abstract partial class ShipmentFormViewModel(IShipmentDataService data, INavigationService navigation) : ViewModelBase(data, navigation)
 {
-    private static readonly Dictionary<string, string> Labels = new()
-    {
-        [ApiFields.TrackingNumber] = "Tracking number",
-        [ApiFields.RecipientName] = "Name",
-        [ApiFields.RecipientPhone] = "Phone",
-        [ApiFields.RecipientAddress] = "Address",
-        [ApiFields.City] = "City",
-        [ApiFields.WeightKg] = "Weight",
-        [ApiFields.Status] = "Status",
-    };
-
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string RecipientName { get; set; } = string.Empty;
@@ -138,7 +127,7 @@ public abstract partial class ShipmentFormViewModel(IShipmentDataService data, I
         ArgumentNullException.ThrowIfNull(errors);
         Errors = new FieldErrors(errors.Select(error => new KeyValuePair<string, string>(
             error.Key,
-            UserMessages.ForField(error.Value, error.Key, Labels.GetValueOrDefault(error.Key, error.Key)))));
+            UserMessages.ForField(error.Value, error.Key))));
     }
 
     protected override void ClearErrors()

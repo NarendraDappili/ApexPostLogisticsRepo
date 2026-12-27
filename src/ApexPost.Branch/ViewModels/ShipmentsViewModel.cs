@@ -76,7 +76,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributab
     protected override void ShowFieldErrors(IReadOnlyDictionary<string, string> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
-        if (errors.TryGetValue(ApiFields.City, out var message)) ErrorMessage = UserMessages.ForField(message, ApiFields.City, "City");
+        if (errors.TryGetValue(ApiFields.City, out var message)) ErrorMessage = UserMessages.ForField(message, ApiFields.City);
     }
 
     private void Select(ShipmentStatus? status)

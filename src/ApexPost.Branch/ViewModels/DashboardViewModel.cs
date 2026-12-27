@@ -36,5 +36,8 @@ public sealed partial class DashboardViewModel(IShipmentDataService data, INavig
     private Task DispatchBagAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.DispatchBag));
 
     [RelayCommand]
+    private Task ImportAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.CsvImport));
+
+    [RelayCommand]
     private Task SettingsAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Absolute(Routes.Settings)));
 }

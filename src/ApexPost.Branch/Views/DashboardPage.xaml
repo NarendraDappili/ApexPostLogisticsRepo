@@ -145,6 +145,15 @@
                     </Border>
                     <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ImportCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Import}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Import CSV" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SettingsCommand}" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12">

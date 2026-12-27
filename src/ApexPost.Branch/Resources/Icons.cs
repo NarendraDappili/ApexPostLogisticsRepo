@@ -20,6 +20,7 @@ public static class Icons
     public const string Edit = "\ue3c9";
     public const string Error = "\ue001";
     public const string History = "\ue889";
+    public const string Import = "\ue9fc";
     public const string InTransit = "\ue558";
     public const string Next = "\ue5cc";
     public const string Offline = "\ue2c1";
