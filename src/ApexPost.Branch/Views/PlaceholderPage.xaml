@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Stands in for the pages whose use case is not built yet. It binds to nothing, hence x:Object. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Views.PlaceholderPage"
+             x:DataType="x:Object"
+             Title="Not available yet">
+
+    <Label Text="This screen is not available yet." Style="{StaticResource Caption}" HorizontalOptions="Center" VerticalOptions="Center" />
+
+</ContentPage>

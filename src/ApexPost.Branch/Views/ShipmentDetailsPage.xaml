@@ -23,9 +23,9 @@
           MaximumWidthRequest="900">
 
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
-            <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Title}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource Title}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
             <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="24" VerticalOptions="Center" />
-            <controls:StatusBadge Grid.Column="2" Status="{Binding Shipment.Status}" />
+            <controls:StatusBadge Grid.Column="2" Status="{Binding Shipment.Status}" IsVisible="{Binding HasShipment}" />
             <Button Grid.Column="3" Text="Edit" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" />
         </Grid>
 

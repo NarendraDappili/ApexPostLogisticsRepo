@@ -1,5 +1,6 @@
 using System.Globalization;
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ namespace ApexPost.Branch.ViewModels;
 /// What the create and the edit form share: the fields, their messages, and Save and Cancel. Save only checks that
 /// the required fields are filled. Whether the values are right is for the API to say, next to each field.
 /// </summary>
-public abstract partial class ShipmentFormViewModel : ViewModelBase
+public abstract partial class ShipmentFormViewModel(IShipmentDataService data, INavigationService navigation) : ViewModelBase(data, navigation)
 {
     private static readonly Dictionary<string, string> Labels = new()
     {
@@ -22,15 +23,6 @@ public abstract partial class ShipmentFormViewModel : ViewModelBase
         [ApiFields.WeightKg] = "Weight",
         [ApiFields.Status] = "Status",
     };
-
-    private readonly Func<Task> _close;
-
-    protected ShipmentFormViewModel(IShipmentDataService data, Func<Task> close)
-        : base(data)
-    {
-        ArgumentNullException.ThrowIfNull(close);
-        _close = close;
-    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -86,6 +78,9 @@ public abstract partial class ShipmentFormViewModel : ViewModelBase
 
     private bool CanSave => IsIdle && IsFilled;
 
+    /// <summary>Leaves the form without saving.</summary>
+    protected abstract Task CloseAsync();
+
     /// <summary>Sends the form to the back end and then leaves it.</summary>
     protected abstract Task SaveShipmentAsync();
 
@@ -94,7 +89,7 @@ public abstract partial class ShipmentFormViewModel : ViewModelBase
     private Task SaveAsync() => RunAsync(SaveShipmentAsync);
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task CancelAsync() => NavigateAsync(_close);
+    private Task CancelAsync() => NavigateAsync(CloseAsync);
 
     // The user is correcting the field, so its old message goes.
     partial void OnRecipientNameChanged(string value) => ClearError(ApiFields.RecipientName);

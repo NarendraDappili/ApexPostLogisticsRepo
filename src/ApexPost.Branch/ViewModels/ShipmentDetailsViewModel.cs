@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,27 +8,22 @@ using CommunityToolkit.Mvvm.Input;
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
-/// One shipment and its scan history. It starts with the shipment the list already had, so the page is never empty, and
-/// reads both again from the back end each time it appears.
+/// One shipment and its scan history. The route brings only the tracking number, and the page reads the shipment from
+/// the back end each time it appears, so it opens the same way from the list, the scanner and the new shipment form.
 /// </summary>
-public sealed partial class ShipmentDetailsViewModel : ViewModelBase
+public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, INavigationService navigation)
+    : ViewModelBase(data, navigation), IQueryAttributable
 {
-    private readonly Func<Shipment, Task> _openEdit;
-
-    /// <param name="data">The back end.</param>
-    /// <param name="shipment">The shipment the user chose.</param>
-    /// <param name="openEdit">Opens the edit form of the shipment as it is now.</param>
-    public ShipmentDetailsViewModel(IShipmentDataService data, Shipment shipment, Func<Shipment, Task> openEdit)
-        : base(data)
-    {
-        ArgumentNullException.ThrowIfNull(shipment);
-        ArgumentNullException.ThrowIfNull(openEdit);
-        _openEdit = openEdit;
-        Shipment = shipment;
-    }
-
     [ObservableProperty]
-    public partial Shipment Shipment { get; private set; }
+    public partial string TrackingNumber { get; private set; } = string.Empty;
+
+    /// <summary>The shipment, or null until the first answer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasShipment))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    public partial Shipment? Shipment { get; private set; }
+
+    public bool HasShipment => Shipment is not null;
 
     /// <summary>The scans, oldest first, as the back end returns them.</summary>
     public ObservableCollection<Scan> Scans { get; } = [];
@@ -42,11 +38,20 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase
 
     protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand];
 
+    private bool CanEdit => IsIdle && HasShipment;
+
+    /// <summary>Shell calls this again with the same number when the user comes back from the edit form.</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.Text(RouteParameters.TrackingNumber) is { } trackingNumber) TrackingNumber = trackingNumber;
+    }
+
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task LoadAsync() => RunAsync(ReadAsync);
 
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task EditAsync() => NavigateAsync(() => _openEdit(Shipment));
+    // The whole shipment goes with the route: it was read a moment ago, so the form opens filled in.
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private Task EditAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.ShipmentEdit, RouteParameters.Shipment, Shipment!));
 
     [RelayCommand]
     private void ShowOverview() => IsHistoryShown = false;
@@ -56,8 +61,8 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase
 
     private async Task ReadAsync()
     {
-        Shipment = await Data.GetShipmentAsync(Shipment.TrackingNumber);
-        var scans = await Data.GetScansAsync(Shipment.TrackingNumber);
+        Shipment = await Data.GetShipmentAsync(TrackingNumber);
+        var scans = await Data.GetScansAsync(TrackingNumber);
         Scans.Clear();
         foreach (var scan in scans) Scans.Add(scan);
         EmptyMessage = "No scans yet. The first one is made when a courier picks the parcel up.";

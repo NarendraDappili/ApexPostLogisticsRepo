@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,24 +11,14 @@ namespace ApexPost.Branch.ViewModels;
 /// The shipments list. The back end searches, filters and pages; the ViewModel only remembers what was asked for, and
 /// asks again each time the page appears, so the list is up to date after a shipment was changed.
 /// </summary>
-public sealed partial class ShipmentsViewModel : ViewModelBase
+public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributable
 {
     private const string TrackingNumberPrefix = "APX-";
-    private readonly Func<Shipment, Task> _openDetails;
-    private readonly Func<Task> _openNewShipment;
     private string? _city;
 
-    /// <param name="data">The back end.</param>
-    /// <param name="openDetails">Opens the details page of a shipment.</param>
-    /// <param name="openNewShipment">Opens the form for a new shipment.</param>
-    public ShipmentsViewModel(IShipmentDataService data, Func<Shipment, Task> openDetails, Func<Task> openNewShipment)
-        : base(data)
+    public ShipmentsViewModel(IShipmentDataService data, INavigationService navigation)
+        : base(data, navigation)
     {
-        ArgumentNullException.ThrowIfNull(openDetails);
-        ArgumentNullException.ThrowIfNull(openNewShipment);
-        _openDetails = openDetails;
-        _openNewShipment = openNewShipment;
-
         Filters = (StatusFilter[])[new StatusFilter(null) { IsSelected = true }, .. Enum.GetValues<ShipmentStatus>().Select(status => new StatusFilter(status))];
     }
 
@@ -65,13 +56,21 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
 
     private bool HasPreviousPage => IsIdle && Page > 1;
 
-    /// <summary>Shows one status, or all, from the first page: the dashboard calls it just before it opens the list.</summary>
-    public void ShowOnly(ShipmentStatus? status)
+    /// <summary>
+    /// The route's status, such as "//shipments?status=Failed" from a dashboard card, starts the list again with that
+    /// filter. Without one the list stays as the user left it.
+    /// </summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        Select(status);
+        ArgumentNullException.ThrowIfNull(query);
+        if (query.Text(RouteParameters.Status) is not { } status) return;
+
+        Select(Enum.TryParse<ShipmentStatus>(status, out var one) ? one : null);
         SearchText = string.Empty;
         _city = null;
         Page = 1;
+        // Shell applies what is left here again when the user comes back from the details, and would undo a new filter.
+        query.Clear();
     }
 
     /// <summary>The list has no form to mark: a refused filter, such as a city that is too long, is named in the banner.</summary>
@@ -110,7 +109,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
     private Task OpenAsync() => NavigateAsync(OpenSelectedAsync);
 
     [RelayCommand]
-    private Task NewShipmentAsync() => NavigateAsync(_openNewShipment);
+    private Task NewShipmentAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Absolute(Routes.NewShipment)));
 
     private async Task FindAsync()
     {
@@ -122,7 +121,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
             var shipment = await Data.GetShipmentAsync(text.ToUpperInvariant());
             // The list behind the details still has its old filter, so the box shows that filter again.
             SearchText = _city ?? string.Empty;
-            await _openDetails(shipment);
+            await OpenDetailsAsync(shipment);
             return;
         }
 
@@ -165,6 +164,9 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
     {
         if (SelectedShipment is not { } shipment) return;
         SelectedShipment = null;
-        await _openDetails(shipment);
+        await OpenDetailsAsync(shipment);
     }
+
+    private Task OpenDetailsAsync(Shipment shipment) =>
+        Navigation.GoToAsync(Routes.ShipmentDetails.With(RouteParameters.TrackingNumber, shipment.TrackingNumber));
 }

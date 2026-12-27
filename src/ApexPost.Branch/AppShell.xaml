@@ -84,7 +84,8 @@
         </DataTemplate>
     </Shell.ItemTemplate>
 
-    <!-- AppShell.xaml.cs gives each item its page, because a page gets its ViewModel through its constructor. -->
+    <!-- AppShell.xaml.cs says which page each item shows. The pages that open on top of these are registered in
+         Navigation/Routes.cs. -->
     <FlyoutItem Title="Dashboard" Route="{x:Static nav:Routes.Dashboard}">
         <FlyoutItem.Icon>
             <FontImageSource FontFamily="{x:Static res:Icons.Font}" Glyph="{x:Static res:Icons.Dashboard}" />

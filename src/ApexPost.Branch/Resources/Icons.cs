@@ -26,6 +26,7 @@ public static class Icons
     public const string Place = "\ue55f";
     public const string Previous = "\ue5cb";
     public const string Refresh = "\ue5d5";
+    public const string Scan = "\uf206";
     public const string Search = "\ue8b6";
     public const string Server = "\ue875";
     public const string Settings = "\ue8b8";

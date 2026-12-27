@@ -17,7 +17,7 @@
             <Setter Property="StrokeThickness" Value="0" />
             <Setter Property="StrokeShape" Value="RoundRectangle 20" />
             <Setter Property="Padding" Value="0,6" />
-            <Setter Property="WidthRequest" Value="{OnIdiom Phone=98, Default=112}" />
+            <Setter Property="WidthRequest" Value="{OnIdiom Phone=74, Default=88}" />
         </Style>
         <Style x:Key="BarText" TargetType="Label" BasedOn="{StaticResource Caption}">
             <Setter Property="FontFamily" Value="OpenSansSemibold" />
@@ -87,6 +87,16 @@
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
+                </VerticalStackLayout>
+            </Border>
+            <!-- An action, not a page of the bar: it opens the scanner over the current page, so it is never highlighted. -->
+            <Border Style="{StaticResource BarItem}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ScanCommand, Source={x:Reference Root}}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout>
+                    <Label Text="{x:Static res:Icons.Scan}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                    <Label Text="Scan" Style="{StaticResource BarText}" />
                 </VerticalStackLayout>
             </Border>
             <Border Style="{StaticResource BarItem}">

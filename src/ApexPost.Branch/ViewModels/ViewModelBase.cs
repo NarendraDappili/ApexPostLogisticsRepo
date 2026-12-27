@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,19 +8,24 @@ namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
 /// What every screen's ViewModel shares: IsBusy while a call to the back end runs, the message when it fails, and
-/// whether trying again can help. A ViewModel uses no .NET MAUI type, so it does not depend on any page.
+/// whether trying again can help. A ViewModel knows no page: it moves by
+/// route through <see cref="Navigation"/> and receives its parameters through IQueryAttributable.
 /// </summary>
 public abstract partial class ViewModelBase : ObservableObject
 {
     private Func<Task>? _lastCall;
 
-    protected ViewModelBase(IShipmentDataService data)
+    protected ViewModelBase(IShipmentDataService data, INavigationService navigation)
     {
         ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(navigation);
         Data = data;
+        Navigation = navigation;
     }
 
     protected IShipmentDataService Data { get; }
+
+    protected INavigationService Navigation { get; }
 
     /// <summary>True while a call runs: the page shows its activity indicator, and no other command can start.</summary>
     [ObservableProperty]
