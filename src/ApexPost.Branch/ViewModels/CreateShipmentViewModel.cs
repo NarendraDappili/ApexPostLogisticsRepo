@@ -1,13 +1,13 @@
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>The form for a new shipment. After it is saved, the form is empty again for the next one.</summary>
-public sealed class CreateShipmentViewModel : ShipmentFormViewModel
+public sealed partial class CreateShipmentViewModel : ShipmentFormViewModel
 {
     private readonly Func<Shipment, Task> _created;
-    private string _trackingNumber = string.Empty;
 
     /// <param name="data">The back end.</param>
     /// <param name="created">Opens the list with the new shipment's details on top.</param>
@@ -19,15 +19,15 @@ public sealed class CreateShipmentViewModel : ShipmentFormViewModel
         _created = created;
     }
 
-    public string TrackingNumber
-    {
-        get => _trackingNumber;
-        set => SetField(ref _trackingNumber, value, ApiFields.TrackingNumber);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string TrackingNumber { get; set; } = string.Empty;
 
     protected override bool IsFilled => base.IsFilled && !string.IsNullOrWhiteSpace(TrackingNumber);
 
-    protected override async Task SaveAsync()
+    partial void OnTrackingNumberChanged(string value) => ClearError(ApiFields.TrackingNumber);
+
+    protected override async Task SaveShipmentAsync()
     {
         var shipment = await Data.CreateShipmentAsync(TrackingNumber.Trim().ToUpperInvariant(), ReadDetails());
         TrackingNumber = string.Empty;

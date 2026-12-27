@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -9,11 +10,9 @@ namespace ApexPost.Branch.ViewModels;
 /// One shipment and its scan history. It starts with the shipment the list already had, so the page is never empty, and
 /// reads both again from the back end each time it appears.
 /// </summary>
-public sealed class ShipmentDetailsViewModel : ViewModelBase
+public sealed partial class ShipmentDetailsViewModel : ViewModelBase
 {
-    private Shipment _shipment;
-    private bool _isHistoryShown;
-    private string _emptyMessage = string.Empty;
+    private readonly Func<Shipment, Task> _openEdit;
 
     /// <param name="data">The back end.</param>
     /// <param name="shipment">The shipment the user chose.</param>
@@ -23,45 +22,39 @@ public sealed class ShipmentDetailsViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(shipment);
         ArgumentNullException.ThrowIfNull(openEdit);
-        _shipment = shipment;
-        LoadCommand = CreateCommand(LoadAsync);
-        EditCommand = CreateNavigationCommand(() => openEdit(Shipment));
-        ShowOverviewCommand = new RelayCommand(() => IsHistoryShown = false);
-        ShowHistoryCommand = new RelayCommand(() => IsHistoryShown = true);
+        _openEdit = openEdit;
+        Shipment = shipment;
     }
 
-    public AsyncRelayCommand LoadCommand { get; }
-
-    public AsyncRelayCommand EditCommand { get; }
-
-    public RelayCommand ShowOverviewCommand { get; }
-
-    public RelayCommand ShowHistoryCommand { get; }
-
-    public Shipment Shipment
-    {
-        get => _shipment;
-        private set => SetProperty(ref _shipment, value);
-    }
+    [ObservableProperty]
+    public partial Shipment Shipment { get; private set; }
 
     /// <summary>The scans, oldest first, as the back end returns them.</summary>
     public ObservableCollection<Scan> Scans { get; } = [];
 
     /// <summary>Which of the page's two views is shown: the scan history, or the overview.</summary>
-    public bool IsHistoryShown
-    {
-        get => _isHistoryShown;
-        private set => SetProperty(ref _isHistoryShown, value);
-    }
+    [ObservableProperty]
+    public partial bool IsHistoryShown { get; private set; }
 
     /// <summary>What an empty history says, once it is known to be empty.</summary>
-    public string EmptyMessage
-    {
-        get => _emptyMessage;
-        private set => SetProperty(ref _emptyMessage, value);
-    }
+    [ObservableProperty]
+    public partial string EmptyMessage { get; private set; } = string.Empty;
 
-    private async Task LoadAsync()
+    protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand];
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task LoadAsync() => RunAsync(ReadAsync);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task EditAsync() => NavigateAsync(() => _openEdit(Shipment));
+
+    [RelayCommand]
+    private void ShowOverview() => IsHistoryShown = false;
+
+    [RelayCommand]
+    private void ShowHistory() => IsHistoryShown = true;
+
+    private async Task ReadAsync()
     {
         Shipment = await Data.GetShipmentAsync(Shipment.TrackingNumber);
         var scans = await Data.GetScansAsync(Shipment.TrackingNumber);

@@ -1,8 +1,8 @@
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -10,7 +10,7 @@ namespace ApexPost.Branch.ViewModels;
 /// What the create and the edit form share: the fields, their messages, and Save and Cancel. Save only checks that
 /// the required fields are filled. Whether the values are right is for the API to say, next to each field.
 /// </summary>
-public abstract class ShipmentFormViewModel : ViewModelBase
+public abstract partial class ShipmentFormViewModel : ViewModelBase
 {
     private static readonly Dictionary<string, string> Labels = new()
     {
@@ -23,52 +23,31 @@ public abstract class ShipmentFormViewModel : ViewModelBase
         [ApiFields.Status] = "Status",
     };
 
-    private string _recipientName = string.Empty;
-    private string _recipientPhone = string.Empty;
-    private string _recipientAddress = string.Empty;
-    private string _city = string.Empty;
-    private string _weight = string.Empty;
-    private FieldErrors _errors = FieldErrors.None;
+    private readonly Func<Task> _close;
 
     protected ShipmentFormViewModel(IShipmentDataService data, Func<Task> close)
         : base(data)
     {
         ArgumentNullException.ThrowIfNull(close);
-        SaveCommand = CreateCommand(SaveAsync, () => IsFilled);
-        CancelCommand = CreateNavigationCommand(close);
+        _close = close;
     }
 
-    public AsyncRelayCommand SaveCommand { get; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientName { get; set; } = string.Empty;
 
-    public AsyncRelayCommand CancelCommand { get; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientPhone { get; set; } = string.Empty;
 
-    public string RecipientName
-    {
-        get => _recipientName;
-        set => SetField(ref _recipientName, value, ApiFields.RecipientName);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientAddress { get; set; } = string.Empty;
 
-    public string RecipientPhone
-    {
-        get => _recipientPhone;
-        set => SetField(ref _recipientPhone, value, ApiFields.RecipientPhone);
-    }
-
-    public string RecipientAddress
-    {
-        get => _recipientAddress;
-        set => SetField(ref _recipientAddress, value, ApiFields.RecipientAddress);
-    }
-
-    public string City
-    {
-        get => _city;
-        set
-        {
-            SetField(ref _city, value, ApiFields.City);
-            OnPropertyChanged(nameof(Branch));
-        }
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyPropertyChangedFor(nameof(Branch))]
+    public partial string City { get; set; } = string.Empty;
 
     /// <summary>The cities the Branch picker offers.</summary>
     public IReadOnlyList<string> Branches { get; } = BranchCities.All;
@@ -88,17 +67,12 @@ public abstract class ShipmentFormViewModel : ViewModelBase
     }
 
     /// <summary>The weight as typed. It becomes a number when the form is saved.</summary>
-    public string Weight
-    {
-        get => _weight;
-        set => SetField(ref _weight, value, ApiFields.WeightKg);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string Weight { get; set; } = string.Empty;
 
-    public FieldErrors Errors
-    {
-        get => _errors;
-        private set => SetProperty(ref _errors, value);
-    }
+    [ObservableProperty]
+    public partial FieldErrors Errors { get; private set; } = FieldErrors.None;
 
     /// <summary>Every required field has some text.</summary>
     protected virtual bool IsFilled =>
@@ -108,7 +82,30 @@ public abstract class ShipmentFormViewModel : ViewModelBase
         && !string.IsNullOrWhiteSpace(City)
         && !string.IsNullOrWhiteSpace(Weight);
 
-    protected abstract Task SaveAsync();
+    protected override IRelayCommand[] WaitingCommands => [SaveCommand, CancelCommand];
+
+    private bool CanSave => IsIdle && IsFilled;
+
+    /// <summary>Sends the form to the back end and then leaves it.</summary>
+    protected abstract Task SaveShipmentAsync();
+
+    // Not concurrent (the Toolkit's default, written out because it matters here): a double tap cannot create two shipments.
+    [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
+    private Task SaveAsync() => RunAsync(SaveShipmentAsync);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task CancelAsync() => NavigateAsync(_close);
+
+    // The user is correcting the field, so its old message goes.
+    partial void OnRecipientNameChanged(string value) => ClearError(ApiFields.RecipientName);
+
+    partial void OnRecipientPhoneChanged(string value) => ClearError(ApiFields.RecipientPhone);
+
+    partial void OnRecipientAddressChanged(string value) => ClearError(ApiFields.RecipientAddress);
+
+    partial void OnCityChanged(string value) => ClearError(ApiFields.City);
+
+    partial void OnWeightChanged(string value) => ClearError(ApiFields.WeightKg);
 
     /// <summary>Puts a shipment's values, or nothing for a new one, into the fields.</summary>
     protected void Fill(Shipment? shipment)
@@ -138,13 +135,8 @@ public abstract class ShipmentFormViewModel : ViewModelBase
         return new ShipmentDetails(RecipientName.Trim(), RecipientPhone.Trim(), RecipientAddress.Trim(), City.Trim(), weight);
     }
 
-    /// <summary>Stores a field's text; its old message goes, because the user is correcting it.</summary>
-    protected void SetField(ref string field, string? value, string apiName, [CallerMemberName] string? propertyName = null)
-    {
-        if (!SetProperty(ref field, value ?? string.Empty, propertyName)) return;
-        Errors = Errors.Without(apiName);
-        RefreshCommands();
-    }
+    /// <summary>Removes one field's message.</summary>
+    protected void ClearError(string apiName) => Errors = Errors.Without(apiName);
 
     protected override void ShowFieldErrors(IReadOnlyDictionary<string, string> errors)
     {

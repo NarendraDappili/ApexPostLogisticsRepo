@@ -1,6 +1,5 @@
-using System.Windows.Input;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Navigation;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.Controls;
 
@@ -15,14 +14,13 @@ public partial class FloatingBottomBar : ContentView
 
     public FloatingBottomBar()
     {
-        // Before InitializeComponent, because the XAML binds to it.
-        NavigateCommand = new AsyncRelayCommand(
-            route => NavigateAsync((string)route!),
-            route => route is string target && target != ActiveRoute);
         InitializeComponent();
     }
 
+    private bool CanNavigate(string? route) => route is not null && route != ActiveRoute;
+
     /// <summary>A command runs as "async void", so an error must not leave it: the user stays on this page and can tap again.</summary>
+    [RelayCommand(CanExecute = nameof(CanNavigate))]
     private static async Task NavigateAsync(string route)
     {
         try
@@ -41,6 +39,4 @@ public partial class FloatingBottomBar : ContentView
         get => (string)GetValue(ActiveRouteProperty);
         set => SetValue(ActiveRouteProperty, value);
     }
-
-    public ICommand NavigateCommand { get; }
 }
