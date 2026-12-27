@@ -2,7 +2,7 @@
 
 Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Windows and on the Android emulator (Pixel 7, API level 36), in the light and the dark theme. All were taken against the running API with its SQL Server database. The shipments and people in them are fictional: the same 34 shipments that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database. The account `branch.test` was made for the test. The screenshots of the two forms were taken again when the form gained its Branch picker (step S16), and those that show the dashboard when its first card became Created (step S17).
 
-The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-and-8).
+The design is in [MAUI-DESIGN.md](../../MAUI-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-to-9).
 
 **Build and test run:** [TEST-RUN.md](TEST-RUN.md) has the commands and their output.
 

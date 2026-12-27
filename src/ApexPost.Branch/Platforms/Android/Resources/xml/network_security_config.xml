@@ -3,6 +3,9 @@
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
+        <!-- The PC, as the emulator sees it. -->
         <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- The PC, as a phone on a USB cable sees it after "adb reverse". -->
+        <domain includeSubdomains="false">localhost</domain>
     </domain-config>
 </network-security-config>

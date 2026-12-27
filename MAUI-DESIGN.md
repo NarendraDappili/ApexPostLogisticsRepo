@@ -2,7 +2,7 @@
 
 The Branch App, [`src/ApexPost.Branch`](src/ApexPost.Branch), is a .NET MAUI app for the staff of a post-office branch, built for Android and Windows from one project. Staff sign in, see the totals per status, find a shipment, read its scan history, and create, edit and delete shipments. All its data comes from the existing ApexPost API v2, through the generated typed client `ApexPost.Client`. The API was not changed for it.
 
-How to run it is in the [README](README.md#branch-app-weeks-7-and-8). The screenshots are in [docs/week7-8](docs/week7-8/README.md).
+How to run it is in the [README](README.md#branch-app-weeks-7-to-9). The screenshots are in [docs/week7-8](docs/week7-8/README.md). [WEEK9-DESIGN.md](WEEK9-DESIGN.md) sums up what Week 9 added: the route table, the move to the Community Toolkit, and each use case with its permissions and what it does on Windows.
 
 **Contents:**
 1. [Project structure](#1-project-structure)
@@ -314,11 +314,11 @@ services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new 
 
 No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.
 
-**Code-behind.** A page's code-behind holds `InitializeComponent`, the `BindingContext` and, in three pages, one visual detail:
+**Code-behind.** A page's code-behind holds `InitializeComponent`, the `BindingContext` and, in four pages, one visual detail:
 
 | Code-behind | Besides InitializeComponent and the BindingContext |
 |---|---|
-| `DashboardPage`, `ShipmentDetailsPage`, `CreateShipmentPage`, `SettingsPage` and the three `ContentView`s of the details and the forms | nothing |
+| every other page, and the three `ContentView`s of the details and the forms | nothing |
 | [`SignInPage`](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | the keyboard's Next key moves the focus to the password |
 | [`ShipmentsPage`](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs) | closes a phone's keyboard after a search; the search itself is the ViewModel's `SearchCommand` |
 | [`EditShipmentPage`](src/ApexPost.Branch/Views/EditShipmentPage.xaml.cs) | ignores Android's Back button while `IsBusy`, as the arrow in the title bar does |
@@ -443,8 +443,9 @@ flowchart TD
 |---|---|---|
 | Windows | `https://localhost:7245/` | the API runs on the same PC, and its development certificate is trusted there |
 | Android emulator | `http://10.0.2.2:5245/` | `10.0.2.2` is the PC as the emulator sees it; its own `localhost` is the emulated phone. The emulator does not trust the PC's development certificate |
+| Android phone on a USB cable | `http://localhost:5245/` | `adb reverse tcp:5245 tcp:5245` makes this port of the phone lead to the PC. The phone does not trust the development certificate either |
 
-**Plain HTTP is a development exception, and a narrow one.** `network_security_config.xml` allows it for `10.0.2.2` only, and only Debug builds use that file. [`SessionTokenHandler`](src/ApexPost.Branch/Services/SessionTokenHandler.cs) refuses to send the password or the token over plain HTTP to any other machine. A real deployment needs an HTTPS address in `ApiAddress`.
+**Plain HTTP is a development exception, and a narrow one.** `network_security_config.xml` allows it for `10.0.2.2` and `localhost` only, and only Debug builds use that file. [`SessionTokenHandler`](src/ApexPost.Branch/Services/SessionTokenHandler.cs) refuses to send the password or the token over plain HTTP to any other machine. A real deployment needs an HTTPS address in `ApiAddress`.
 
 **The token stays in memory.** It is never written to the device, so closing the app signs the user out. The API's tokens last one hour; the next call after that gets a 401 and leads to the sign-in page.
 
