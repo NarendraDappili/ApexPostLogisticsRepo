@@ -1,15 +1,13 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>The sign-in page. Sign in is possible once both fields are filled; the API decides whether they are right.</summary>
-public sealed class SignInViewModel : ViewModelBase
+public sealed partial class SignInViewModel : ViewModelBase
 {
     private readonly Action _signedIn;
-    private string _userName = string.Empty;
-    private string _password = string.Empty;
-    private string? _notice;
 
     /// <param name="data">The back end.</param>
     /// <param name="signedIn">Called after a successful sign-in; App opens the Shell.</param>
@@ -19,37 +17,28 @@ public sealed class SignInViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(signedIn);
         _signedIn = signedIn;
-        _notice = notice;
-        SignInCommand = CreateCommand(SignInAsync, () => !string.IsNullOrWhiteSpace(UserName) && Password.Length > 0);
+        Notice = notice;
     }
 
-    public AsyncRelayCommand SignInCommand { get; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string UserName { get; set; } = string.Empty;
 
-    public string UserName
-    {
-        get => _userName;
-        set
-        {
-            if (SetProperty(ref _userName, value ?? string.Empty)) RefreshCommands();
-        }
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string Password { get; set; } = string.Empty;
 
-    public string Password
-    {
-        get => _password;
-        set
-        {
-            if (SetProperty(ref _password, value ?? string.Empty)) RefreshCommands();
-        }
-    }
+    [ObservableProperty]
+    public partial string? Notice { get; private set; }
 
-    public string? Notice
-    {
-        get => _notice;
-        private set => SetProperty(ref _notice, value);
-    }
+    protected override IRelayCommand[] WaitingCommands => [SignInCommand];
 
-    private async Task SignInAsync()
+    private bool CanSignIn => IsIdle && !string.IsNullOrWhiteSpace(UserName) && !string.IsNullOrEmpty(Password);
+
+    [RelayCommand(CanExecute = nameof(CanSignIn))]
+    private Task SignInAsync() => RunAsync(CheckAsync);
+
+    private async Task CheckAsync()
     {
         Notice = null;
         await Data.SignInAsync(UserName.Trim(), Password);

@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -9,17 +10,12 @@ namespace ApexPost.Branch.ViewModels;
 /// The shipments list. The back end searches, filters and pages; the ViewModel only remembers what was asked for, and
 /// asks again each time the page appears, so the list is up to date after a shipment was changed.
 /// </summary>
-public sealed class ShipmentsViewModel : ViewModelBase
+public sealed partial class ShipmentsViewModel : ViewModelBase
 {
     private const string TrackingNumberPrefix = "APX-";
     private readonly Func<Shipment, Task> _openDetails;
-    private string _searchText = string.Empty;
+    private readonly Func<Task> _openNewShipment;
     private string? _city;
-    private Shipment? _selectedShipment;
-    private string _summary = string.Empty;
-    private string _emptyMessage = string.Empty;
-    private int _page = 1;
-    private int _totalPages = 1;
 
     /// <param name="data">The back end.</param>
     /// <param name="openDetails">Opens the details page of a shipment.</param>
@@ -30,79 +26,44 @@ public sealed class ShipmentsViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(openDetails);
         ArgumentNullException.ThrowIfNull(openNewShipment);
         _openDetails = openDetails;
+        _openNewShipment = openNewShipment;
 
         Filters = (StatusFilter[])[new StatusFilter(null) { IsSelected = true }, .. Enum.GetValues<ShipmentStatus>().Select(status => new StatusFilter(status))];
-
-        LoadCommand = CreateCommand(() => LoadAsync(Page));
-        SearchCommand = CreateCommand(SearchAsync);
-        FilterCommand = CreateCommand<StatusFilter>(filter =>
-        {
-            Select(filter.Status);
-            return LoadAsync(1);
-        });
-        NextPageCommand = CreateCommand(() => LoadAsync(Page + 1), () => Page < TotalPages);
-        PreviousPageCommand = CreateCommand(() => LoadAsync(Page - 1), () => Page > 1);
-        OpenCommand = CreateMoveCommand(_ => OpenSelectedAsync());
-        NewShipmentCommand = CreateMoveCommand(_ => openNewShipment());
     }
 
     public ObservableCollection<Shipment> Shipments { get; } = [];
 
     public IReadOnlyList<StatusFilter> Filters { get; }
 
-    public AsyncRelayCommand LoadCommand { get; }
-
-    public AsyncRelayCommand SearchCommand { get; }
-
-    public AsyncRelayCommand FilterCommand { get; }
-
-    public AsyncRelayCommand NextPageCommand { get; }
-
-    public AsyncRelayCommand PreviousPageCommand { get; }
-
-    public AsyncRelayCommand OpenCommand { get; }
-
-    public AsyncRelayCommand NewShipmentCommand { get; }
-
     /// <summary>A city to filter by, or a tracking number to open. Used when the user searches, not while typing.</summary>
-    public string SearchText
-    {
-        get => _searchText;
-        set => SetProperty(ref _searchText, value ?? string.Empty);
-    }
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
 
     /// <summary>The row the user tapped. It is cleared as its details open, so the same row can be tapped again.</summary>
-    public Shipment? SelectedShipment
-    {
-        get => _selectedShipment;
-        set => SetProperty(ref _selectedShipment, value);
-    }
+    [ObservableProperty]
+    public partial Shipment? SelectedShipment { get; set; }
 
-    public int Page
-    {
-        get => _page;
-        private set => SetProperty(ref _page, value);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NextPageCommand), nameof(PreviousPageCommand))]
+    public partial int Page { get; private set; } = 1;
 
-    public int TotalPages
-    {
-        get => _totalPages;
-        private set => SetProperty(ref _totalPages, value);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
+    public partial int TotalPages { get; private set; } = 1;
 
     /// <summary>For example "34 shipments · page 1 of 2".</summary>
-    public string Summary
-    {
-        get => _summary;
-        private set => SetProperty(ref _summary, value);
-    }
+    [ObservableProperty]
+    public partial string Summary { get; private set; } = string.Empty;
 
     /// <summary>What an empty list says. Nothing before the first answer and after an error, when "none found" would be wrong.</summary>
-    public string EmptyMessage
-    {
-        get => _emptyMessage;
-        private set => SetProperty(ref _emptyMessage, value);
-    }
+    [ObservableProperty]
+    public partial string EmptyMessage { get; private set; } = string.Empty;
+
+    protected override IRelayCommand[] WaitingCommands => [LoadCommand, SearchCommand, FilterCommand, NextPageCommand, PreviousPageCommand];
+
+    private bool HasNextPage => IsIdle && Page < TotalPages;
+
+    private bool HasPreviousPage => IsIdle && Page > 1;
 
     /// <summary>Shows one status, or all, from the first page: the dashboard calls it just before it opens the list.</summary>
     public void ShowOnly(ShipmentStatus? status)
@@ -125,9 +86,36 @@ public sealed class ShipmentsViewModel : ViewModelBase
         foreach (var filter in Filters) filter.IsSelected = filter.Status == status;
     }
 
-    private async Task SearchAsync()
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task LoadAsync() => RunAsync(() => LoadPageAsync(Page));
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task SearchAsync() => RunAsync(FindAsync);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task FilterAsync(StatusFilter filter) => RunAsync(() =>
     {
-        var text = SearchText.Trim();
+        Select(filter.Status);
+        return LoadPageAsync(1);
+    });
+
+    [RelayCommand(CanExecute = nameof(HasNextPage))]
+    private Task NextPageAsync() => RunAsync(() => LoadPageAsync(Page + 1));
+
+    [RelayCommand(CanExecute = nameof(HasPreviousPage))]
+    private Task PreviousPageAsync() => RunAsync(() => LoadPageAsync(Page - 1));
+
+    // These two only move to another page, so they work while the list is still loading.
+    [RelayCommand]
+    private Task OpenAsync() => NavigateAsync(OpenSelectedAsync);
+
+    [RelayCommand]
+    private Task NewShipmentAsync() => NavigateAsync(_openNewShipment);
+
+    private async Task FindAsync()
+    {
+        // A cleared Entry can give null instead of an empty text.
+        var text = SearchText?.Trim() ?? string.Empty;
         if (text.StartsWith(TrackingNumberPrefix, StringComparison.OrdinalIgnoreCase))
         {
             // The API has no search by tracking number, but it does give one shipment by its number.
@@ -139,10 +127,10 @@ public sealed class ShipmentsViewModel : ViewModelBase
         }
 
         _city = text.Length == 0 ? null : text;
-        await LoadAsync(1);
+        await LoadPageAsync(1);
     }
 
-    private async Task LoadAsync(int page)
+    private async Task LoadPageAsync(int page)
     {
         var query = new ShipmentQuery(page, Status: Filters.First(filter => filter.IsSelected).Status, City: _city);
         ShipmentPage result;

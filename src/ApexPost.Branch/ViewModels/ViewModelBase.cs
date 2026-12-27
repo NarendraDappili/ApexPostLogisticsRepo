@@ -1,6 +1,7 @@
 using System.Diagnostics;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -8,88 +9,51 @@ namespace ApexPost.Branch.ViewModels;
 /// What every screen's ViewModel shares: IsBusy while a call to the back end runs, the message when it fails, and
 /// whether trying again can help. A ViewModel uses no .NET MAUI type, so it does not depend on any page.
 /// </summary>
-public abstract class ViewModelBase : ObservableObject
+public abstract partial class ViewModelBase : ObservableObject
 {
-    private readonly List<AsyncRelayCommand> _commands = [];
-    private bool _isBusy;
-    private string? _errorMessage;
-    private bool _canRetry;
     private Func<Task>? _lastCall;
 
     protected ViewModelBase(IShipmentDataService data)
     {
         ArgumentNullException.ThrowIfNull(data);
         Data = data;
-        RetryCommand = CreateCommand(_ => _lastCall?.Invoke() ?? Task.CompletedTask, _ => CanRetry);
     }
 
     protected IShipmentDataService Data { get; }
 
     /// <summary>True while a call runs: the page shows its activity indicator, and no other command can start.</summary>
-    public bool IsBusy
-    {
-        get => _isBusy;
-        private set
-        {
-            if (SetProperty(ref _isBusy, value)) RefreshCommands();
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    /// <summary>The opposite of IsBusy: what most commands need before they can run.</summary>
+    public bool IsIdle => !IsBusy;
 
     /// <summary>What went wrong, in words for the user, or null.</summary>
-    public string? ErrorMessage
-    {
-        get => _errorMessage;
-        protected set => SetProperty(ref _errorMessage, value);
-    }
+    [ObservableProperty]
+    public partial string? ErrorMessage { get; protected set; }
 
     /// <summary>True when the same call may work a moment later: the server was not reached or had a problem.</summary>
-    public bool CanRetry
-    {
-        get => _canRetry;
-        private set
-        {
-            if (SetProperty(ref _canRetry, value)) RetryCommand.RaiseCanExecuteChanged();
-        }
-    }
-
-    /// <summary>Repeats the call that failed, whether it was a load or a save.</summary>
-    public AsyncRelayCommand RetryCommand { get; }
-
-    /// <summary>A command that calls the back end. It cannot run while any command of this ViewModel is running.</summary>
-    protected AsyncRelayCommand CreateCommand(Func<Task> call, Func<bool>? canExecute = null)
-    {
-        ArgumentNullException.ThrowIfNull(call);
-        return CreateCommand(_ => RunAsync(call), _ => canExecute?.Invoke() ?? true);
-    }
-
-    /// <summary>The same for a command that takes a parameter, such as the tapped shipment.</summary>
-    protected AsyncRelayCommand CreateCommand<T>(Func<T, Task> call)
-    {
-        ArgumentNullException.ThrowIfNull(call);
-        return CreateCommand(parameter => RunAsync(() => call((T)parameter!)), parameter => parameter is T);
-    }
-
-    /// <summary>A command that only moves to another page or asks a question. It too waits while a call runs.</summary>
-    protected AsyncRelayCommand CreateNavigationCommand(Func<Task> navigate)
-    {
-        ArgumentNullException.ThrowIfNull(navigate);
-        return CreateCommand(_ => NavigateAsync(navigate), _ => true);
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+    public partial bool CanRetry { get; private set; }
 
     /// <summary>
-    /// A command that only moves to another page and works even while a call runs, such as a tile on the dashboard
-    /// while its totals load. The parameter is the bound CommandParameter.
+    /// The ViewModel's own commands that wait while a call runs. A generated property can only notify the commands of
+    /// its own class, so each ViewModel lists its commands here and IsBusy notifies them.
     /// </summary>
-    protected AsyncRelayCommand CreateMoveCommand(Func<object?, Task> navigate)
-    {
-        ArgumentNullException.ThrowIfNull(navigate);
-        return new AsyncRelayCommand(parameter => NavigateAsync(() => navigate(parameter)));
-    }
+    protected virtual IRelayCommand[] WaitingCommands => [];
 
-    /// <summary>Makes every command check again whether it can run; called when something they depend on changes.</summary>
-    protected void RefreshCommands()
+    private bool CanRetryNow => IsIdle && CanRetry;
+
+    /// <summary>Repeats the call that failed, whether it was a load or a save.</summary>
+    [RelayCommand(CanExecute = nameof(CanRetryNow))]
+    private Task RetryAsync() => _lastCall?.Invoke() ?? Task.CompletedTask;
+
+    partial void OnIsBusyChanged(bool value)
     {
-        foreach (var command in _commands) command.RaiseCanExecuteChanged();
+        foreach (var command in WaitingCommands) command.NotifyCanExecuteChanged();
     }
 
     /// <summary>A validation error for the fields of a form. A ViewModel with a form shows each one next to its field.</summary>
@@ -104,19 +68,13 @@ public abstract class ViewModelBase : ObservableObject
         CanRetry = false;
     }
 
-    private AsyncRelayCommand CreateCommand(Func<object?, Task> execute, Func<object?, bool> canExecute)
-    {
-        var command = new AsyncRelayCommand(execute, parameter => !IsBusy && canExecute(parameter));
-        _commands.Add(command);
-        return command;
-    }
-
     /// <summary>
     /// Moves to another page. A command runs as "async void", so an error here would close the app: the user keeps the
     /// screen and sees a message instead, and the developer sees the cause.
     /// </summary>
-    private async Task NavigateAsync(Func<Task> navigate)
+    protected async Task NavigateAsync(Func<Task> navigate)
     {
+        ArgumentNullException.ThrowIfNull(navigate);
         try
         {
             await navigate();
@@ -128,9 +86,14 @@ public abstract class ViewModelBase : ObservableObject
         }
     }
 
-    /// <summary>Runs one call to the back end: IsBusy around it, and a message instead of a crash when it fails.</summary>
-    private async Task RunAsync(Func<Task> call)
+    /// <summary>
+    /// Runs one call to the back end: IsBusy around it, and a message instead of a crash when it fails. A second call
+    /// is ignored while one runs, because a control may execute a command without asking CanExecute first.
+    /// </summary>
+    protected async Task RunAsync(Func<Task> call)
     {
+        ArgumentNullException.ThrowIfNull(call);
+        if (IsBusy) return;
         _lastCall = () => RunAsync(call);
         ClearErrors();
         IsBusy = true;

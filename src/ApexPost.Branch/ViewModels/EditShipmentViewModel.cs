@@ -1,6 +1,7 @@
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -8,14 +9,12 @@ namespace ApexPost.Branch.ViewModels;
 /// The form for an existing shipment: its details, its status, and Delete. The app offers every change and shows the
 /// API's answer, because only the API knows which role and which status allow it.
 /// </summary>
-public sealed class EditShipmentViewModel : ShipmentFormViewModel
+public sealed partial class EditShipmentViewModel : ShipmentFormViewModel
 {
     private readonly Func<Task> _close;
     private readonly Func<Task> _deleted;
-    private readonly AsyncRelayCommand _delete;
+    private readonly Func<string, Task<bool>> _confirmDelete;
     private Shipment _shipment;
-    private ShipmentStatus _status;
-    private string? _notice;
 
     /// <param name="data">The back end.</param>
     /// <param name="shipment">The shipment to edit.</param>
@@ -30,42 +29,30 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
         ArgumentNullException.ThrowIfNull(confirmDelete);
         _close = close;
         _deleted = deleted;
+        _confirmDelete = confirmDelete;
         _shipment = shipment;
-        _status = shipment.Status;
+        Status = shipment.Status;
         Fill(shipment);
-
-        _delete = CreateCommand(DeleteAsync);
-        // The question is not a call to the back end, so IsBusy starts only after the user has said yes.
-        DeleteCommand = CreateNavigationCommand(async () =>
-        {
-            if (await confirmDelete(TrackingNumber)) await _delete.ExecuteAsync();
-        });
     }
-
-    public AsyncRelayCommand DeleteCommand { get; }
 
     public string TrackingNumber => _shipment.TrackingNumber;
 
     public IReadOnlyList<ShipmentStatus> Statuses { get; } = Enum.GetValues<ShipmentStatus>();
 
-    public ShipmentStatus Status
-    {
-        get => _status;
-        set => SetProperty(ref _status, value);
-    }
+    [ObservableProperty]
+    public partial ShipmentStatus Status { get; set; }
 
     /// <summary>Says that the details were saved when the status change after them was refused.</summary>
-    public string? Notice
-    {
-        get => _notice;
-        private set => SetProperty(ref _notice, value);
-    }
+    [ObservableProperty]
+    public partial string? Notice { get; private set; }
+
+    protected override IRelayCommand[] WaitingCommands => [.. base.WaitingCommands, DeleteCommand];
 
     /// <summary>
     /// The API has one endpoint for the details and one for the status. Each is called only if something changed. The
     /// details go first, because a shipment that becomes Delivered or Failed can no longer be edited.
     /// </summary>
-    protected override async Task SaveAsync()
+    protected override async Task SaveShipmentAsync()
     {
         var details = ReadDetails();
         if (details != DetailsOf(_shipment))
@@ -85,7 +72,14 @@ public sealed class EditShipmentViewModel : ShipmentFormViewModel
         Notice = null;
     }
 
-    private async Task DeleteAsync()
+    // The question is not a call to the back end, so IsBusy starts only after the user has said yes.
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task DeleteAsync() => NavigateAsync(async () =>
+    {
+        if (await _confirmDelete(TrackingNumber)) await RunAsync(DeleteShipmentAsync);
+    });
+
+    private async Task DeleteShipmentAsync()
     {
         await Data.DeleteShipmentAsync(TrackingNumber);
         await _deleted();

@@ -25,13 +25,11 @@ src/ApexPost.Branch/
   MauiProgram.cs           builds the app: fonts and handler customisations
   App.xaml(.cs)            resources, theme, the data service, sign-in page or Shell
   AppShell.xaml(.cs)       the flyout with its four routes; creates each page with its ViewModel
-  Behaviors/               AppearingBehavior: runs a command when a page appears
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar
-  Converters/              status to colour, status to text, scan type to status, has text, not
+  Converters/              status to colour, status to text, scan type to status, has text, not, icon to glyph
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
-  Mvvm/                    ObservableObject, RelayCommand, AsyncRelayCommand
   Navigation/              Routes: the route names, in one place
   Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
   Platforms/Windows/       entry point, manifest, handler code for WinUI
@@ -182,10 +180,12 @@ flowchart LR
 | **Service** | one method per task; turns the API's types into the app's models, and each failure into a `DataServiceException` | know about screens |
 | **Typed client** | the HTTP calls, generated from `contracts/v2.json` | — |
 
-**The base classes are the app's own**, without a toolkit:
-- [`ObservableObject`](src/ApexPost.Branch/Mvvm/ObservableObject.cs) implements `INotifyPropertyChanged`. `SetProperty` raises the event only when the value has changed.
-- [`RelayCommand`](src/ApexPost.Branch/Mvvm/RelayCommand.cs) is for immediate work, and [`AsyncRelayCommand`](src/ApexPost.Branch/Mvvm/AsyncRelayCommand.cs) for work that takes time. While an `AsyncRelayCommand` runs, it cannot start again, so a double tap on Save cannot create two shipments.
-- [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense. A command that only moves to another page is guarded too: a command runs as `async void`, so an error there would close the app. Instead the user keeps the screen and sees "Something went wrong in the app". The bottom bar's own command does the same and leaves the user on the page.
+**The base classes come from `CommunityToolkit.Mvvm`** since Week 9. Weeks 7 and 8 used the app's own `ObservableObject`, `RelayCommand` and `AsyncRelayCommand`; they remain in the Git history.
+- `[ObservableProperty]` generates a property that raises `PropertyChanged` only when its value has changed. `[NotifyPropertyChangedFor]` does the same for a computed property: a new `City` also updates `Branch`.
+- `[RelayCommand]` generates a command from a method. While an async command runs it cannot start again, so a double tap on Save cannot create two shipments. `[NotifyCanExecuteChangedFor]` makes the button check again when a property it depends on changes.
+- The Toolkit's `EventToCommandBehavior` runs `LoadCommand` when a page appears and `OpenCommand` when a row is selected.
+- `SettingsViewModel.IsDarkTheme` is written by hand, because a generated property would save its first value as if the user had chosen it.
+- [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense. A second call is ignored while one runs, because the Toolkit's commands do not check `CanExecute` themselves when a control executes them. A command that only moves to another page is guarded too: a command runs as `async void`, so an error there would close the app. Instead the user keeps the screen and sees "Something went wrong in the app". The bottom bar's own command does the same and leaves the user on the page.
 
 **`CanExecute`.** Sign in needs both fields, Save needs every required field, Next and Previous need another page, and no command can start while `IsBusy`. The bound buttons disable themselves.
 

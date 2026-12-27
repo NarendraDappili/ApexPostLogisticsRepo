@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
              x:DataType="vm:ShipmentsViewModel"
+             x:Name="Page"
              Title="Shipments"
              HideSoftInputOnTapped="True">
 
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
     <ContentPage.Behaviors>
-        <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <!-- An AbsoluteLayout, because the "New shipment" button and the bottom bar float over the list at fixed places. -->
@@ -119,8 +123,12 @@
             <RefreshView Grid.Row="4" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}" RefreshColor="{DynamicResource Primary}">
                 <CollectionView ItemsSource="{Binding Shipments}"
                                 SelectionMode="Single"
-                                SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
-                                SelectionChangedCommand="{Binding OpenCommand}">
+                                SelectedItem="{Binding SelectedShipment, Mode=TwoWay}">
+                    <CollectionView.Behaviors>
+                        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                                        EventName="SelectionChanged"
+                                                        Command="{Binding OpenCommand}" />
+                    </CollectionView.Behaviors>
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                     </CollectionView.ItemsLayout>
