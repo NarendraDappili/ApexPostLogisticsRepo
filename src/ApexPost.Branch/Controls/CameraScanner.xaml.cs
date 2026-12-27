@@ -30,7 +30,16 @@ public partial class CameraScanner : ContentView
     public static readonly BindableProperty ScannedCommandProperty =
         BindableProperty.Create(nameof(ScannedCommand), typeof(ICommand), typeof(CameraScanner));
 
+    // A code has left the picture after this many pictures without it, and at least this long. The time alone is not
+    // enough: a slow device may need seconds for one picture. The pictures alone are not either: a fast one takes many
+    // in a second, and a shaking hand spoils a few.
+    private const int PicturesWithout = 5;
+    private static readonly TimeSpan TimeWithout = TimeSpan.FromSeconds(1.5);
+
     private readonly Stopwatch _time = new();
+    private string? _lastCode;
+    private long _lastSeen;
+    private int _pictures;
     private CameraBarcodeReaderView? _camera;
 
     public CameraScanner()
@@ -90,6 +99,8 @@ public partial class CameraScanner : ContentView
     {
         var scanner = (CameraScanner)bindable;
         scanner._time.Reset();
+        // The pictures of the pause were not read, so they say nothing about the code.
+        scanner.See();
         scanner._camera?.IsDetecting = (bool)newValue;
     }
 
@@ -133,13 +144,23 @@ public partial class CameraScanner : ContentView
     private void OnFrameReady(object? sender, CameraFrameBufferEventArgs e)
     {
         if (!_time.IsRunning) _time.Start();
+        _pictures++;
+    }
+
+    private void See()
+    {
+        _lastSeen = Stopwatch.GetTimestamp();
+        _pictures = 0;
     }
 
     // Both events come on the camera's own thread.
     private void OnBarcodesDetected(object? sender, BarcodeDetectionEventArgs e)
     {
         if (e.Results.FirstOrDefault()?.Value is not { Length: > 0 } text) return;
-        var reading = new ScanReading(text, _time.Elapsed);
+        var isStillInView = text == _lastCode && (_pictures <= PicturesWithout || Stopwatch.GetElapsedTime(_lastSeen) < TimeWithout);
+        _lastCode = text;
+        See();
+        var reading = new ScanReading(text, _time.Elapsed) { IsStillInView = isStillInView };
         Dispatcher.Dispatch(() =>
         {
             // The camera may have read the same code twice before the first one was handled.

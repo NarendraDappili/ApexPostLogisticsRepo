@@ -32,4 +32,9 @@
     <Color x:Key="StatusDelivered">#15803D</Color>
     <Color x:Key="StatusFailed">#B91C1C</Color>
 
+    <!-- The counter of a dispatch bag, also with white text. -->
+    <Color x:Key="BagOpen">#1D4ED8</Color>
+    <Color x:Key="BagNearlyFull">#B45309</Color>
+    <Color x:Key="BagFull">#B91C1C</Color>
+
 </ResourceDictionary>

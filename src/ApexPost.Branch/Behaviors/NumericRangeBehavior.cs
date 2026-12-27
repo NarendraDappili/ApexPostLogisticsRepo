@@ -12,8 +12,12 @@ public sealed class NumericRangeBehavior : EntryRuleBehavior
 
     public double Maximum { get; set; } = double.MaxValue;
 
+    /// <summary>For something that is counted: 2.5 is then invalid too.</summary>
+    public bool IsWholeNumber { get; set; }
+
     protected override bool Matches(string text) =>
         double.TryParse(text.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
         && number >= Minimum
-        && number <= Maximum;
+        && number <= Maximum
+        && (!IsWholeNumber || double.IsInteger(number));
 }

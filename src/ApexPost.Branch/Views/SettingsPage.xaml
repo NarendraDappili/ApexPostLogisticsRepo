@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
@@ -46,6 +47,23 @@
                                 <RadioButton Content="Medium" Value="{x:Static sensors:GeolocationAccuracy.Medium}" />
                             </StackLayout>
                         </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Label Text="{x:Static res:Icons.Bag}" Style="{StaticResource Icon}" VerticalOptions="Start" />
+                        <controls:FormField Grid.Column="1"
+                                            Label="Parcels in a dispatch bag, at most"
+                                            Hint="A whole number from 1 to 100"
+                                            IsInvalid="{Binding IsValid, Source={x:Reference BagLimitRule}, x:DataType=behaviors:NumericRangeBehavior, Converter={StaticResource Not}}">
+                            <Entry Text="{Binding BagLimit, Mode=TwoWay}" Keyboard="Numeric" ReturnType="Done" MaxLength="3">
+                                <Entry.Behaviors>
+                                    <!-- The same limits as in SettingsViewModel, which saves the number. -->
+                                    <behaviors:NumericRangeBehavior x:Name="BagLimitRule" Minimum="1" Maximum="100" IsWholeNumber="True" />
+                                </Entry.Behaviors>
+                            </Entry>
+                        </controls:FormField>
                     </Grid>
                 </Border>
 

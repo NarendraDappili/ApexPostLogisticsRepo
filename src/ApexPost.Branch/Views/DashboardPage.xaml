@@ -136,6 +136,15 @@
                     </Border>
                     <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DispatchBagCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Bag}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Dispatch bag" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SettingsCommand}" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12">

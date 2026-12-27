@@ -47,6 +47,7 @@ public static class MauiProgram
         services.AddSingleton<IPhotoService, PhotoService>();
         services.AddSingleton<ILocationService, LocationService>();
         services.AddSingleton<IIntakeStore, IntakeStore>();
+        services.AddSingleton<IDispatchBagStore, DispatchBagStore>();
         services.AddSingleton(FileSaver.Default);
     }
 
@@ -64,6 +65,8 @@ public static class MauiProgram
         services.AddTransient<ScannerPage>().AddTransient<ScannerViewModel>();
         services.AddTransient<LabelPage>().AddTransient<LabelViewModel>();
         services.AddTransient<IntakePage>().AddTransient<IntakeViewModel>();
+        services.AddTransient<DispatchBagPage>().AddTransient<DispatchBagViewModel>();
+        services.AddTransient<BagSummaryPage>().AddTransient<BagSummaryViewModel>();
         services.AddTransient<PlaceholderPage>();
     }
 }

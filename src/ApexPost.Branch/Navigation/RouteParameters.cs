@@ -17,7 +17,10 @@ public static class RouteParameters
     /// <summary>Object: the <see cref="Models.Shipment"/> to edit.</summary>
     public const string Shipment = "shipment";
 
-    /// <summary>Object: the text the scanner read, returned to the page that opened it.</summary>
+    /// <summary>Object: the closed <see cref="Models.DispatchBag"/> to summarise.</summary>
+    public const string Bag = "bag";
+
+    /// <summary>Object: what the scanner read, returned to the page that opened it. For a bag, a list of numbers.</summary>
     public const string ScannedValue = "scannedValue";
 
     /// <summary>The text of a parameter in the URI, or null. Shell gives it to a ViewModel still escaped.</summary>

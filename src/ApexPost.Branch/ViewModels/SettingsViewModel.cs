@@ -1,3 +1,4 @@
+using System.Globalization;
 using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using ApexPost.Branch.Themes;
@@ -11,13 +12,18 @@ public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeService _theme;
     private readonly ILocationService _location;
+    private readonly IDispatchBagStore _bags;
 
-    public SettingsViewModel(IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location)
+    public SettingsViewModel(
+        IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location, IDispatchBagStore bags)
         : base(data, navigation)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(location);
+        ArgumentNullException.ThrowIfNull(bags);
         _theme = theme;
+        _bags = bags;
+        BagLimit = bags.Limit.ToString(CultureInfo.InvariantCulture);
         _location = location;
         GpsAccuracy = location.Accuracy;
         Theme = theme.Mode;
@@ -38,6 +44,15 @@ public sealed partial class SettingsViewModel : ViewModelBase
     public partial GeolocationAccuracy GpsAccuracy { get; set; }
 
     partial void OnGpsAccuracyChanged(GeolocationAccuracy value) => _location.Accuracy = value;
+
+    /// <summary>How many parcels a dispatch bag may hold, as typed. A number that cannot be right is marked and not saved.</summary>
+    [ObservableProperty]
+    public partial string BagLimit { get; set; }
+
+    partial void OnBagLimitChanged(string value)
+    {
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var limit) && limit is >= 1 and <= 100) _bags.Limit = limit;
+    }
 
     [RelayCommand]
     private void SignOut()

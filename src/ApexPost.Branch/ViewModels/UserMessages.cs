@@ -17,6 +17,8 @@ public static class UserMessages
         _ => null,
     };
 
+    public const string BagFull = "The bag is full. Close it, or raise the limit in Settings.";
+    public const string NoTrackingNumber = "This code is not a tracking number.";
     public const string PhotoFailed = "This photo cannot be used. Please take or choose another one.";
 
     /// <summary>Why no photo can be taken, or null.</summary>
