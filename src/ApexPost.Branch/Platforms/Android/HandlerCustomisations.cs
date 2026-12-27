@@ -10,6 +10,10 @@ internal static partial class HandlerCustomisations
     static partial void CustomiseEntry() =>
         EntryHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveUnderline(handler.PlatformView));
 
+    // Editor -> EditorHandler -> an EditText of several lines.
+    static partial void CustomiseEditor() =>
+        EditorHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveUnderline(handler.PlatformView));
+
     // Picker -> PickerHandler -> MauiPicker, which is an EditText too.
     static partial void CustomisePicker() =>
         PickerHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveUnderline(handler.PlatformView));

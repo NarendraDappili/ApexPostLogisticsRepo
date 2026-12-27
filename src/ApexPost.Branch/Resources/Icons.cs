@@ -22,9 +22,11 @@ public static class Icons
     public const string InTransit = "\ue558";
     public const string Next = "\ue5cc";
     public const string Offline = "\ue2c1";
+    public const string Location = "\ue55c";
     public const string Person = "\ue7fd";
     public const string Place = "\ue55f";
     public const string Previous = "\ue5cb";
+    public const string Receive = "\ue168";
     public const string Refresh = "\ue5d5";
     public const string Scan = "\uf206";
     public const string Search = "\ue8b6";

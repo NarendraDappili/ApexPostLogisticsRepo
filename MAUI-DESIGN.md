@@ -27,17 +27,19 @@ src/ApexPost.Branch/
   AppShell.xaml(.cs)       the flyout with its four routes
   Behaviors/               TrackingNumberBehavior, NumericRangeBehavior, and what they share
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar, CameraScanner,
-                           AccessNotice, ShipmentLabel, BarcodeView
-  Converters/              status to colour, status to text, scan type to status, icon to glyph
+                           AccessNotice, ShipmentLabel, BarcodeView, IntakeCard
+  Converters/              status to colour, status to text, scan type to status, icon to glyph, photo to image,
+                           position to text
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
   Navigation/              every route and parameter name, and the navigation service the ViewModels use
-  Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
-  Platforms/Windows/       entry point, manifest, handler code for WinUI
+  Platforms/Android/       entry point, manifest, network security configuration, handler code and photo code for Android
+  Platforms/Windows/       entry point, manifest, handler code and photo code for WinUI
   Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
   Services/                IShipmentDataService, its live and its sample version, the API address, error mapping, and
-                           what the app needs of the device: permissions and vibration
+                           what the app needs of the device: permissions, vibration, photos, location, and the
+                           intakes kept on it
   Themes/                  LightTheme, DarkTheme, and AppThemes, which switches between them
   ViewModels/              one per screen, with ViewModelBase and UserMessages
   Views/                   the pages, and the views that are shown inside them
@@ -49,6 +51,7 @@ src/ApexPost.Branch/
 
 | Difference | Where it is handled |
 |---|---|
+| Making a photo smaller | a partial class in the same way: [`PhotoService`](src/ApexPost.Branch/Services/PhotoService.cs), with one half per platform folder |
 | Native control code | a partial class: [`HandlerCustomisations`](src/ApexPost.Branch/Handlers/HandlerCustomisations.cs) declares the methods, and each platform folder implements its half |
 | The address of the API | conditional compilation, `#if ANDROID` / `#elif WINDOWS`, in one file: [`ApiAddress`](src/ApexPost.Branch/Services/ApiAddress.cs). A third platform fails the build until it gets an address |
 | Sizes, corner shapes and spacing | `OnPlatform` and `OnIdiom` in XAML |
@@ -103,14 +106,17 @@ The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configur
 | `StatusToColor`, `StatusToText` | a status → its colour, its name in words | badges, the status picker and filter |
 | `ScanTypeToStatus` | a scan type → the status it leads to | the badges in the scan history |
 | `IconToGlyph` | a menu item's icon → its character in the icon font | the flyout |
+| `PhotoToImage` | the name of a photo file → its picture, or a placeholder when there is none | the intake form and card |
+| `PositionToText` | a position → `18.5204° N, 73.8567° E` | the intake card |
 | `HasText` (the Toolkit's `IsStringNotNullOrWhiteSpaceConverter`) | a text → whether there is one | showing a message only when there is one |
 | `Not` (the Toolkit's `InvertedBoolConverter`) | true → false | content that is hidden while something else shows, and marking a field that is not valid |
+| `Exists` (the Toolkit's `IsNotNullConverter`) | a value → whether there is one | the accuracy, which not every device reports |
 
-The last two replace converters of the app's own, which did the same.
+`HasText` and `Not` replace converters of the app's own, which did the same.
 
 ### Styles
 
-- **Implicit** (no key): every `Label`, `Button`, `Entry`, `Picker`, `RadioButton`, `Switch`, `ActivityIndicator` and `ContentPage` has the app's look without asking for it.
+- **Implicit** (no key): every `Label`, `Button`, `Entry`, `Editor`, `Picker`, `RadioButton`, `Switch`, `ActivityIndicator` and `ContentPage` has the app's look without asking for it.
 - **Explicit** (with a key): `Title`, `Subtitle`, `Caption`, `ErrorText`, `Card`, `FloatingBar`, `OptionGroup`, `SecondaryButton`, `DangerButton`, `IconButton`, `TabButton`.
 - **`BasedOn`**: for example `BaseButton` → `SecondaryButton` → `IconButton`. Each style sets only what differs. A style cannot be based on an implicit style by its type in .NET MAUI, so labels and buttons have a named base style that both kinds build on.
 - **Visual states**: `BaseButton` defines `PointerOver`, `Pressed` and `Disabled`, so a command that cannot run is visibly disabled.
@@ -152,6 +158,15 @@ Settings offers **System**, **Light** and **Dark**; until the user chooses, it i
 - [`BarcodeView`](src/ApexPost.Branch/Controls/BarcodeView.cs) draws the QR code and the Code 128 barcode from the library's encoder. The library's own view fails on Windows with an error in its picture buffer. Drawing here also puts every bar on whole pixels.
 - The label is black on white in both themes, and leaves out the recipient's name and phone. It can be saved as a picture with the Toolkit's `FileSaver`, to print it.
 
+### Receiving a parcel at the counter
+
+The API has no endpoint for an intake, so its record and photo stay on the device and show on the shipment's details page.
+- **Photo.** [`PhotoService`](src/ApexPost.Branch/Services/PhotoService.cs) takes it with `MediaPicker`, turns it upright, makes it smaller and saves it under `AppDataDirectory`. The form shows the size before and after. A retake replaces the old photo only once the new one is there. On Windows the user chooses a picture file.
+- **Only the pixels are kept.** The new file has none of what a camera writes into a photo, such as its own location.
+- **Place.** "Mark received here" asks for the location, reads it within 15 seconds and saves the intake. It never uses the last known position, which can be hours old. An approximate location is accepted, and the card shows how accurate it is. Settings has the choice between High and Medium accuracy.
+- **Without a photo or a place.** Neither is required. When the location is refused, turned off or not found, a message says which, and offers to try again, to open the settings or to save without it.
+- **Storage.** [`IntakeStore`](src/ApexPost.Branch/Services/IntakeStore.cs) keeps the records in one JSON file. It writes a new file first and then replaces the old one, so a crash cannot leave half a file. Each save also deletes the photos that belong to no intake and those older than 30 days; the record stays, with the placeholder.
+
 ## 4. Layout per screen
 
 | Screen | Main layout | Why |
@@ -167,6 +182,7 @@ Settings offers **System**, **Light** and **Dark**; until the user chooses, it i
 | Scan history (inside details) | `CollectionView` with a `Grid` per scan | any number of scans, each with its badge, place and time |
 | New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | two columns on a phone, where only the branch and the city share a row; three from 800 units wide |
 | Scanner | `ScrollView` with a `VerticalStackLayout`; the camera and its overlay in one `Grid` | the overlay lies over the picture; the field to type a number stays reachable below it |
+| Receive at counter | `ScrollView` with a `VerticalStackLayout` of cards | one step after the other: photo, condition and notes, place. After saving, one card replaces the form |
 | Label | `ScrollView` with one `Border` as the paper | the label keeps its size and shape, whatever the window |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | an icon, the label with its value or options, and Sign out on the right |
@@ -180,6 +196,7 @@ All are registered once at start-up in [`HandlerCustomisations`](src/ApexPost.Br
 | Control | Android ([code](src/ApexPost.Branch/Platforms/Android/HandlerCustomisations.cs)) | Windows ([code](src/ApexPost.Branch/Platforms/Windows/HandlerCustomisations.cs)) | Why |
 |---|---|---|---|
 | `Entry` | no underline (the background of the `EditText`) | no frame or background, in any state of the `TextBox` | the app's `FormField` draws one border, the same on both platforms, which turns red on an error |
+| `Editor` | the same as `Entry` | the same as `Entry` | the notes of an intake also stand in a `FormField` |
 | `Picker` | no underline | no frame; the title is a placeholder and not a header above the box | it lines up with the entries of the form |
 | `Button` | no shadow, no capitals | a 3-pixel amber ring on keyboard focus | flat buttons on Android; on a desktop, the Tab key must show where it is |
 | `RadioButton` | the circle in the theme's `Primary` colour | the same | MAUI offers only the colour of the text, so the circle kept the platform's own accent colour |
@@ -198,7 +215,7 @@ They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapp
 | Flyout rows | 52 high | 44 high |
 | A few options to choose from (`OptionGroup`) | below each other | beside each other |
 
-**Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner`, `FloatingBottomBar`, `CameraScanner`, `AccessNotice`, `ShipmentLabel` and `BarcodeView` are the others. Each has bindable properties and knows no ViewModel.
+**Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner`, `FloatingBottomBar`, `CameraScanner`, `AccessNotice`, `ShipmentLabel`, `BarcodeView` and `IntakeCard` are the others. Each has bindable properties and knows no ViewModel.
 
 ## 6. MVVM
 
@@ -234,6 +251,8 @@ flowchart LR
 |---|---|---|
 | [`TrackingNumberBehavior`](src/ApexPost.Branch/Behaviors/TrackingNumberBehavior.cs) | the tracking number of the scanner and create forms | makes the text upper case and lets through only `APX-` and eight digits; whoever types just the digits gets the prefix |
 | [`NumericRangeBehavior`](src/ApexPost.Branch/Behaviors/NumericRangeBehavior.cs) | the weight | invalid when the text is no number, or outside `Minimum` to `Maximum` |
+
+A behavior changes the text only after the key press is over, and reads the text and the cursor again at that moment. Changing them during the key press looked right, but on a busy Android device the next digit could land in the wrong place and give another valid number.
 
 The weight's limits, 0.1 to 70 kg, are those in the API's contract. They only give an earlier hint: the form can still be sent, and the API decides.
 
@@ -283,6 +302,10 @@ flowchart TD
         Edit -- "deleted: ../.." --> Shipments
         NewShipment -- "created: //shipments?status=all, then shipment-details?…" --> Details
         Details -- "label?trackingNumber=…" --> Label
+        Details -- "intake?trackingNumber=…" --> Intake["Receive at counter"]
+        Dashboard -- "intake" --> Intake
+        Intake -- "scanner?purpose=intake" --> Scanner
+        Scanner -- "scanned: .. + ScannedValue" --> Intake
         Bar["Bottom bar: Scan"] -- "scanner?purpose=find" --> Scanner
         Scanner -- "found: ../shipment-details?…" --> Details
         Scanner -- "unknown: .., then //newshipment?trackingNumber=…" --> NewShipment
@@ -301,6 +324,7 @@ flowchart TD
 | Edit shipment | | | pushed on Details | |
 | Scanner | | Scan action | pushed on the current page | |
 | Label | | | pushed on the details | |
+| Receive at counter | | | pushed on the details or the dashboard | |
 
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
@@ -330,7 +354,8 @@ flowchart TD
 | Edit shipment, delete | `DELETE /api/v2/shipments/{trackingNumber}` | after a confirmation; the API allows it only while the status is `Created` |
 | Scanner, to find a shipment | `GET /api/v2/shipments/{trackingNumber}` | a 404 offers to create the shipment |
 | Label | `GET /api/v2/shipments/{trackingNumber}` | the label shows the number, the city and the weight |
-| Settings | none | shows the user, the API address and the theme |
+| Receive at counter | `GET /api/v2/shipments/{trackingNumber}` | only to check the number; the intake itself stays on the device |
+| Settings | none | shows the user, the API address, the theme and the location accuracy |
 
 ## 9. Errors: what the user sees
 
@@ -366,6 +391,7 @@ flowchart TD
 | Change a shipment's status as branch staff | `PATCH …/status` is for couriers only, and the sign-in endpoint issues only admin tokens | the edit page has the status picker and sends the call. The API's 403 is shown in words, and the saved details are kept |
 | "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts the `Created` shipments, which are awaiting pickup, and opens that list. This is the closest the API can give; a real "today" needs a created date and a date filter in the API |
 | A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
+| Record that a parcel was received at the counter | no endpoint for an intake, a photo or a place | the record and the photo stay on the device that received the parcel; another device does not show them |
 | Choose a branch for a shipment | a shipment has no branch, and there is no list of branches | the form has a Branch picker with the cities that have a branch, kept in one place in the app ([`BranchCities`](src/ApexPost.Branch/Models/BranchCities.cs)). Picking one only fills in City, where any other city can still be typed, and the API checks the city as before (`26-create-branch-picker`) |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
 | The status "Booked" | the first status is `Created` | the app uses the API's names |

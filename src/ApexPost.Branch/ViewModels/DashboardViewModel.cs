@@ -20,13 +20,17 @@ public sealed partial class DashboardViewModel(IShipmentDataService data, INavig
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task LoadAsync() => RunAsync(async () => Totals = await Data.GetTotalsAsync());
 
-    // Moving to another page is not a call to the back end, so these three work while the totals are still loading.
+    // Moving to another page is not a call to the back end, so these work while the totals are still loading.
     [RelayCommand]
     private Task OpenShipmentsAsync(ShipmentStatus? status) => NavigateAsync(() =>
         Navigation.GoToAsync(Routes.Absolute(Routes.Shipments).With(RouteParameters.Status, status?.ToString() ?? RouteParameters.AllStatuses)));
 
     [RelayCommand]
     private Task NewShipmentAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Absolute(Routes.NewShipment)));
+
+    /// <summary>Without a number, so the intake page asks for a scan.</summary>
+    [RelayCommand]
+    private Task ReceiveAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Intake));
 
     [RelayCommand]
     private Task SettingsAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Absolute(Routes.Settings)));

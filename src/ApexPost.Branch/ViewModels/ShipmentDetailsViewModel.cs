@@ -11,7 +11,7 @@ namespace ApexPost.Branch.ViewModels;
 /// One shipment and its scan history. The route brings only the tracking number, and the page reads the shipment from
 /// the back end each time it appears, so it opens the same way from the list, the scanner and the new shipment form.
 /// </summary>
-public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, INavigationService navigation)
+public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, INavigationService navigation, IIntakeStore intakes)
     : ViewModelBase(data, navigation), IQueryAttributable
 {
     [ObservableProperty]
@@ -20,13 +20,19 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     /// <summary>The shipment, or null until the first answer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasShipment))]
-    [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ShowLabelCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ShowLabelCommand), nameof(ReceiveCommand))]
     public partial Shipment? Shipment { get; private set; }
 
     public bool HasShipment => Shipment is not null;
 
     /// <summary>The scans, oldest first, as the back end returns them.</summary>
     public ObservableCollection<Scan> Scans { get; } = [];
+
+    /// <summary>When this counter received the parcel, the latest first. They are kept on this device only.</summary>
+    public ObservableCollection<Intake> Intakes { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasIntakes { get; private set; }
 
     /// <summary>Which of the page's two views is shown: the scan history, or the overview.</summary>
     [ObservableProperty]
@@ -36,7 +42,7 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     [ObservableProperty]
     public partial string EmptyMessage { get; private set; } = string.Empty;
 
-    protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand, ShowLabelCommand];
+    protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand, ShowLabelCommand, ReceiveCommand];
 
     private bool CanUseShipment => IsIdle && HasShipment;
 
@@ -57,6 +63,9 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     [RelayCommand(CanExecute = nameof(CanUseShipment))]
     private Task ShowLabelAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Label.With(RouteParameters.TrackingNumber, TrackingNumber)));
 
+    [RelayCommand(CanExecute = nameof(CanUseShipment))]
+    private Task ReceiveAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Intake.With(RouteParameters.TrackingNumber, TrackingNumber)));
+
     [RelayCommand]
     private void ShowOverview() => IsHistoryShown = false;
 
@@ -65,6 +74,12 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
 
     private async Task ReadAsync()
     {
+        // First, because this needs no server: the intake shows even when the shipment cannot be read.
+        var received = await intakes.GetAsync(TrackingNumber);
+        Intakes.Clear();
+        foreach (var intake in received) Intakes.Add(intake);
+        HasIntakes = Intakes.Count > 0;
+
         Shipment = await Data.GetShipmentAsync(TrackingNumber);
         var scans = await Data.GetScansAsync(TrackingNumber);
         Scans.Clear();

@@ -12,6 +12,7 @@ internal static partial class HandlerCustomisations
     public static void Register()
     {
         CustomiseEntry();
+        CustomiseEditor();
         CustomisePicker();
         CustomiseButton();
         CustomiseBorder();
@@ -22,6 +23,9 @@ internal static partial class HandlerCustomisations
     static partial void CustomiseEntry();
 
     /// <summary>The same for the Picker, so it lines up with the entries of a form.</summary>
+    /// <summary>The same as for an Entry: only the FormField draws a border.</summary>
+    static partial void CustomiseEditor();
+
     static partial void CustomisePicker();
 
     /// <summary>Android: no shadow and no all-capitals text. Windows: the keyboard focus ring in the brand colour.</summary>

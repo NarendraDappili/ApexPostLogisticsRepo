@@ -26,7 +26,7 @@ public abstract class EntryRuleBehavior : Behavior<Entry>
     {
         base.OnAttachedTo(bindable);
         bindable.TextChanged += OnTextChanged;
-        Check(bindable, string.Empty);
+        Check(bindable);
     }
 
     protected override void OnDetachingFrom(Entry bindable)
@@ -35,43 +35,30 @@ public abstract class EntryRuleBehavior : Behavior<Entry>
         base.OnDetachingFrom(bindable);
     }
 
-    private void OnTextChanged(object? sender, TextChangedEventArgs e) => Check((Entry)sender!, e.OldTextValue ?? string.Empty);
+    private void OnTextChanged(object? sender, TextChangedEventArgs e) => Check((Entry)sender!);
 
-    private void Check(Entry entry, string before)
+    private void Check(Entry entry)
     {
         var text = entry.Text ?? string.Empty;
         var clean = Clean(text);
-        if (clean != text)
-        {
-            // This raises TextChanged again, and that call checks the clean text.
-            entry.Text = clean;
-            var cursor = Clean(text[..EndOfChange(before, text)]).Length;
-            // At once, for a scanner that types faster than a dispatched call runs, and again later, because Windows moves
-            // the cursor itself once this event is over. Not if more was typed by then.
-            PlaceCursor(entry, cursor);
-            entry.Dispatcher.Dispatch(() =>
-            {
-                if (entry.Text == clean) PlaceCursor(entry, cursor);
-            });
-            return;
-        }
-
-        IsValid = text.Length == 0 || Matches(text);
+        IsValid = clean.Length == 0 || Matches(clean);
+        // Not here: the platform is still busy with the key that was pressed, and would move the cursor afterwards.
+        if (clean != text) entry.Dispatcher.Dispatch(() => Tidy(entry));
     }
 
-    private static void PlaceCursor(Entry entry, int position)
+    /// <summary>
+    /// Replaces the text by the clean one and leaves the cursor behind the same character. It reads both again, because
+    /// on a slow device more may have been typed since: a digit must never end up in another place.
+    /// </summary>
+    private void Tidy(Entry entry)
     {
-        entry.CursorPosition = position;
+        var text = entry.Text ?? string.Empty;
+        var clean = Clean(text);
+        if (clean == text) return;
+        var cursor = Clean(text[..Math.Clamp(entry.CursorPosition, 0, text.Length)]).Length;
+        entry.Text = clean;
+        entry.CursorPosition = cursor;
         // The Entry may believe that the cursor is there already; the platform's own field is what counts.
         entry.Handler?.UpdateValue(nameof(ITextInput.CursorPosition));
-    }
-
-    /// <summary>Where the typed or pasted part ends in the new text, which is where the cursor belongs.</summary>
-    private static int EndOfChange(string before, string after)
-    {
-        var start = before.AsSpan().CommonPrefixLength(after);
-        var end = after.Length;
-        for (var old = before.Length; end > start && old > start && after[end - 1] == before[old - 1]; old--) end--;
-        return end;
     }
 }
