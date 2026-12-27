@@ -63,6 +63,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- Stays at 16: versions 17 and later need .NET 11. -->
     <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+    <!-- Reads codes with the camera and draws the QR code and the Code 128 barcode of a label. -->
+    <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
   </ItemGroup>
 
   <ItemGroup>

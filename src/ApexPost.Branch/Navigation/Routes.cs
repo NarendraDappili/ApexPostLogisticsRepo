@@ -33,11 +33,11 @@ public static class Routes
         Routing.RegisterRoute(ShipmentDetails, typeof(ShipmentDetailsPage));
         Routing.RegisterRoute(ShipmentEdit, typeof(EditShipmentPage));
         Routing.RegisterRoute(Scanner, typeof(ScannerPage));
+        Routing.RegisterRoute(Label, typeof(LabelPage));
         // These open a simple page until their use case is built.
         Routing.RegisterRoute(Intake, typeof(PlaceholderPage));
         Routing.RegisterRoute(DispatchBag, typeof(PlaceholderPage));
         Routing.RegisterRoute(BagSummary, typeof(PlaceholderPage));
-        Routing.RegisterRoute(Label, typeof(PlaceholderPage));
         Routing.RegisterRoute(CsvImport, typeof(PlaceholderPage));
         Routing.RegisterRoute(BranchFinder, typeof(PlaceholderPage));
         Routing.RegisterRoute(DayReport, typeof(PlaceholderPage));

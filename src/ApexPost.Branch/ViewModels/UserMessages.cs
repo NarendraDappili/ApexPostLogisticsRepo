@@ -8,6 +8,23 @@ public static class UserMessages
     public const string SessionExpired = "Session expired. Please sign in again.";
     public const string Unexpected = "Something went wrong in the app. Please try again.";
 
+    /// <summary>Why the scanner has no camera, or null when it has one.</summary>
+    public static string? ForCamera(AccessState state) => state switch
+    {
+        AccessState.Denied => "The app needs the camera to read a label. Allow it, or enter the number below.",
+        AccessState.DeniedPermanently => "The camera is turned off for this app. Turn it on in the settings, or enter the number below.",
+        AccessState.NotAvailable => "The camera scanner is not available on this device. Enter the number below.",
+        _ => null,
+    };
+
+    /// <summary>The text of the button that can change a refusal, or null when nothing can.</summary>
+    public static string? ActionFor(AccessState state) => state switch
+    {
+        AccessState.Denied => "Allow",
+        AccessState.DeniedPermanently => "Open settings",
+        _ => null,
+    };
+
     public static string For(DataServiceException failure)
     {
         ArgumentNullException.ThrowIfNull(failure);

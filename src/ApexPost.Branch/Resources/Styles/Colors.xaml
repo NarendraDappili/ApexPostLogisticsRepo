@@ -14,6 +14,15 @@
     <Color x:Key="FloatingLineOnLight">#B4C1D6</Color>
     <Color x:Key="FloatingLineOnDark">#5B6E94</Color>
 
+    <!-- A label is black on white paper in both themes: it is printed, and scanners need the contrast. -->
+    <Color x:Key="LabelPaper">#FFFFFF</Color>
+    <Color x:Key="LabelInk">#000000</Color>
+
+    <!-- What lies over the camera's picture, which is the same in both themes. -->
+    <Color x:Key="ScannerShade">#99000000</Color>
+    <Color x:Key="ScanAccepted">#22C55E</Color>
+    <Color x:Key="ScanRejected">#EF4444</Color>
+
     <!-- One colour per shipment status: the badge, the statistic cards and the scan history all take them from here.
          White text on each of them has a contrast of at least 4.5:1 (WCAG AA). -->
     <Color x:Key="StatusCreated">#475569</Color>

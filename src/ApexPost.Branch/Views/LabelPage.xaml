@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.LabelPage"
+             x:DataType="vm:LabelViewModel"
+             x:Name="Page"
+             Title="Label">
+
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource FormPagePadding}" Spacing="{StaticResource SpacingLarge}">
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" HorizontalOptions="Center" />
+
+            <controls:ShipmentLabel Shipment="{Binding Shipment}"
+                                    TakePicture="{Binding TakePicture, Mode=OneWayToSource}"
+                                    IsVisible="{Binding HasShipment}"
+                                    MaximumWidthRequest="380"
+                                    HorizontalOptions="Center" />
+
+            <VerticalStackLayout Spacing="{StaticResource SpacingSmall}" IsVisible="{Binding HasShipment}" HorizontalOptions="Center" MaximumWidthRequest="380">
+                <Button Text="Save as picture" Command="{Binding SaveCommand}" HorizontalOptions="Center" />
+                <Label Text="{Binding SavedMessage}" IsVisible="{Binding SavedMessage, Converter={StaticResource HasText}}" HorizontalTextAlignment="Center" />
+                <Label Text="Scan it from this screen, or save it to print it." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

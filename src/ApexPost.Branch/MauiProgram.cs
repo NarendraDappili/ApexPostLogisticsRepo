@@ -5,6 +5,8 @@ using ApexPost.Branch.Themes;
 using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
+using ZXing.Net.Maui.Controls;
 
 namespace ApexPost.Branch;
 
@@ -17,6 +19,7 @@ public static class MauiProgram
         builder
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
+            .UseBarcodeReader()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -39,6 +42,9 @@ public static class MauiProgram
         services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
         services.AddSingleton<INavigationService, ShellNavigationService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IDeviceAccess, DeviceAccess>();
+        services.AddSingleton<IScanFeedback, ScanFeedback>();
+        services.AddSingleton(FileSaver.Default);
     }
 
     /// <summary>Shell creates a page from its route; the page gets its ViewModel, and the ViewModel its services, from here.</summary>
@@ -53,6 +59,7 @@ public static class MauiProgram
         services.AddTransient<ShipmentDetailsPage>().AddTransient<ShipmentDetailsViewModel>();
         services.AddTransient<EditShipmentPage>().AddTransient<EditShipmentViewModel>();
         services.AddTransient<ScannerPage>().AddTransient<ScannerViewModel>();
+        services.AddTransient<LabelPage>().AddTransient<LabelViewModel>();
         services.AddTransient<PlaceholderPage>();
     }
 }

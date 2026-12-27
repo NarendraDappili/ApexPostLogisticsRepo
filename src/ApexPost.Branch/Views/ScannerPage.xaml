@@ -3,16 +3,52 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ScannerPage"
              x:DataType="vm:ScannerViewModel"
+             x:Name="Page"
              Title="Scan">
+
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding StartCameraCommand}" />
+    </ContentPage.Behaviors>
 
     <ScrollView SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="{StaticResource FormPagePadding}" Spacing="{StaticResource SpacingLarge}" MaximumWidthRequest="720">
             <Label Text="{Binding Hint}" Style="{StaticResource Caption}" />
 
+            <controls:CameraScanner IsVisible="{Binding IsCameraOn}"
+                                    IsCameraOn="{Binding IsCameraOn}"
+                                    IsScanning="{Binding IsScanning}"
+                                    IsTorchOn="{Binding IsTorchOn, Mode=TwoWay}"
+                                    Outcome="{Binding Outcome}"
+                                    Status="{Binding Status}"
+                                    ScannedCommand="{Binding ReadCodeCommand}"
+                                    HeightRequest="380" />
+
+            <controls:AccessNotice Message="{Binding CameraMessage}" ActionText="{Binding CameraAction}" ActionCommand="{Binding ChangeCameraAccessCommand}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding OtherCode, Converter={StaticResource HasText}}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="This code is not a tracking number. It says:" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding OtherCode}" FontFamily="OpenSansSemibold" LineBreakMode="CharacterWrap" />
+                </VerticalStackLayout>
+            </Border>
+
             <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding UnknownNumber, Converter={StaticResource HasText}}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding UnknownNumber, StringFormat='There is no shipment {0}.'}" FontFamily="OpenSansSemibold" />
+                    <Button Text="Create shipment" Command="{Binding CreateShipmentCommand}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Scan again" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}" IsVisible="{Binding IsPaused}" HorizontalOptions="Start" />
 
             <Border Style="{StaticResource Card}" Padding="20">
                 <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
@@ -34,13 +70,6 @@
                         <Button Text="Continue" Command="{Binding UseNumberCommand}" />
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />
                     </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource Card}" IsVisible="{Binding UnknownNumber, Converter={StaticResource HasText}}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="{Binding UnknownNumber, StringFormat='There is no shipment {0}.'}" FontFamily="OpenSansSemibold" />
-                    <Button Text="Create shipment" Command="{Binding CreateShipmentCommand}" HorizontalOptions="Start" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

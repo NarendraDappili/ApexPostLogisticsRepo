@@ -31,5 +31,7 @@ public static class Icons
     public const string Server = "\ue875";
     public const string Settings = "\ue8b8";
     public const string SignOut = "\ue9ba";
+    public const string TorchOff = "\ue3e6";
+    public const string TorchOn = "\ue3e7";
     public const string Theme = "\ue51c";
 }

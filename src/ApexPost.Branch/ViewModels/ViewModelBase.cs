@@ -74,16 +74,19 @@ public abstract partial class ViewModelBase : ObservableObject
         CanRetry = false;
     }
 
+    /// <summary>Moves to another page.</summary>
+    protected Task NavigateAsync(Func<Task> navigate) => GuardAsync(navigate);
+
     /// <summary>
-    /// Moves to another page. A command runs as "async void", so an error here would close the app: the user keeps the
-    /// screen and sees a message instead, and the developer sees the cause.
+    /// Runs what is not a call to the back end, such as using the device. A command runs as "async void", so an error
+    /// here would close the app: the user keeps the screen and sees a message instead, and the developer sees the cause.
     /// </summary>
-    protected async Task NavigateAsync(Func<Task> navigate)
+    protected async Task GuardAsync(Func<Task> action)
     {
-        ArgumentNullException.ThrowIfNull(navigate);
+        ArgumentNullException.ThrowIfNull(action);
         try
         {
-            await navigate();
+            await action();
         }
         catch (Exception unexpected)
         {
