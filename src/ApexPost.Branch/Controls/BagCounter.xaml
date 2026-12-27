@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.BagCounter"
+             x:DataType="controls:BagCounter"
+             x:Name="Root"
+             HorizontalOptions="Start"
+             VerticalOptions="Center">
+
+    <Border BackgroundColor="{Binding Count, Source={x:Reference Root}, Converter={StaticResource BagCountToColor}}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 18"
+            Padding="16,6">
+        <Label Text="{Binding Count.Text, Source={x:Reference Root}}"
+               TextColor="{StaticResource White}"
+               FontFamily="OpenSansSemibold"
+               FontSize="18"
+               LineBreakMode="NoWrap" />
+    </Border>
+
+</ContentView>

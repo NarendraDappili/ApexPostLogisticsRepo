@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.BagSummaryPage"
+             x:DataType="vm:BagSummaryViewModel"
+             Title="Bag summary">
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource SpacingSmall}" Padding="16" MaximumWidthRequest="{StaticResource PageMaxWidth}">
+        <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" />
+            <Label Text="{Binding Bag.Items.Count, StringFormat='Bag closed, parcels: {0}'}" Style="{StaticResource Title}" />
+            <Border Style="{StaticResource Card}">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="{OnIdiom Phone='150,*', Default='220,*'}" RowSpacing="8" ColumnSpacing="12">
+                        <Label Grid.Row="0" Text="Total weight" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding Bag.WeightKg, StringFormat='{0:F2} kg'}" />
+                        <Label Grid.Row="1" Text="First scan" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding StartedAt, StringFormat='{0:d MMM yyyy, HH:mm:ss}'}" />
+                        <Label Grid.Row="2" Text="Closed" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding ClosedAt, StringFormat='{0:d MMM yyyy, HH:mm:ss}'}" />
+                        <Label Grid.Row="3" Text="Time taken" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Duration, StringFormat='{0:h\\:mm\\:ss}'}" />
+                        <Label Grid.Row="4" Text="Duplicates rejected" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="4" Grid.Column="1" Text="{Binding Bag.DuplicatesRejected}" />
+                        <Label Grid.Row="5" Text="Unknown rejected" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="5" Grid.Column="1" Text="{Binding Bag.UnknownRejected}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:BagGroup">
+                    <Grid ColumnDefinitions="*,Auto" Padding="4,8,4,2">
+                        <Label Text="{Binding City}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Column="1" VerticalOptions="Center" Style="{StaticResource Caption}">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0} · {1:F2} kg">
+                                    <Binding Path="Count" />
+                                    <Binding Path="WeightKg" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BagItem">
+                    <Border Style="{StaticResource Card}" Padding="16,10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                            <Label Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Text="Done" Command="{Binding DoneCommand}" />
+            <Button Grid.Column="1" Text="New bag" Style="{StaticResource SecondaryButton}" Command="{Binding NewBagCommand}" />
+        </Grid>
+    </Grid>
+
+</ContentPage>

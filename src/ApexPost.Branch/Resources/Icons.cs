@@ -12,6 +12,7 @@ public static class Icons
     public const string Add = "\ue145";
     public const string AllShipments = "\ue1a1";
     public const string Back = "\ue5c4";
+    public const string Bag = "\ue54c";
     public const string Close = "\ue5cd";
     public const string Dashboard = "\ue871";
     public const string Delete = "\ue872";

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:res="clr-namespace:ApexPost.Branch.Resources"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ScannerPage"
@@ -20,6 +21,28 @@
     <ScrollView SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="{StaticResource FormPagePadding}" Spacing="{StaticResource SpacingLarge}" MaximumWidthRequest="720">
             <Label Text="{Binding Hint}" Style="{StaticResource Caption}" />
+
+            <!-- Only for a dispatch bag: the live count, what became of the last parcel, and the way back to the bag. -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsBag}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <controls:BagCounter Count="{Binding BagCount}" />
+                        <Label Grid.Column="1" Text="in the bag" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                        <Button Grid.Column="2" Text="Done" Command="{Binding FinishBagCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding BagMessage, Converter={StaticResource HasText}}">
+                        <Label Text="{x:Static res:Icons.Error}" Style="{StaticResource Icon}" TextColor="{DynamicResource Danger}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsBagMessageGood}" Value="True">
+                                    <Setter Property="Text" Value="{x:Static res:Icons.Delivered}" />
+                                    <Setter Property="TextColor" Value="{StaticResource ScanAccepted}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Label Grid.Column="1" Text="{Binding BagMessage}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
             <controls:CameraScanner IsVisible="{Binding IsCameraOn}"
                                     IsCameraOn="{Binding IsCameraOn}"
@@ -48,7 +71,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Button Text="Scan again" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}" IsVisible="{Binding IsPaused}" HorizontalOptions="Start" />
+            <Button Text="Scan again" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}" IsVisible="{Binding CanChooseScanAgain}" HorizontalOptions="Start" />
 
             <Border Style="{StaticResource Card}" Padding="20">
                 <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
@@ -67,7 +90,7 @@
                         </Entry>
                     </controls:FormField>
                     <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}">
-                        <Button Text="Continue" Command="{Binding UseNumberCommand}" />
+                        <Button Text="{Binding UseNumberText}" Command="{Binding UseNumberCommand}" />
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
