@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.CreateShipmentPage"
+             x:DataType="vm:CreateShipmentViewModel"
              Title="New shipment">
 
     <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->

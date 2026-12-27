@@ -5,8 +5,10 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
-             x:Name="Page"
+             x:DataType="vm:ShipmentsViewModel"
              Title="Shipments"
              HideSoftInputOnTapped="True">
 
@@ -66,7 +68,7 @@
             <!-- Status filters. A FlexLayout, so the chips wrap to a second row on a phone. -->
             <FlexLayout Grid.Row="1" Wrap="Wrap" Margin="0,6,0,0" BindableLayout.ItemsSource="{Binding Filters}">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:StatusFilter">
                         <Border Margin="0,0,8,8"
                                 Padding="14,7"
                                 BackgroundColor="{DynamicResource Surface}"
@@ -79,7 +81,7 @@
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding BindingContext.FilterCommand, Source={x:Reference Page}}"
+                                <TapGestureRecognizer Command="{Binding FilterCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}, x:DataType=vm:ShipmentsViewModel}"
                                                       CommandParameter="{Binding}" />
                             </Border.GestureRecognizers>
                             <Label Text="{Binding Status, Converter={StaticResource StatusToText}, ConverterParameter=All}"
@@ -124,7 +126,7 @@
                     </CollectionView.ItemsLayout>
 
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Shipment">
                             <Border Style="{StaticResource Card}" Padding="16,12">
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="12">
                                     <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" FontSize="16" />

@@ -9,6 +9,7 @@
     <converters:ScanTypeToStatusConverter x:Key="ScanTypeToStatus" />
     <converters:HasTextConverter x:Key="HasText" />
     <converters:InvertedBoolConverter x:Key="Not" />
+    <converters:IconToGlyphConverter x:Key="IconToGlyph" />
 
     <!-- Sizes that differ per platform: Android follows Material (rounder, larger to touch), Windows follows Fluent
          (squarer, tighter for a mouse). -->
