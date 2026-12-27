@@ -56,6 +56,8 @@
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#14213D" BaseSize="160,160" />
     <MauiImage Include="Resources\Images\*" />
     <MauiFont Include="Resources\Fonts\*" />
+    <!-- Packed as they are; the app opens them by name. -->
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,12 @@
+[
+  { "name": "Bengaluru Central", "city": "Bengaluru", "address": "21 Residency Lane", "phone": "+91 90000 30001", "hours": "Mon to Sat, 9:00 to 19:00", "latitude": 12.9756, "longitude": 77.6050 },
+  { "name": "Chennai Harbour", "city": "Chennai", "address": "8 Customs Road", "phone": "+91 90000 30002", "hours": "Mon to Sat, 9:00 to 18:00", "latitude": 13.0827, "longitude": 80.2707 },
+  { "name": "Delhi Central", "city": "Delhi", "address": "44 Inner Circle", "phone": "+91 90000 30003", "hours": "Every day, 8:00 to 20:00", "latitude": 28.6315, "longitude": 77.2167 },
+  { "name": "Hyderabad West", "city": "Hyderabad", "address": "3 Cyber Avenue", "phone": "+91 90000 30004", "hours": "Every day, 8:00 to 20:00", "latitude": 17.4435, "longitude": 78.3772 },
+  { "name": "Hyderabad Secunderabad", "city": "Hyderabad", "address": "57 Station Road", "phone": "+91 90000 30005", "hours": "Mon to Sat, 9:00 to 19:00", "latitude": 17.4399, "longitude": 78.4983 },
+  { "name": "Kochi Marine", "city": "Kochi", "address": "12 Shore Drive", "phone": "+91 90000 30006", "hours": "Mon to Fri, 9:00 to 18:00", "latitude": 9.9816, "longitude": 76.2999 },
+  { "name": "Kolkata River", "city": "Kolkata", "address": "90 Strand Lane", "phone": "+91 90000 30007", "hours": "Mon to Sat, 9:00 to 18:00", "latitude": 22.5726, "longitude": 88.3639 },
+  { "name": "Mumbai Andheri", "city": "Mumbai", "address": "16 Link Road", "phone": "+91 90000 30008", "hours": "Every day, 8:00 to 21:00", "latitude": 19.1197, "longitude": 72.8464 },
+  { "name": "Pune Station", "city": "Pune", "address": "5 Platform Street", "phone": "+91 90000 30009", "hours": "Every day, 8:00 to 20:00", "latitude": 18.5289, "longitude": 73.8744 },
+  { "name": "Pune Hinjawadi", "city": "Pune", "address": "30 Tech Park Road", "phone": "+91 90000 30010", "hours": "Mon to Fri, 9:00 to 18:00", "latitude": 18.5913, "longitude": 73.7389 }
+]

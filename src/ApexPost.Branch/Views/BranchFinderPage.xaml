@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.BranchFinderPage"
+             x:DataType="vm:BranchFinderViewModel"
+             x:Name="Page"
+             Title="Find a branch">
+
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpacingSmall}" Padding="16" MaximumWidthRequest="{StaticResource PageMaxWidth}">
+        <Border Style="{StaticResource Card}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Order}" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding Position, Converter={StaticResource PositionToText}, StringFormat='You are at {0}'}" Style="{StaticResource Caption}" IsVisible="{Binding HasPosition}" />
+                    <Label Text="{Binding Position.AccuracyMeters, StringFormat='Accurate to {0:F0} m'}"
+                           Style="{StaticResource Caption}"
+                           IsVisible="{Binding Position.AccuracyMeters, Converter={StaticResource Exists}, FallbackValue=False}" />
+                    <Label Text="Finding your location" Style="{StaticResource Caption}" IsVisible="{Binding IsBusy}" />
+                </VerticalStackLayout>
+                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" HeightRequest="26" VerticalOptions="Center" />
+                <Button Grid.Column="2" Text="Update" Style="{StaticResource SecondaryButton}" Command="{Binding LocateCommand}" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingSmall}">
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" />
+            <controls:AccessNotice Message="{Binding LocationMessage}" ActionText="{Binding LocationAction}" ActionCommand="{Binding ChangeLocationAccessCommand}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BranchDistance">
+                    <Border Style="{StaticResource Card}" Padding="16,10">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceAlt}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Branch.Name}" FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                            <Label Grid.Row="1" Text="{Binding Branch.City}" Style="{StaticResource Caption}" />
+                            <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding Meters, Converter={StaticResource DistanceToText}}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="There are no branches to show." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Padding="24" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}" IsVisible="{Binding HasSelected}">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="{OnIdiom Phone='110,*', Default='180,*'}" RowSpacing="6" ColumnSpacing="12">
+                <Label Grid.ColumnSpan="2" Text="{Binding Selected.Branch.Name}" Style="{StaticResource Subtitle}" />
+                <Label Grid.Row="1" Text="Address" Style="{StaticResource Caption}" />
+                <Label Grid.Row="1" Grid.Column="1">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0}, {1}">
+                            <Binding Path="Selected.Branch.Address" />
+                            <Binding Path="Selected.Branch.City" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+                <Label Grid.Row="2" Text="Open" Style="{StaticResource Caption}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Selected.Branch.Hours}" />
+                <Label Grid.Row="3" Text="Phone" Style="{StaticResource Caption}" />
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Selected.Branch.Phone}" />
+                <Label Grid.Row="4" Text="Coordinates" Style="{StaticResource Caption}" />
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Selected.Branch.Position, Converter={StaticResource PositionToText}}" />
+                <Label Grid.Row="5" Text="Distance" Style="{StaticResource Caption}" IsVisible="{Binding HasPosition}" />
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding Selected.Meters, Converter={StaticResource DistanceToText}, StringFormat='{0} in a straight line'}" IsVisible="{Binding HasPosition}" />
+            </Grid>
+        </Border>
+    </Grid>
+
+</ContentPage>

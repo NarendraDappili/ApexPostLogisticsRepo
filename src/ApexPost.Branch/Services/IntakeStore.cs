@@ -15,19 +15,11 @@ public sealed partial class IntakeStore(IPhotoService photos) : IIntakeStore
     private readonly SemaphoreSlim _gate = new(1, 1);
     private List<Intake>? _intakes;
 
-    public async Task<IReadOnlyList<Intake>> GetAsync(string trackingNumber)
-    {
-        await _gate.WaitAsync();
-        try
-        {
-            var intakes = await LoadAsync();
-            return intakes.Where(intake => intake.TrackingNumber == trackingNumber).OrderByDescending(intake => intake.ReceivedAtUtc).ToList();
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
+    public async Task<IReadOnlyList<Intake>> GetAsync(string trackingNumber) =>
+        (await ReadAsync()).Where(intake => intake.TrackingNumber == trackingNumber).OrderByDescending(intake => intake.ReceivedAtUtc).ToList();
+
+    public async Task<IReadOnlyList<Intake>> GetAsync(DateOnly day) =>
+        (await ReadAsync()).Where(intake => DateOnly.FromDateTime(intake.ReceivedAtUtc.LocalDateTime) == day).OrderBy(intake => intake.ReceivedAtUtc).ToList();
 
     public async Task AddAsync(Intake intake)
     {
@@ -49,6 +41,20 @@ public sealed partial class IntakeStore(IPhotoService photos) : IIntakeStore
             // Also deletes the photos that were taken but never saved with an intake.
             var oldest = DateTimeOffset.UtcNow - KeepPhotos;
             photos.KeepOnly(intakes.Where(kept => kept.PhotoFile is not null && kept.ReceivedAtUtc >= oldest).Select(kept => kept.PhotoFile!).ToHashSet());
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>The list itself never changes: AddAsync replaces it with a new one.</summary>
+    private async Task<List<Intake>> ReadAsync()
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            return await LoadAsync();
         }
         finally
         {
