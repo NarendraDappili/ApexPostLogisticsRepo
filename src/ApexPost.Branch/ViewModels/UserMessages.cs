@@ -17,6 +17,33 @@ public static class UserMessages
         _ => null,
     };
 
+    public const string PhotoFailed = "This photo cannot be used. Please take or choose another one.";
+
+    /// <summary>Why no photo can be taken, or null.</summary>
+    public static string? ForPhoto(AccessState state) => state switch
+    {
+        AccessState.Denied => "The app needs the camera to photograph the parcel. Allow it, or save the intake without a photo.",
+        AccessState.DeniedPermanently => "The camera is turned off for this app. Turn it on in the settings, or save the intake without a photo.",
+        _ => null,
+    };
+
+    /// <summary>Why the app may not read the location, or null.</summary>
+    public static string? ForLocation(AccessState state) => state switch
+    {
+        AccessState.Denied => "The app needs the location to show where the parcel was received. Allow it, or save without it.",
+        AccessState.DeniedPermanently => "The location is turned off for this app. Turn it on in the settings, or save without it.",
+        _ => null,
+    };
+
+    /// <summary>Why the device found no position, or null.</summary>
+    public static string? ForLocation(LocationProblem problem) => problem switch
+    {
+        LocationProblem.TurnedOff => "Location is turned off on this device. Turn it on and try again, or save without it.",
+        LocationProblem.TimedOut => "No position was found in time. Try again near a window, or save without it.",
+        LocationProblem.NotAvailable => "This device cannot tell its location. Save without it.",
+        _ => null,
+    };
+
     /// <summary>The text of the button that can change a refusal, or null when nothing can.</summary>
     public static string? ActionFor(AccessState state) => state switch
     {

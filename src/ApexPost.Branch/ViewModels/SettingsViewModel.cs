@@ -10,12 +10,16 @@ namespace ApexPost.Branch.ViewModels;
 public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeService _theme;
+    private readonly ILocationService _location;
 
-    public SettingsViewModel(IShipmentDataService data, INavigationService navigation, IThemeService theme)
+    public SettingsViewModel(IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location)
         : base(data, navigation)
     {
         ArgumentNullException.ThrowIfNull(theme);
+        ArgumentNullException.ThrowIfNull(location);
         _theme = theme;
+        _location = location;
+        GpsAccuracy = location.Accuracy;
         Theme = theme.Mode;
     }
 
@@ -28,6 +32,12 @@ public sealed partial class SettingsViewModel : ViewModelBase
     public partial ThemeMode Theme { get; set; }
 
     partial void OnThemeChanged(ThemeMode value) => _theme.Use(value);
+
+    /// <summary>Medium finds a position sooner, High finds a more exact one.</summary>
+    [ObservableProperty]
+    public partial GeolocationAccuracy GpsAccuracy { get; set; }
+
+    partial void OnGpsAccuracyChanged(GeolocationAccuracy value) => _location.Accuracy = value;
 
     [RelayCommand]
     private void SignOut()

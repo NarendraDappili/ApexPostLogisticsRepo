@@ -31,6 +31,7 @@
 
         <HorizontalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingSmall}">
             <Button Text="Label" Style="{StaticResource SecondaryButton}" Command="{Binding ShowLabelCommand}" />
+            <Button Text="Receive at counter" Style="{StaticResource SecondaryButton}" Command="{Binding ReceiveCommand}" />
         </HorizontalStackLayout>
 
         <controls:ErrorBanner Grid.Row="2" Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />

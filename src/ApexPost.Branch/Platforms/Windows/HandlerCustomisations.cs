@@ -15,14 +15,21 @@ internal static partial class HandlerCustomisations
     // Entry -> EntryHandler -> WinUI TextBox. The template reads these resources in its hover and focus states, so
     // setting the properties alone would bring the frame back as soon as the pointer is over the field.
     static partial void CustomiseEntry() =>
-        EntryHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveFrame(
-            handler.PlatformView,
-            "TextControlBorderThemeThickness",
-            "TextControlBorderThemeThicknessFocused",
-            "TextControlBackground",
-            "TextControlBackgroundPointerOver",
-            "TextControlBackgroundFocused",
-            "TextControlBackgroundDisabled"));
+        EntryHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveFrame(handler.PlatformView, TextBoxFrame));
+
+    // Editor -> EditorHandler -> a TextBox of several lines.
+    static partial void CustomiseEditor() =>
+        EditorHandler.Mapper.AppendToMapping(MappingKey, (handler, _) => RemoveFrame(handler.PlatformView, TextBoxFrame));
+
+    private static readonly string[] TextBoxFrame =
+    [
+        "TextControlBorderThemeThickness",
+        "TextControlBorderThemeThicknessFocused",
+        "TextControlBackground",
+        "TextControlBackgroundPointerOver",
+        "TextControlBackgroundFocused",
+        "TextControlBackgroundDisabled",
+    ];
 
     // Picker -> PickerHandler -> WinUI ComboBox.
     static partial void CustomisePicker()

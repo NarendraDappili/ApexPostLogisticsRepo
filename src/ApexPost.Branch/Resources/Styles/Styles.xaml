@@ -9,7 +9,10 @@
     <converters:StatusToTextConverter x:Key="StatusToText" />
     <converters:ScanTypeToStatusConverter x:Key="ScanTypeToStatus" />
     <converters:IconToGlyphConverter x:Key="IconToGlyph" />
-    <!-- These two come with the Community Toolkit. -->
+    <converters:PhotoToImageConverter x:Key="PhotoToImage" />
+    <converters:PositionToTextConverter x:Key="PositionToText" />
+    <!-- These three come with the Community Toolkit. -->
+    <toolkit:IsNotNullConverter x:Key="Exists" />
     <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
     <toolkit:InvertedBoolConverter x:Key="Not" />
 
@@ -70,6 +73,14 @@
         <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style TargetType="Editor">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
     <Style TargetType="Picker">

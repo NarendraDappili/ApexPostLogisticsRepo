@@ -14,7 +14,7 @@ public sealed class DeviceAccess : IDeviceAccess
 
     public async Task<AccessState> RequestAsync<TPermission>() where TPermission : Permissions.BasePermission, new()
     {
-        if (await Permissions.RequestAsync<TPermission>() == PermissionStatus.Granted) return AccessState.Granted;
+        if (IsGiven(await Permissions.RequestAsync<TPermission>())) return AccessState.Granted;
         // After a refusal Android wants an app to explain itself before it asks again. When it does not, the user has
         // refused for good and it will not show the question any more.
         return Permissions.ShouldShowRationale<TPermission>() ? AccessState.Denied : AccessState.DeniedPermanently;
@@ -24,19 +24,36 @@ public sealed class DeviceAccess : IDeviceAccess
     {
         var window = Application.Current!.Windows[0];
         var back = new TaskCompletionSource();
-        void OnResumed(object? sender, EventArgs e) => back.TrySetResult();
+        void OnBack(object? sender, EventArgs e) => back.TrySetResult();
 
-        window.Resumed += OnResumed;
+#if WINDOWS
+        // A desktop window stays open behind the settings, so it is not resumed but activated. Windows has a page for each
+        // permission, and the only one this app asks for there is the location.
+        window.Activated += OnBack;
+#else
+        window.Resumed += OnBack;
+#endif
         try
         {
+#if WINDOWS
+            await Launcher.Default.OpenAsync("ms-settings:privacy-location");
+#else
             AppInfo.Current.ShowSettingsUI();
+#endif
             await back.Task;
         }
         finally
         {
-            window.Resumed -= OnResumed;
+#if WINDOWS
+            window.Activated -= OnBack;
+#else
+            window.Resumed -= OnBack;
+#endif
         }
 
-        return await Permissions.CheckStatusAsync<TPermission>() == PermissionStatus.Granted;
+        return IsGiven(await Permissions.CheckStatusAsync<TPermission>());
     }
+
+    // Restricted is a location that is only approximate, by the user's choice. It is enough, and its accuracy is shown.
+    private static bool IsGiven(PermissionStatus status) => status is PermissionStatus.Granted or PermissionStatus.Restricted;
 }
