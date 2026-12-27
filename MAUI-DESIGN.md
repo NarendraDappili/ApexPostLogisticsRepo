@@ -26,7 +26,8 @@ src/ApexPost.Branch/
   App.xaml(.cs)            resources, theme, sign-in page or Shell
   AppShell.xaml(.cs)       the flyout with its four routes
   Behaviors/               TrackingNumberBehavior, NumericRangeBehavior, and what they share
-  Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar
+  Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar, CameraScanner,
+                           AccessNotice, ShipmentLabel, BarcodeView
   Converters/              status to colour, status to text, scan type to status, icon to glyph
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
@@ -35,7 +36,8 @@ src/ApexPost.Branch/
   Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
   Platforms/Windows/       entry point, manifest, handler code for WinUI
   Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
-  Services/                IShipmentDataService, its live and its sample version, the API address, error mapping
+  Services/                IShipmentDataService, its live and its sample version, the API address, error mapping, and
+                           what the app needs of the device: permissions and vibration
   Themes/                  LightTheme, DarkTheme, and AppThemes, which switches between them
   ViewModels/              one per screen, with ViewModelBase and UserMessages
   Views/                   the pages, and the views that are shown inside them
@@ -141,6 +143,15 @@ Settings offers **System**, **Light** and **Dark**; until the user chooses, it i
 
 [`StatusColorExtension`](src/ApexPost.Branch/MarkupExtensions/StatusColorExtension.cs) gives the colour of a fixed status. It reads the same table as the converter, so a status has one colour everywhere. Its value is the `ShipmentStatus` enum and not a resource key, so a misspelled status fails the build.
 
+### The scanner and the label
+
+- [`CameraScanner`](src/ApexPost.Branch/Controls/CameraScanner.xaml) wraps the camera view of the barcode library, `ZXing.Net.Maui.Controls`, with a frame, a status line and the torch. The frame turns green for a shipment and red for a number or code that is not one. It hands each code to a command on the main thread and knows nothing about shipments.
+- The camera is asked for when the scanner opens. After a refusal the page says what the camera is for and offers **Allow**; when Android no longer asks, it offers **Open settings** and starts the camera as soon as the user is back. A number can always be typed.
+- On Windows the page says that the scanner is not available and offers typing only, because the library does not support the camera there.
+- A code counts as a tracking number only when it is exactly one. Any other code is shown as it is.
+- [`BarcodeView`](src/ApexPost.Branch/Controls/BarcodeView.cs) draws the QR code and the Code 128 barcode from the library's encoder. The library's own view fails on Windows with an error in its picture buffer. Drawing here also puts every bar on whole pixels.
+- The label is black on white in both themes, and leaves out the recipient's name and phone. It can be saved as a picture with the Toolkit's `FileSaver`, to print it.
+
 ## 4. Layout per screen
 
 | Screen | Main layout | Why |
@@ -155,6 +166,8 @@ Settings offers **System**, **Light** and **Dark**; until the user chooses, it i
 | Overview (inside details) | `ScrollView` with a `Grid` | a table of labels and values; the label column is 96 wide on a phone and 180 on a desktop |
 | Scan history (inside details) | `CollectionView` with a `Grid` per scan | any number of scans, each with its badge, place and time |
 | New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | two columns on a phone, where only the branch and the city share a row; three from 800 units wide |
+| Scanner | `ScrollView` with a `VerticalStackLayout`; the camera and its overlay in one `Grid` | the overlay lies over the picture; the field to type a number stays reachable below it |
+| Label | `ScrollView` with one `Border` as the paper | the label keeps its size and shape, whatever the window |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | an icon, the label with its value or options, and Sign out on the right |
 
@@ -185,7 +198,7 @@ They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapp
 | Flyout rows | 52 high | 44 high |
 | A few options to choose from (`OptionGroup`) | below each other | beside each other |
 
-**Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner` and `FloatingBottomBar` are the others. Each has bindable properties and knows no ViewModel.
+**Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner`, `FloatingBottomBar`, `CameraScanner`, `AccessNotice`, `ShipmentLabel` and `BarcodeView` are the others. Each has bindable properties and knows no ViewModel.
 
 ## 6. MVVM
 
@@ -201,7 +214,7 @@ flowchart LR
 | Part | Responsibility | Does not |
 |---|---|---|
 | **View** | layout, bindings, visual details such as moving the focus | call the service or decide anything |
-| **ViewModel** | state for the screen, commands, validation, error text | know a page or the Shell; the only MAUI type is `IQueryAttributable`, for route parameters |
+| **ViewModel** | state for the screen, commands, validation, error text | know a page or the Shell; the only MAUI types are `IQueryAttributable`, for route parameters, and the name of a permission |
 | **Service** | one method per task; turns the API's types into the app's models, and each failure into a `DataServiceException` | know about screens |
 | **Typed client** | the HTTP calls, generated from `contracts/v2.json` | — |
 
@@ -269,6 +282,7 @@ flowchart TD
         Edit -- "saved: .." --> Details
         Edit -- "deleted: ../.." --> Shipments
         NewShipment -- "created: //shipments?status=all, then shipment-details?…" --> Details
+        Details -- "label?trackingNumber=…" --> Label
         Bar["Bottom bar: Scan"] -- "scanner?purpose=find" --> Scanner
         Scanner -- "found: ../shipment-details?…" --> Details
         Scanner -- "unknown: .., then //newshipment?trackingNumber=…" --> NewShipment
@@ -286,6 +300,7 @@ flowchart TD
 | Shipment details | | | pushed on the list, or in place of the scanner | ✓ |
 | Edit shipment | | | pushed on Details | |
 | Scanner | | Scan action | pushed on the current page | |
+| Label | | | pushed on the details | |
 
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
@@ -314,6 +329,7 @@ flowchart TD
 | Edit shipment, status | `PATCH /api/v2/shipments/{trackingNumber}/status` | only if the status was changed, after the details. The API refuses it with 403 ([section 11](#11-what-the-app-cannot-do-because-the-api-does-not-support-it)) |
 | Edit shipment, delete | `DELETE /api/v2/shipments/{trackingNumber}` | after a confirmation; the API allows it only while the status is `Created` |
 | Scanner, to find a shipment | `GET /api/v2/shipments/{trackingNumber}` | a 404 offers to create the shipment |
+| Label | `GET /api/v2/shipments/{trackingNumber}` | the label shows the number, the city and the weight |
 | Settings | none | shows the user, the API address and the theme |
 
 ## 9. Errors: what the user sees

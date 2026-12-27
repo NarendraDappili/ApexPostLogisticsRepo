@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.ShipmentLabel"
+             x:DataType="controls:ShipmentLabel"
+             x:Name="Root">
+
+    <!-- Paper: white with black ink in both themes. The recipient's name and phone are left off on purpose, because
+         everyone who handles the parcel can read the label. -->
+    <Border x:Name="Paper" BackgroundColor="{StaticResource LabelPaper}" Stroke="{StaticResource LabelInk}" StrokeThickness="1" Padding="16">
+        <VerticalStackLayout Spacing="10">
+            <Label Text="APEXPOST" TextColor="{StaticResource LabelInk}" FontFamily="OpenSansSemibold" CharacterSpacing="4" HorizontalOptions="Center" />
+            <controls:BarcodeView Kind="QrCode"
+                                  Text="{Binding Shipment.TrackingNumber, Source={x:Reference Root}}"
+                                  Ink="{StaticResource LabelInk}"
+                                  WidthRequest="240"
+                                  HeightRequest="240"
+                                  HorizontalOptions="Center"
+                                  SemanticProperties.Description="QR code of the tracking number" />
+            <controls:BarcodeView Kind="Code128"
+                                  Text="{Binding Shipment.TrackingNumber, Source={x:Reference Root}}"
+                                  Ink="{StaticResource LabelInk}"
+                                  WidthRequest="320"
+                                  HeightRequest="90"
+                                  HorizontalOptions="Center"
+                                  SemanticProperties.Description="Barcode of the tracking number" />
+            <Label Text="{Binding Shipment.TrackingNumber, Source={x:Reference Root}}"
+                   TextColor="{StaticResource LabelInk}"
+                   FontFamily="OpenSansSemibold"
+                   FontSize="26"
+                   HorizontalOptions="Center" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding Shipment.City, Source={x:Reference Root}, StringFormat='To: {0}'}" TextColor="{StaticResource LabelInk}" FontSize="18" />
+                <Label Grid.Column="1" Text="{Binding Shipment.WeightKg, Source={x:Reference Root}, StringFormat='{0:F2} kg'}" TextColor="{StaticResource LabelInk}" FontSize="18" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+
+</ContentView>

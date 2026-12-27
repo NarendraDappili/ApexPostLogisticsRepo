@@ -20,7 +20,7 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     /// <summary>The shipment, or null until the first answer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasShipment))]
-    [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ShowLabelCommand))]
     public partial Shipment? Shipment { get; private set; }
 
     public bool HasShipment => Shipment is not null;
@@ -36,9 +36,9 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     [ObservableProperty]
     public partial string EmptyMessage { get; private set; } = string.Empty;
 
-    protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand];
+    protected override IRelayCommand[] WaitingCommands => [LoadCommand, EditCommand, ShowLabelCommand];
 
-    private bool CanEdit => IsIdle && HasShipment;
+    private bool CanUseShipment => IsIdle && HasShipment;
 
     /// <summary>Shell calls this again with the same number when the user comes back from the edit form.</summary>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -50,8 +50,12 @@ public sealed partial class ShipmentDetailsViewModel(IShipmentDataService data, 
     private Task LoadAsync() => RunAsync(ReadAsync);
 
     // The whole shipment goes with the route: it was read a moment ago, so the form opens filled in.
-    [RelayCommand(CanExecute = nameof(CanEdit))]
+    [RelayCommand(CanExecute = nameof(CanUseShipment))]
     private Task EditAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.ShipmentEdit, RouteParameters.Shipment, Shipment!));
+
+    // Only the number: the label page reads the shipment itself, so a label never shows an old city or weight.
+    [RelayCommand(CanExecute = nameof(CanUseShipment))]
+    private Task ShowLabelAsync() => NavigateAsync(() => Navigation.GoToAsync(Routes.Label.With(RouteParameters.TrackingNumber, TrackingNumber)));
 
     [RelayCommand]
     private void ShowOverview() => IsHistoryShown = false;

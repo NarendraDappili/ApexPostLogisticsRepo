@@ -17,7 +17,7 @@
                                         Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*"
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
           RowSpacing="14"
           Padding="{OnIdiom Phone='16,16,16,0', Default='28,24,28,0'}"
           MaximumWidthRequest="{StaticResource PageMaxWidth}">
@@ -29,10 +29,14 @@
             <Button Grid.Column="3" Text="Edit" Style="{StaticResource SecondaryButton}" Command="{Binding EditCommand}" />
         </Grid>
 
-        <controls:ErrorBanner Grid.Row="1" Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+        <HorizontalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingSmall}">
+            <Button Text="Label" Style="{StaticResource SecondaryButton}" Command="{Binding ShowLabelCommand}" />
+        </HorizontalStackLayout>
+
+        <controls:ErrorBanner Grid.Row="2" Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
 
         <!-- The header that switches the content below. -->
-        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="4" BackgroundColor="{DynamicResource SurfaceAlt}" StrokeThickness="0">
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="4" BackgroundColor="{DynamicResource SurfaceAlt}" StrokeThickness="0">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                 <Button Text="Overview" Style="{StaticResource TabButton}" Command="{Binding ShowOverviewCommand}">
                     <Button.Triggers>
@@ -55,7 +59,7 @@
 
         <!-- The content host. It shows the overview, and the trigger puts the scan history in its place while
              IsHistoryShown is true. Each view is created once, so it keeps its state. -->
-        <ContentView Grid.Row="3">
+        <ContentView Grid.Row="4">
             <ContentView.Triggers>
                 <DataTrigger TargetType="ContentView" Binding="{Binding IsHistoryShown}" Value="True">
                     <Setter Property="Content">

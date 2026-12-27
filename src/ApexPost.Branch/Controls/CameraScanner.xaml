@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.CameraScanner"
+             x:DataType="controls:CameraScanner"
+             x:Name="Root">
+
+    <Border StrokeThickness="0" StrokeShape="{StaticResource CardShape}" BackgroundColor="Black">
+        <Grid>
+            <!-- The camera's picture. The code-behind puts the camera here once it may be used. -->
+            <ContentView x:Name="CameraHost" />
+
+            <!-- The overlay: everything around the frame is shaded, so the eye goes to where the label belongs. -->
+            <Grid RowDefinitions="56,*,64" ColumnDefinitions="24,*,24" InputTransparent="True" CascadeInputTransparent="True">
+                <BoxView Grid.ColumnSpan="3" Color="{StaticResource ScannerShade}" />
+                <BoxView Grid.Row="1" Color="{StaticResource ScannerShade}" />
+                <BoxView Grid.Row="1" Grid.Column="2" Color="{StaticResource ScannerShade}" />
+                <BoxView Grid.Row="2" Grid.ColumnSpan="3" Color="{StaticResource ScannerShade}" />
+                <Border Grid.Row="1" Grid.Column="1" Stroke="{StaticResource White}" StrokeThickness="3" BackgroundColor="Transparent">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding Outcome, Source={x:Reference Root}}" Value="{x:Static models:ScanOutcome.Accepted}">
+                            <Setter Property="Stroke" Value="{StaticResource ScanAccepted}" />
+                            <Setter Property="StrokeThickness" Value="8" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding Outcome, Source={x:Reference Root}}" Value="{x:Static models:ScanOutcome.Rejected}">
+                            <Setter Property="Stroke" Value="{StaticResource ScanRejected}" />
+                            <Setter Property="StrokeThickness" Value="8" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                </Border>
+                <Label Grid.Row="2" Grid.ColumnSpan="3"
+                       Text="{Binding Status, Source={x:Reference Root}}"
+                       TextColor="{StaticResource White}"
+                       FontFamily="OpenSansSemibold"
+                       HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center"
+                       MaxLines="2"
+                       LineBreakMode="TailTruncation"
+                       Padding="12,0" />
+            </Grid>
+
+            <Button Text="{x:Static res:Icons.TorchOff}"
+                    Style="{StaticResource IconButton}"
+                    Clicked="OnTorchClicked"
+                    HorizontalOptions="End"
+                    VerticalOptions="Start"
+                    Margin="0,4,8,0"
+                    SemanticProperties.Description="Torch">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsTorchOn, Source={x:Reference Root}}" Value="True">
+                        <Setter Property="Text" Value="{x:Static res:Icons.TorchOn}" />
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="TextColor" Value="{DynamicResource OnPrimary}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+    </Border>
+
+</ContentView>
