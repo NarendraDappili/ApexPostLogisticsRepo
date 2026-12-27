@@ -37,4 +37,11 @@
     <Color x:Key="BagNearlyFull">#B45309</Color>
     <Color x:Key="BagFull">#B91C1C</Color>
 
+    <!-- The state of a CSV row, also with white text. The converter finds them by the state's name. -->
+    <Color x:Key="ImportReady">#475569</Color>
+    <Color x:Key="ImportInvalid">#B45309</Color>
+    <Color x:Key="ImportSending">#1D4ED8</Color>
+    <Color x:Key="ImportCreated">#15803D</Color>
+    <Color x:Key="ImportRefused">#B91C1C</Color>
+
 </ResourceDictionary>

@@ -37,8 +37,8 @@ public static class Routes
         Routing.RegisterRoute(Intake, typeof(IntakePage));
         Routing.RegisterRoute(DispatchBag, typeof(DispatchBagPage));
         Routing.RegisterRoute(BagSummary, typeof(BagSummaryPage));
+        Routing.RegisterRoute(CsvImport, typeof(CsvImportPage));
         // These open a simple page until their use case is built.
-        Routing.RegisterRoute(CsvImport, typeof(PlaceholderPage));
         Routing.RegisterRoute(BranchFinder, typeof(PlaceholderPage));
         Routing.RegisterRoute(DayReport, typeof(PlaceholderPage));
     }

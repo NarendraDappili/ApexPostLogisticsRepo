@@ -48,6 +48,7 @@ public static class MauiProgram
         services.AddSingleton<ILocationService, LocationService>();
         services.AddSingleton<IIntakeStore, IntakeStore>();
         services.AddSingleton<IDispatchBagStore, DispatchBagStore>();
+        services.AddSingleton<ICsvFilePicker, CsvFilePicker>();
         services.AddSingleton(FileSaver.Default);
     }
 
@@ -67,6 +68,7 @@ public static class MauiProgram
         services.AddTransient<IntakePage>().AddTransient<IntakeViewModel>();
         services.AddTransient<DispatchBagPage>().AddTransient<DispatchBagViewModel>();
         services.AddTransient<BagSummaryPage>().AddTransient<BagSummaryViewModel>();
+        services.AddTransient<CsvImportPage>().AddTransient<CsvImportViewModel>();
         services.AddTransient<PlaceholderPage>();
     }
 }

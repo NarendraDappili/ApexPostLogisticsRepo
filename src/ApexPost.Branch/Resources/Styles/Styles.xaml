@@ -10,6 +10,7 @@
     <converters:ScanTypeToStatusConverter x:Key="ScanTypeToStatus" />
     <converters:IconToGlyphConverter x:Key="IconToGlyph" />
     <converters:BagCountToColorConverter x:Key="BagCountToColor" />
+    <converters:ImportStateToColorConverter x:Key="ImportStateToColor" />
     <converters:PhotoToImageConverter x:Key="PhotoToImage" />
     <converters:PositionToTextConverter x:Key="PositionToText" />
     <!-- These three come with the Community Toolkit. -->
@@ -104,6 +105,10 @@
 
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{DynamicResource Primary}" />
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="ProgressColor" Value="{DynamicResource Primary}" />
     </Style>
 
     <Style TargetType="Switch">

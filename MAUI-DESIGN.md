@@ -29,7 +29,7 @@ src/ApexPost.Branch/
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar, CameraScanner,
                            AccessNotice, ShipmentLabel, BarcodeView, IntakeCard, BagCounter
   Converters/              status to colour, status to text, scan type to status, icon to glyph, photo to image,
-                           position to text, bag count to colour
+                           position to text, bag count to colour, CSV row state to colour
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
@@ -39,7 +39,8 @@ src/ApexPost.Branch/
   Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
   Services/                IShipmentDataService, its live and its sample version, the API address, error mapping, and
                            what the app needs of the device: permissions, vibration, photos, location, and the
-                           intakes kept on it; the open dispatch bag and its limit
+                           intakes kept on it; the open dispatch bag and its limit;
+                           choosing a CSV file and reading it
   Themes/                  LightTheme, DarkTheme, and AppThemes, which switches between them
   ViewModels/              one per screen, with ViewModelBase and UserMessages
   Views/                   the pages, and the views that are shown inside them
@@ -109,6 +110,7 @@ The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configur
 | `PhotoToImage` | the name of a photo file → its picture, or a placeholder when there is none | the intake form and card |
 | `PositionToText` | a position → `18.5204° N, 73.8567° E` | the intake card |
 | `BagCountToColor` | the count of a dispatch bag and its limit → blue, amber from 80 % and red when it is full | the bag's counter |
+| `ImportStateToColor` | the state of a CSV row → its colour | the badges of the import page |
 | `HasText` (the Toolkit's `IsStringNotNullOrWhiteSpaceConverter`) | a text → whether there is one | showing a message only when there is one |
 | `Not` (the Toolkit's `InvertedBoolConverter`) | true → false | content that is hidden while something else shows, and marking a field that is not valid |
 | `Exists` (the Toolkit's `IsNotNullConverter`) | a value → whether there is one | the accuracy, which not every device reports |
@@ -178,6 +180,16 @@ The API has no endpoint for an intake, so its record and photo stay on the devic
 - **One open bag.** [`DispatchBagStore`](src/ApexPost.Branch/Services/DispatchBagStore.cs) keeps it while the app runs, so leaving the page or signing out does not lose it. It is not written to the device: closing the app does.
 - **Closing.** After a confirmation, the whole `DispatchBag` object goes to `bag-summary`, and a new, empty bag is open.
 
+### Importing shipments from a CSV file
+
+- **Choosing.** `FilePicker` offers CSV files only: by the ending `.csv` on Windows, by type on Android. It needs no permission, because the app may read only the file that is chosen. It works the same on both platforms.
+- **The file.** The first line names the columns `trackingNumber,recipientName,recipientPhone,recipientAddress,city,weightKg`, in any order. A value with a comma stands in quotation marks. A file has up to 200 rows, because each row is a call of its own.
+- **Checking.** [`ShipmentCsv`](src/ApexPost.Branch/Services/ShipmentCsv.cs) finds missing values, a wrong number of values, a tracking number in the wrong form or twice in the file, and a weight that is no number or not from 0.1 to 70 kg. The preview shows these rows in a group of their own, with the line and the reason. The other rules, such as the phone number's, stay with the API.
+- **Sending.** The valid rows go to the API one after another, and each one shows its result: Created, or the API's 400 or 409 in words. A switch decides whether the import goes on after a refused row or stops there.
+- **Cancel** stops between two rows. A call that is already on its way is finished, because otherwise nobody would know whether its shipment was created. The rows that are left can be imported afterwards.
+- **When the server cannot be reached,** the import stops and keeps the rows that are left. If the server had created the last row but its answer was lost, that row gets a 409 the next time and not a second shipment.
+- **The sample file** [`samples/shipments.csv`](samples/shipments.csv) has 15 rows: 6 that are not valid, each for another reason, and 9 that are sent. Of those, the API creates 7, refuses one phone number with a 400, and refuses `APX-24000001` with a 409, because the sample shipments contain it. A second import of the same file gets a 409 for the 7 as well.
+
 ## 4. Layout per screen
 
 | Screen | Main layout | Why |
@@ -197,6 +209,7 @@ The API has no endpoint for an intake, so its record and photo stay on the devic
 | Label | `ScrollView` with one `Border` as the paper | the label keeps its size and shape, whatever the window |
 | Dispatch bag | `Grid` (`Auto,Auto,*,Auto`) with a grouped `CollectionView` | the counter and the buttons stay in place, and only the list scrolls. Parcels are grouped by city; an `EmptyView` says what to do first |
 | Bag summary | `Grid` (`Auto,*,Auto`) with a grouped `CollectionView` | the totals stay above the list |
+| Import shipments | `Grid` (`Auto,Auto,*,Auto`) with a grouped `CollectionView` | the file, the progress and the buttons stay in place while the rows scroll. An `EmptyView` names the columns the file needs |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | an icon, the label with its value or options, and Sign out on the right |
 
@@ -290,6 +303,7 @@ No page or ViewModel changes with it. This is how the app moved from the sample 
 | [`SignInPage`](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | the keyboard's Next key moves the focus to the password |
 | [`ShipmentsPage`](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs) | closes a phone's keyboard after a search; the search itself is the ViewModel's `SearchCommand` |
 | [`EditShipmentPage`](src/ApexPost.Branch/Views/EditShipmentPage.xaml.cs) | ignores Android's Back button while `IsBusy`, as the arrow in the title bar does |
+| [`CsvImportPage`](src/ApexPost.Branch/Views/CsvImportPage.xaml.cs) | the same, while rows are being sent |
 
 The reusable controls under `Controls` are not screens. Their code-behind declares their bindable properties, and `FormField` also scrolls a focused field into view above the keyboard.
 
@@ -323,6 +337,8 @@ flowchart TD
         Bag -- "scanner?purpose=bag" --> Scanner
         Scanner -- "done: .. + ScannedValue (a list)" --> Bag
         Bag -- "closed: ../bag-summary + DispatchBag object" --> Summary["Bag summary"]
+        Dashboard -- "csv-import" --> Import["Import shipments"]
+        Import -- "//shipments?status=all" --> Shipments
         Bar["Bottom bar: Scan"] -- "scanner?purpose=find" --> Scanner
         Scanner -- "found: ../shipment-details?…" --> Details
         Scanner -- "unknown: .., then //newshipment?trackingNumber=…" --> NewShipment
@@ -344,6 +360,7 @@ flowchart TD
 | Receive at counter | | | pushed on the details or the dashboard | |
 | Dispatch bag | | | pushed on the dashboard | |
 | Bag summary | | | in place of the dispatch bag, so Back goes to the dashboard | |
+| Import shipments | | | pushed on the dashboard | |
 
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
@@ -355,7 +372,7 @@ flowchart TD
 - **Content switching.** The two buttons at the top of the details page swap a `ContentView` inside the page: a `DataTrigger` on the content host in XAML follows the ViewModel's `IsHistoryShown`, so the page subscribes to no event. Nothing is pushed, and both views are created only once.
 - **Bottom bar.** `FloatingBottomBar` is the app's own control and not a Shell `TabBar`. It highlights the active page, and the command of the active item cannot run. Scan is an action and not a page of the bar, so it is never highlighted.
 - **ViewModels do not know the Shell.** They use [`INavigationService`](src/ApexPost.Branch/Navigation/INavigationService.cs). Before it goes back, it checks that the page is still on top: the user may have opened another one from the menu while a save was running.
-- **Back is blocked while an edit is being saved.** Otherwise the user could leave, and not learn that the save failed.
+- **Back is blocked while an edit is being saved.** Otherwise the user could leave, and not learn that the save failed. The same holds while a CSV import runs; there, Cancel ends it first.
 
 ## 8. Screens and API endpoints
 
@@ -376,6 +393,7 @@ flowchart TD
 | Receive at counter | `GET /api/v2/shipments/{trackingNumber}` | only to check the number; the intake itself stays on the device |
 | Dispatch bag, each scan | `GET /api/v2/shipments/{trackingNumber}` | a 404 rejects the number; the answer gives the city and the weight |
 | Bag summary | none | everything it shows is in the `DispatchBag` object |
+| Import shipments | `POST /api/v2/shipments` | one call per valid row; a 400 or 409 is shown at its row |
 | Settings | none | shows the user, the API address, the theme, the location accuracy and the bag limit |
 
 ## 9. Errors: what the user sees
@@ -413,6 +431,7 @@ flowchart TD
 | "Today's shipments" on the dashboard | a shipment has no created date, and there is no filter by date | the first card counts the `Created` shipments, which are awaiting pickup, and opens that list. This is the closest the API can give; a real "today" needs a created date and a date filter in the API |
 | A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
 | Record that a parcel was received at the counter | no endpoint for an intake, a photo or a place | the record and the photo stay on the device that received the parcel; another device does not show them |
+| Create many shipments at once | no endpoint for more than one shipment | one call per row, so a file is not saved as a whole: some rows can be created and others refused |
 | Send a dispatch bag to the back end | no endpoint for a bag | the bag and its summary exist only in the app that filled it, and closing it changes no shipment |
 | Choose a branch for a shipment | a shipment has no branch, and there is no list of branches | the form has a Branch picker with the cities that have a branch, kept in one place in the app ([`BranchCities`](src/ApexPost.Branch/Models/BranchCities.cs)). Picking one only fills in City, where any other city can still be typed, and the API checks the city as before (`26-create-branch-picker`) |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
