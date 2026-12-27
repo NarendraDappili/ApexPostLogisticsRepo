@@ -20,6 +20,9 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
             .UseBarcodeReader()
+#if ANDROID
+            .ConfigureMauiHandlers(handlers => handlers.AddHandler<DatePicker, BranchDatePickerHandler>())
+#endif
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -48,6 +51,7 @@ public static class MauiProgram
         services.AddSingleton<ILocationService, LocationService>();
         services.AddSingleton<IIntakeStore, IntakeStore>();
         services.AddSingleton<IDispatchBagStore, DispatchBagStore>();
+        services.AddSingleton<IBranchDirectory, BranchDirectory>();
         services.AddSingleton<ICsvFilePicker, CsvFilePicker>();
         services.AddSingleton(FileSaver.Default);
     }
@@ -69,6 +73,7 @@ public static class MauiProgram
         services.AddTransient<DispatchBagPage>().AddTransient<DispatchBagViewModel>();
         services.AddTransient<BagSummaryPage>().AddTransient<BagSummaryViewModel>();
         services.AddTransient<CsvImportPage>().AddTransient<CsvImportViewModel>();
-        services.AddTransient<PlaceholderPage>();
+        services.AddTransient<BranchFinderPage>().AddTransient<BranchFinderViewModel>();
+        services.AddTransient<DayReportPage>().AddTransient<DayReportViewModel>();
     }
 }

@@ -13,6 +13,7 @@ public static class Icons
     public const string AllShipments = "\ue1a1";
     public const string Back = "\ue5c4";
     public const string Bag = "\ue54c";
+    public const string Branch = "\ue8d1";
     public const string Close = "\ue5cd";
     public const string Dashboard = "\ue871";
     public const string Delete = "\ue872";
@@ -30,6 +31,7 @@ public static class Icons
     public const string Previous = "\ue5cb";
     public const string Receive = "\ue168";
     public const string Refresh = "\ue5d5";
+    public const string Report = "\ue85c";
     public const string Scan = "\uf206";
     public const string Search = "\ue8b6";
     public const string Server = "\ue875";

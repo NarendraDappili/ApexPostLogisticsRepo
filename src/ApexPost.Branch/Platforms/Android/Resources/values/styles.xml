@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The calendar of a DatePicker, used by BranchDatePickerHandler. It is a dialog of Android itself, so the parents are
+         too: the Material Components ones leave its window white in the dark theme. The accents are Primary of the app's two themes. -->
+    <style name="CalendarLight" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#1E3A8A</item>
+    </style>
+    <style name="CalendarDark" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFB703</item>
+    </style>
+</resources>

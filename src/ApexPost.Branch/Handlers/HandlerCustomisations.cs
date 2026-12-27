@@ -22,10 +22,10 @@ internal static partial class HandlerCustomisations
     /// <summary>No native frame or underline: the app's FormField draws the same border on both platforms.</summary>
     static partial void CustomiseEntry();
 
-    /// <summary>The same for the Picker, so it lines up with the entries of a form.</summary>
     /// <summary>The same as for an Entry: only the FormField draws a border.</summary>
     static partial void CustomiseEditor();
 
+    /// <summary>The same for the Picker, so it lines up with the entries of a form.</summary>
     static partial void CustomisePicker();
 
     /// <summary>Android: no shadow and no all-capitals text. Windows: the keyboard focus ring in the brand colour.</summary>
@@ -38,6 +38,6 @@ internal static partial class HandlerCustomisations
     static partial void CustomiseRadioButton();
 
     /// <summary>A colour of the theme in use, for native parts that no {DynamicResource} reaches.</summary>
-    private static Color ThemeColor(string key) =>
+    internal static Color ThemeColor(string key) =>
         Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color ? color : Colors.Gray;
 }

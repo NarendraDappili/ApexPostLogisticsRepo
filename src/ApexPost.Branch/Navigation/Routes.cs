@@ -38,9 +38,8 @@ public static class Routes
         Routing.RegisterRoute(DispatchBag, typeof(DispatchBagPage));
         Routing.RegisterRoute(BagSummary, typeof(BagSummaryPage));
         Routing.RegisterRoute(CsvImport, typeof(CsvImportPage));
-        // These open a simple page until their use case is built.
-        Routing.RegisterRoute(BranchFinder, typeof(PlaceholderPage));
-        Routing.RegisterRoute(DayReport, typeof(PlaceholderPage));
+        Routing.RegisterRoute(BranchFinder, typeof(BranchFinderPage));
+        Routing.RegisterRoute(DayReport, typeof(DayReportPage));
     }
 
     /// <summary>The absolute form, such as "//shipments": it switches to that flyout item from anywhere in the app.</summary>

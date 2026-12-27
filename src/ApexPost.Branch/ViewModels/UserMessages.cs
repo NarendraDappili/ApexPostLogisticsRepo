@@ -58,6 +58,23 @@ public static class UserMessages
         _ => null,
     };
 
+    /// <summary>Why the branch finder may not read the location, or null. Its list then stays in alphabetical order.</summary>
+    public static string? ForFinder(AccessState state) => state switch
+    {
+        AccessState.Denied => "The app needs the location to show which branch is nearest. Allow it, or look for a branch in the list.",
+        AccessState.DeniedPermanently => "The location is turned off for this app. Turn it on in the settings, or look for a branch in the list.",
+        _ => null,
+    };
+
+    /// <summary>Why the branch finder got no position, or null.</summary>
+    public static string? ForFinder(LocationProblem problem) => problem switch
+    {
+        LocationProblem.TurnedOff => "Location is turned off on this device. Turn it on and try again, or look for a branch in the list.",
+        LocationProblem.TimedOut => "Your position was not found in time. Try again near a window, or look for a branch in the list.",
+        LocationProblem.NotAvailable => "This device cannot tell its location. Look for a branch in the list.",
+        _ => null,
+    };
+
     /// <summary>The text of the button that can change a refusal, or null when nothing can.</summary>
     public static string? ActionFor(AccessState state) => state switch
     {

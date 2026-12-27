@@ -154,6 +154,24 @@
                     </Border>
                     <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
                         <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding FindBranchCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Branch}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Find a branch" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DayReportCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Report}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Day report" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SettingsCommand}" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12">

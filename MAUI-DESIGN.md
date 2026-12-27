@@ -29,18 +29,18 @@ src/ApexPost.Branch/
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar, CameraScanner,
                            AccessNotice, ShipmentLabel, BarcodeView, IntakeCard, BagCounter
   Converters/              status to colour, status to text, scan type to status, icon to glyph, photo to image,
-                           position to text, bag count to colour, CSV row state to colour
+                           position to text, bag count to colour, CSV row state to colour, metres to a distance
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
   Navigation/              every route and parameter name, and the navigation service the ViewModels use
   Platforms/Android/       entry point, manifest, network security configuration, handler code and photo code for Android
   Platforms/Windows/       entry point, manifest, handler code and photo code for WinUI
-  Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
+  Resources/               app icon, splash screen, images, fonts, Raw/branches.json, Styles/Colors.xaml, Styles/Styles.xaml
   Services/                IShipmentDataService, its live and its sample version, the API address, error mapping, and
                            what the app needs of the device: permissions, vibration, photos, location, and the
                            intakes kept on it; the open dispatch bag and its limit;
-                           choosing a CSV file and reading it
+                           choosing a CSV file and reading it; the list of branches; writing the day report
   Themes/                  LightTheme, DarkTheme, and AppThemes, which switches between them
   ViewModels/              one per screen, with ViewModelBase and UserMessages
   Views/                   the pages, and the views that are shown inside them
@@ -108,9 +108,10 @@ The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configur
 | `ScanTypeToStatus` | a scan type → the status it leads to | the badges in the scan history |
 | `IconToGlyph` | a menu item's icon → its character in the icon font | the flyout |
 | `PhotoToImage` | the name of a photo file → its picture, or a placeholder when there is none | the intake form and card |
-| `PositionToText` | a position → `18.5204° N, 73.8567° E` | the intake card |
+| `PositionToText` | a position → `18.5204° N, 73.8567° E` | the intake card, the branch finder and the day report |
 | `BagCountToColor` | the count of a dispatch bag and its limit → blue, amber from 80 % and red when it is full | the bag's counter |
 | `ImportStateToColor` | the state of a CSV row → its colour | the badges of the import page |
+| `DistanceToText` | metres → `850 m`, `2.4 km` or `1,175 km` | the branch finder |
 | `HasText` (the Toolkit's `IsStringNotNullOrWhiteSpaceConverter`) | a text → whether there is one | showing a message only when there is one |
 | `Not` (the Toolkit's `InvertedBoolConverter`) | true → false | content that is hidden while something else shows, and marking a field that is not valid |
 | `Exists` (the Toolkit's `IsNotNullConverter`) | a value → whether there is one | the accuracy, which not every device reports |
@@ -190,6 +191,20 @@ The API has no endpoint for an intake, so its record and photo stay on the devic
 - **When the server cannot be reached,** the import stops and keeps the rows that are left. If the server had created the last row but its answer was lost, that row gets a 409 the next time and not a second shipment.
 - **The sample file** [`samples/shipments.csv`](samples/shipments.csv) has 15 rows: 6 that are not valid, each for another reason, and 9 that are sent. Of those, the API creates 7, refuses one phone number with a 400, and refuses `APX-24000001` with a 409, because the sample shipments contain it. A second import of the same file gets a 409 for the 7 as well.
 
+### Finding a branch
+
+- **The branches** are in [`branches.json`](src/ApexPost.Branch/Resources/Raw/branches.json): 10 fictional branches with their city, address, phone, opening hours, latitude and longitude. The file comes with the app, because the API has no list of branches.
+- **Useful at once.** The list shows in alphabetical order while the location is being found. Then it is sorted by `Location.CalculateDistance`, a straight line, and the nearest branch is selected. Tapping a branch shows its details below the list.
+- **The location** is asked for when the page opens, with the same accuracy setting and the same 15 seconds as at the counter. It is not stored.
+- **Without a location,** the list stays in alphabetical order. A message says whether it was refused, refused for good, turned off or not found, with **Allow**, **Open settings** or **Try again**. This is the same on Windows.
+
+### The day report
+
+- It counts the intakes of one day on this device: how many there are, how many of each condition, and how many have a photo and a location. Below that is a list of the parcels.
+- The day is that of the device's clock, although the intakes are stored in UTC. Today is shown first, and an earlier day can be chosen.
+- [`DayReportCsv`](src/ApexPost.Branch/Services/DayReportCsv.cs) writes the time, tracking number, condition, latitude, longitude, accuracy and photo (yes or no). The file starts with the mark by which Excel recognises UTF-8. The Toolkit's `FileSaver` lets the user choose the place, on both platforms.
+- The notes are not in the file. They are free text, and a spreadsheet would run a text that starts with `=` as a formula.
+
 ## 4. Layout per screen
 
 | Screen | Main layout | Why |
@@ -210,6 +225,8 @@ The API has no endpoint for an intake, so its record and photo stay on the devic
 | Dispatch bag | `Grid` (`Auto,Auto,*,Auto`) with a grouped `CollectionView` | the counter and the buttons stay in place, and only the list scrolls. Parcels are grouped by city; an `EmptyView` says what to do first |
 | Bag summary | `Grid` (`Auto,*,Auto`) with a grouped `CollectionView` | the totals stay above the list |
 | Import shipments | `Grid` (`Auto,Auto,*,Auto`) with a grouped `CollectionView` | the file, the progress and the buttons stay in place while the rows scroll. An `EmptyView` names the columns the file needs |
+| Find a branch | `Grid` (`Auto,Auto,*,Auto`) with a `CollectionView` | the position stays above the list and the details of the selected branch below it |
+| Day report | `Grid` (`Auto,*,Auto`) with a `CollectionView`; the counts in a `FlexLayout` | the four counts stand two by two on a phone and in one row on a desktop |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
 | Settings | `ScrollView` with a `Grid` per row | an icon, the label with its value or options, and Sign out on the right |
 
@@ -229,6 +246,8 @@ All are registered once at start-up in [`HandlerCustomisations`](src/ApexPost.Br
 | `Border` | — | the line is moved onto whole pixels | MAUI shifts the drawn line by half its width, and WinUI then blurs it over two pixels |
 
 They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapping` where MAUI's own step must be replaced (the picker's title). The radio button's code is appended to the mapping of its text colour. That colour is a `DynamicResource`, so the code runs again when the theme changes.
+
+The calendar of a `DatePicker` on Android needs a handler of its own, [`BranchDatePickerHandler`](src/ApexPost.Branch/Platforms/Android/BranchDatePickerHandler.cs), because the dialog is made only when it opens, after every mapping. The handler gives it a light or a dark dialog theme in the app's colours, and colours its buttons, which do not follow that theme. Without it, the calendar has white text on amber, which cannot be read, and it mixes both themes when the app is dark and the device is light.
 
 **Platform styling.** The app follows Material on Android and Fluent on Windows:
 
@@ -339,6 +358,8 @@ flowchart TD
         Bag -- "closed: ../bag-summary + DispatchBag object" --> Summary["Bag summary"]
         Dashboard -- "csv-import" --> Import["Import shipments"]
         Import -- "//shipments?status=all" --> Shipments
+        Dashboard -- "branch-finder" --> Finder["Find a branch"]
+        Dashboard -- "day-report" --> Report["Day report"]
         Bar["Bottom bar: Scan"] -- "scanner?purpose=find" --> Scanner
         Scanner -- "found: ../shipment-details?…" --> Details
         Scanner -- "unknown: .., then //newshipment?trackingNumber=…" --> NewShipment
@@ -361,10 +382,12 @@ flowchart TD
 | Dispatch bag | | | pushed on the dashboard | |
 | Bag summary | | | in place of the dispatch bag, so Back goes to the dashboard | |
 | Import shipments | | | pushed on the dashboard | |
+| Find a branch | | | pushed on the dashboard | |
+| Day report | | | pushed on the dashboard | |
 
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
-- **Routes.** [`Routes.cs`](src/ApexPost.Branch/Navigation/Routes.cs) holds every name and registers the pages that open on top of another one. The routes of the use cases that are not built yet open a placeholder page.
+- **Routes.** [`Routes.cs`](src/ApexPost.Branch/Navigation/Routes.cs) holds every name and registers the pages that open on top of another one.
 - **Parameters.** A ViewModel receives them through `IQueryAttributable`. The details page gets only the tracking number and reads the shipment itself, so it opens the same way from the list, the scanner and the form. The edit form gets the whole `Shipment` object through `ShellNavigationQueryParameters`, because the details page read it a moment before. The bag summary gets the whole `DispatchBag` in the same way: the back end has no copy it could be read from.
 - **Parameters are used once.** On going back, Shell applies a URI's parameters again. The list therefore clears its `status` after reading it; otherwise Back from the details would undo a filter the user has changed since. `ShellNavigationQueryParameters` are not applied again.
 - **Results.** The scanner returns what it read with `GoToAsync("..", parameters)`, or replaces itself with `../shipment-details` when it was opened to find a shipment. For a bag it returns the list of the numbers it added; the parcels themselves are in the bag already, so Android's Back button loses nothing.
@@ -394,6 +417,8 @@ flowchart TD
 | Dispatch bag, each scan | `GET /api/v2/shipments/{trackingNumber}` | a 404 rejects the number; the answer gives the city and the weight |
 | Bag summary | none | everything it shows is in the `DispatchBag` object |
 | Import shipments | `POST /api/v2/shipments` | one call per valid row; a 400 or 409 is shown at its row |
+| Find a branch | none | the branches come with the app |
+| Day report | none | the intakes are on the device |
 | Settings | none | shows the user, the API address, the theme, the location accuracy and the bag limit |
 
 ## 9. Errors: what the user sees
@@ -432,6 +457,8 @@ flowchart TD
 | A summary for the dashboard | no such endpoint | four list calls with `pageSize=1`, sent together |
 | Record that a parcel was received at the counter | no endpoint for an intake, a photo or a place | the record and the photo stay on the device that received the parcel; another device does not show them |
 | Create many shipments at once | no endpoint for more than one shipment | one call per row, so a file is not saved as a whole: some rows can be created and others refused |
+| Find the nearest branch | no list of branches with their places | the app has its own list; a new branch needs a new version of the app |
+| Report on the parcels a branch received | no endpoint for intakes | the report covers this device only; a branch with two devices has two reports |
 | Send a dispatch bag to the back end | no endpoint for a bag | the bag and its summary exist only in the app that filled it, and closing it changes no shipment |
 | Choose a branch for a shipment | a shipment has no branch, and there is no list of branches | the form has a Branch picker with the cities that have a branch, kept in one place in the app ([`BranchCities`](src/ApexPost.Branch/Models/BranchCities.cs)). Picking one only fills in City, where any other city can still be typed, and the API checks the city as before (`26-create-branch-picker`) |
 | Search by name or part of a number | filters for status and city only | a full tracking number opens its shipment; other text filters by city |
