@@ -26,11 +26,7 @@
         </Style>
     </ContentView.Resources>
 
-    <Border BackgroundColor="{DynamicResource Surface}"
-            Stroke="{DynamicResource Outline}"
-            StrokeThickness="1"
-            StrokeShape="RoundRectangle 26"
-            Padding="6">
+    <Border Style="{StaticResource FloatingBar}">
         <Border.Shadow>
             <Shadow Brush="Black" Opacity="0.25" Radius="16" Offset="0,4" />
         </Border.Shadow>

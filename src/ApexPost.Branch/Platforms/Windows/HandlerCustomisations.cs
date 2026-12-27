@@ -65,6 +65,30 @@ internal static partial class HandlerCustomisations
             line.RegisterPropertyChangedCallback(WinUIElement.RenderTransformProperty, (_, _) => MoveGeometry(line));
         });
 
+    // RadioButton -> RadioButtonHandler -> WinUI RadioButton. Its template takes the circle's colour from these resources
+    // and is not drawn again when they are replaced, so all of them share one brush of which only the colour changes. The
+    // mapping of the text colour runs again on each change of the theme, because that colour is a DynamicResource.
+    static partial void CustomiseRadioButton() =>
+        RadioButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.TextColor), (handler, _) =>
+        {
+            _radioCircleBrush ??= new WinUIBrush();
+            _radioCircleBrush.Color = ThemeColor("Primary").ToWindowsColor();
+            // Not looked up first: a lookup also finds WinUI's own brushes, which every other control uses too.
+            foreach (var key in RadioCircle) handler.PlatformView.Resources[key] = _radioCircleBrush;
+        });
+
+    private static WinUIBrush? _radioCircleBrush;
+
+    private static readonly string[] RadioCircle =
+    [
+        "RadioButtonOuterEllipseCheckedFill",
+        "RadioButtonOuterEllipseCheckedFillPointerOver",
+        "RadioButtonOuterEllipseCheckedFillPressed",
+        "RadioButtonOuterEllipseCheckedStroke",
+        "RadioButtonOuterEllipseCheckedStrokePointerOver",
+        "RadioButtonOuterEllipseCheckedStrokePressed",
+    ];
+
     private static void MoveGeometry(WinUIPath line)
     {
         // A border without a line is not moved, and its filled shape must be left alone.

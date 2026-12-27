@@ -28,9 +28,9 @@
                             <Setter Property="Stroke" Value="{DynamicResource Primary}" />
                             <Setter Property="StrokeThickness" Value="2" />
                         </DataTrigger>
-                        <!-- Last, so a refused field stays red while it is being corrected. -->
+                        <!-- Last, so a refused or incomplete field stays red while it is being corrected. -->
                         <DataTrigger TargetType="Border"
-                                     Binding="{Binding Error, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}"
+                                     Binding="{Binding Message, Source={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}"
                                      Value="True">
                             <Setter Property="Stroke" Value="{DynamicResource Danger}" />
                             <Setter Property="StrokeThickness" Value="2" />
@@ -39,8 +39,8 @@
                     <ContentPresenter />
                 </Border>
 
-                <Label Text="{TemplateBinding Error}"
-                       IsVisible="{TemplateBinding Error, Converter={StaticResource HasText}}"
+                <Label Text="{TemplateBinding Message}"
+                       IsVisible="{TemplateBinding Message, Converter={StaticResource HasText}}"
                        Style="{StaticResource ErrorText}" />
             </VerticalStackLayout>
         </ControlTemplate>

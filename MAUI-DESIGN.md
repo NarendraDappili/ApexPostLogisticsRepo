@@ -25,8 +25,9 @@ src/ApexPost.Branch/
   MauiProgram.cs           builds the app: fonts, services, pages with their ViewModels, routes, handler customisations
   App.xaml(.cs)            resources, theme, sign-in page or Shell
   AppShell.xaml(.cs)       the flyout with its four routes
+  Behaviors/               TrackingNumberBehavior, NumericRangeBehavior, and what they share
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar
-  Converters/              status to colour, status to text, scan type to status, has text, not, icon to glyph
+  Converters/              status to colour, status to text, scan type to status, icon to glyph
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
@@ -85,22 +86,43 @@ The project sets `<MauiXamlInflator>XamlC</MauiXamlInflator>` for every configur
 
 | File | Holds | Referenced with |
 |---|---|---|
-| [`Colors.xaml`](src/ApexPost.Branch/Resources/Styles/Colors.xaml) | the brand colours, which are the same in both themes | `StaticResource` |
+| [`Colors.xaml`](src/ApexPost.Branch/Resources/Styles/Colors.xaml) | the brand and status colours, which are the same in both themes | `StaticResource` |
 | [`LightTheme.xaml`](src/ApexPost.Branch/Themes/LightTheme.xaml), [`DarkTheme.xaml`](src/ApexPost.Branch/Themes/DarkTheme.xaml) | the same keys with different values: `PageBackground`, `Surface`, `TextPrimary`, `Primary`, `Danger` and others | `DynamicResource` |
-| [`Styles.xaml`](src/ApexPost.Branch/Resources/Styles/Styles.xaml) | converters, sizes per platform, all styles | `StaticResource` |
+| [`Styles.xaml`](src/ApexPost.Branch/Resources/Styles/Styles.xaml) | converters, spacing, sizes per platform, all styles | `StaticResource` |
 
-`App.xaml` merges them, so every page can use them.
+`App.xaml` merges them, so every page can use them. Of the two themes, only the one in use stays merged once the app has started.
+
+**`StaticResource` or `DynamicResource`.** What never changes while the app runs, such as spacing, sizes, corners and styles, is looked up once with `StaticResource`. Every themed colour is a `DynamicResource`, which is looked up again when the theme changes.
+
+### Converters
+
+| Converter | From → to | Used for |
+|---|---|---|
+| `StatusToColor`, `StatusToText` | a status → its colour, its name in words | badges, the status picker and filter |
+| `ScanTypeToStatus` | a scan type → the status it leads to | the badges in the scan history |
+| `IconToGlyph` | a menu item's icon → its character in the icon font | the flyout |
+| `HasText` (the Toolkit's `IsStringNotNullOrWhiteSpaceConverter`) | a text → whether there is one | showing a message only when there is one |
+| `Not` (the Toolkit's `InvertedBoolConverter`) | true → false | content that is hidden while something else shows, and marking a field that is not valid |
+
+The last two replace converters of the app's own, which did the same.
 
 ### Styles
 
-- **Implicit** (no key): every `Label`, `Button`, `Entry`, `Picker`, `Switch`, `ActivityIndicator` and `ContentPage` has the app's look without asking for it.
-- **Explicit** (with a key): `Title`, `Subtitle`, `Caption`, `ErrorText`, `Card`, `SecondaryButton`, `DangerButton`, `IconButton`, `TabButton`.
+- **Implicit** (no key): every `Label`, `Button`, `Entry`, `Picker`, `RadioButton`, `Switch`, `ActivityIndicator` and `ContentPage` has the app's look without asking for it.
+- **Explicit** (with a key): `Title`, `Subtitle`, `Caption`, `ErrorText`, `Card`, `FloatingBar`, `OptionGroup`, `SecondaryButton`, `DangerButton`, `IconButton`, `TabButton`.
 - **`BasedOn`**: for example `BaseButton` → `SecondaryButton` → `IconButton`. Each style sets only what differs. A style cannot be based on an implicit style by its type in .NET MAUI, so labels and buttons have a named base style that both kinds build on.
 - **Visual states**: `BaseButton` defines `PointerOver`, `Pressed` and `Disabled`, so a command that cannot run is visibly disabled.
 
 ### Themes
 
-The app starts in the theme chosen in Settings at an earlier start, or in the device's theme until one is chosen. The switch in Settings calls [`AppThemes.Choose`](src/ApexPost.Branch/Themes/AppThemes.cs), which replaces the theme dictionary and stores the word `Light` or `Dark` in the app's .NET MAUI `Preferences` on the device. Every themed colour is a `DynamicResource`, so the open pages repaint at once, without a restart. It also sets `UserAppTheme`, which the parts drawn by the platform (a picker's list, the keyboard) follow.
+Settings offers **System**, **Light** and **Dark**; until the user chooses, it is System. [`AppThemes`](src/ApexPost.Branch/Themes/AppThemes.cs) does three things:
+- It replaces the theme dictionary. Every themed colour is a `DynamicResource`, so the open pages repaint at once, without a restart.
+- It sets `UserAppTheme`, which `AppThemeBinding` and the parts drawn by the platform (a picker's list, the keyboard) follow. For System this is `Unspecified`, so `RequestedThemeChanged` reports each change of the device's theme, and the app changes with it while it is open.
+- It stores the word `System`, `Light` or `Dark` in the app's .NET MAUI `Preferences` on the device, for the next start.
+
+`SettingsViewModel` does this through `IThemeService`, so it knows no `Application`.
+
+`AppThemeBinding` suits a value that only one style needs: the line around the bottom bar, which is brighter in the dark theme because a shadow hardly shows there. A colour used in many places belongs in the theme dictionaries.
 
 ### Markup extensions
 
@@ -112,6 +134,7 @@ The app starts in the theme chosen in Settings at an earlier start, or in the de
 | `Binding` with `StringFormat` | `{Binding ExpiresAtUtc.LocalDateTime, StringFormat='Signed in until {0:HH:mm}'}` |
 | `RelativeSource`, `x:Reference`, `TemplateBinding` | a filter chip or bottom-bar item reaching the command of its page or control; the parts of `FormField` reaching its own properties |
 | `x:Static` | `Route="{x:Static nav:Routes.Shipments}"`, so route names and icons are written once |
+| `AppThemeBinding` | `{AppThemeBinding Light={StaticResource FloatingLineOnLight}, Dark={StaticResource FloatingLineOnDark}}` |
 | `OnPlatform` | `HeightRequest="{OnPlatform Android=52, WinUI=44}"` |
 | `OnIdiom` | `FlyoutWidth="{OnIdiom Phone=290, Desktop=250, Default=270}"` |
 | **`ext:StatusColor`**, the app's own | `Accent="{ext:StatusColor Delivered}"` on the dashboard's cards |
@@ -133,7 +156,7 @@ The app starts in the theme chosen in Settings at an earlier start, or in the de
 | Scan history (inside details) | `CollectionView` with a `Grid` per scan | any number of scans, each with its badge, place and time |
 | New and edit shipment | `ScrollView` with a `VerticalStackLayout`; the fields in a `Grid` | two columns on a phone, where only the branch and the city share a row; three from 800 units wide |
 | Button rows | `HorizontalStackLayout` | a few controls side by side with equal gaps |
-| Settings | `ScrollView` with a `Grid` per row | the label on the left, the value or switch on the right |
+| Settings | `ScrollView` with a `Grid` per row | an icon, the label with its value or options, and Sign out on the right |
 
 **Phone and desktop.** From 1000 units wide, the flyout stays open beside the page. Below that, it opens from the menu button. The Windows screenshots `03-dashboard` and `17-narrow-dashboard` show both. A phone in landscape is wide enough for the form's three columns (Android, `23-landscape-new-shipment`).
 
@@ -146,9 +169,10 @@ All are registered once at start-up in [`HandlerCustomisations`](src/ApexPost.Br
 | `Entry` | no underline (the background of the `EditText`) | no frame or background, in any state of the `TextBox` | the app's `FormField` draws one border, the same on both platforms, which turns red on an error |
 | `Picker` | no underline | no frame; the title is a placeholder and not a header above the box | it lines up with the entries of the form |
 | `Button` | no shadow, no capitals | a 3-pixel amber ring on keyboard focus | flat buttons on Android; on a desktop, the Tab key must show where it is |
+| `RadioButton` | the circle in the theme's `Primary` colour | the same | MAUI offers only the colour of the text, so the circle kept the platform's own accent colour |
 | `Border` | — | the line is moved onto whole pixels | MAUI shifts the drawn line by half its width, and WinUI then blurs it over two pixels |
 
-They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapping` where MAUI's own step must be replaced (the picker's title).
+They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapping` where MAUI's own step must be replaced (the picker's title). The radio button's code is appended to the mapping of its text colour. That colour is a `DynamicResource`, so the code runs again when the theme changes.
 
 **Platform styling.** The app follows Material on Android and Fluent on Windows:
 
@@ -159,6 +183,7 @@ They use `AppendToMapping`, which runs after MAUI's own mapping, and `ModifyMapp
 | Height of buttons and fields | 48, for a finger | 40, for a mouse |
 | Body text | 16 | 14 |
 | Flyout rows | 52 high | 44 high |
+| A few options to choose from (`OptionGroup`) | below each other | beside each other |
 
 **Reusable controls.** `FormField` (label, border, the input as its content, the error text under it) is used for every input of the sign-in, create and edit forms. `StatusBadge`, `StatCard`, `ErrorBanner` and `FloatingBottomBar` are the others. Each has bindable properties and knows no ViewModel.
 
@@ -184,12 +209,20 @@ flowchart LR
 - `[ObservableProperty]` generates a property that raises `PropertyChanged` only when its value has changed. `[NotifyPropertyChangedFor]` does the same for a computed property: a new `City` also updates `Branch`.
 - `[RelayCommand]` generates a command from a method. While an async command runs it cannot start again, so a double tap on Save cannot create two shipments. `[NotifyCanExecuteChangedFor]` makes the button check again when a property it depends on changes.
 - The Toolkit's `EventToCommandBehavior` runs `LoadCommand` when a page appears and `OpenCommand` when a row is selected.
-- `SettingsViewModel.IsDarkTheme` is written by hand, because a generated property would save its first value as if the user had chosen it.
 - [`ViewModelBase`](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) runs every call to the service in one place. It sets `IsBusy`, which shows the spinner and disables the commands, catches the failure, puts its text in `ErrorMessage`, and offers `RetryCommand` when trying again makes sense. A second call is ignored while one runs, because the Toolkit's commands do not check `CanExecute` themselves when a control executes them. A command that only moves to another page is guarded too: a command runs as `async void`, so an error there would close the app. Instead the user keeps the screen and sees "Something went wrong in the app". The bottom bar's own command does the same and leaves the user on the page.
 
 **`CanExecute`.** Sign in needs both fields, Save needs every required field, Next and Previous need another page, and no command can start while `IsBusy`. The bound buttons disable themselves.
 
 **Validation.** The app checks what only it can know: that every required field is filled, and that the weight is a number (both `2.5` and `2,5` are understood). The rules for the values themselves, such as the format of a phone number, stay in the API, so there is one set of rules. Its messages appear under the fields, with the field's label in place of the API's name for it, and a message goes away as soon as the user corrects that field.
+
+**Behaviors** mark a mistake while the user still types, before anything is sent. Both are attached to an `Entry`, and the `FormField` around it binds `IsInvalid` to their `IsValid`, which gives the red border and the field's `Hint`. An empty field is not marked. A message from the API takes the place of the hint.
+
+| Behavior | On | What it does |
+|---|---|---|
+| [`TrackingNumberBehavior`](src/ApexPost.Branch/Behaviors/TrackingNumberBehavior.cs) | the tracking number of the scanner and create forms | makes the text upper case and lets through only `APX-` and eight digits; whoever types just the digits gets the prefix |
+| [`NumericRangeBehavior`](src/ApexPost.Branch/Behaviors/NumericRangeBehavior.cs) | the weight | invalid when the text is no number, or outside `Minimum` to `Maximum` |
+
+The weight's limits, 0.1 to 70 kg, are those in the API's contract. They only give an earlier hint: the form can still be sent, and the API decides.
 
 **The Branch picker.** `ShipmentFormViewModel.Branch` has no value of its own: it is worked out from `City`. Picking a branch sets the city, and typing the name of a branch city selects that branch, so the picker and the City field never disagree.
 

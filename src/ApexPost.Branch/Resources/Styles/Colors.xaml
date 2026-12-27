@@ -10,6 +10,10 @@
     <Color x:Key="BrandAmber">#FFB703</Color>
     <Color x:Key="White">#FFFFFF</Color>
 
+    <!-- The line around what floats over a page. Only the FloatingBar style uses them, through AppThemeBinding. -->
+    <Color x:Key="FloatingLineOnLight">#B4C1D6</Color>
+    <Color x:Key="FloatingLineOnDark">#5B6E94</Color>
+
     <!-- One colour per shipment status: the badge, the statistic cards and the scan history all take them from here.
          White text on each of them has a contrast of at least 4.5:1 (WCAG AA). -->
     <Color x:Key="StatusCreated">#475569</Color>
