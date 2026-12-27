@@ -15,6 +15,7 @@ internal static partial class HandlerCustomisations
         CustomisePicker();
         CustomiseButton();
         CustomiseBorder();
+        CustomiseRadioButton();
     }
 
     /// <summary>No native frame or underline: the app's FormField draws the same border on both platforms.</summary>
@@ -28,4 +29,11 @@ internal static partial class HandlerCustomisations
 
     /// <summary>Windows: a thin border line stays sharp instead of being spread over two or three pixels.</summary>
     static partial void CustomiseBorder();
+
+    /// <summary>The circle in the theme's Primary colour; .NET MAUI only offers the colour of the text.</summary>
+    static partial void CustomiseRadioButton();
+
+    /// <summary>A colour of the theme in use, for native parts that no {DynamicResource} reaches.</summary>
+    private static Color ThemeColor(string key) =>
+        Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color ? color : Colors.Gray;
 }

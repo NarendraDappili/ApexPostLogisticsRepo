@@ -1,4 +1,6 @@
+using Android.Content.Res;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 
 namespace ApexPost.Branch.Handlers;
 
@@ -19,6 +21,17 @@ internal static partial class HandlerCustomisations
             handler.PlatformView.StateListAnimator = null;
             handler.PlatformView.Elevation = 0;
             handler.PlatformView.SetAllCaps(false);
+        });
+
+    // RadioButton -> RadioButtonHandler -> AppCompatRadioButton. The mapping of the text colour runs again on each change
+    // of the theme, because that colour is a DynamicResource, so the circle changes with it.
+    static partial void CustomiseRadioButton() =>
+        RadioButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.TextColor), (handler, _) =>
+        {
+            if (handler.PlatformView is not Android.Widget.CompoundButton circle) return;
+            circle.ButtonTintList = new ColorStateList(
+                [[Android.Resource.Attribute.StateChecked], []],
+                [ThemeColor("Primary").ToPlatform(), ThemeColor("TextSecondary").ToPlatform()]);
         });
 
     private static void RemoveUnderline(Android.Widget.EditText view)

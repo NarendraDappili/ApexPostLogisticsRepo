@@ -21,8 +21,7 @@ public partial class App : Application
         ArgumentNullException.ThrowIfNull(navigation);
         InitializeComponent();
         _services = services;
-        // The theme chosen in Settings at an earlier start, or the device's own until the user picks one.
-        AppThemes.Apply(this, AppThemes.Chosen(PlatformAppTheme));
+        AppThemes.Start(this);
         // Any 401, from any screen, ends here.
         data.SessionExpired += (_, _) => Dispatcher.Dispatch(() => navigation.ShowSignIn(UserMessages.SessionExpired));
     }

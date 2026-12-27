@@ -56,8 +56,7 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollView>
-            <!-- The space at the bottom keeps the last row clear of the floating bar. -->
-            <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,110', Default='28,24,28,110'}" Spacing="18">
+            <VerticalStackLayout Padding="{StaticResource BarPagePadding}" Spacing="18">
 
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                     <VerticalStackLayout Spacing="2">

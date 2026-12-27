@@ -16,14 +16,14 @@
 
     <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->
     <ScrollView SafeAreaEdges="SoftInput">
-        <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,32', Default='28,24,28,32'}" Spacing="16" MaximumWidthRequest="900">
+        <VerticalStackLayout Padding="{StaticResource FormPagePadding}" Spacing="{StaticResource SpacingLarge}" MaximumWidthRequest="{StaticResource PageMaxWidth}">
             <Label Text="{Binding TrackingNumber}" Style="{StaticResource Title}" />
 
             <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
             <Label Text="{Binding Notice}" IsVisible="{Binding Notice, Converter={StaticResource HasText}}" FontFamily="OpenSansSemibold" />
 
             <Border Style="{StaticResource Card}" Padding="20">
-                <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
                     <controls:FormField Label="Status" Error="{Binding Errors[status]}">
                         <Picker ItemsSource="{Binding Statuses, Mode=OneTime}"
                                 ItemDisplayBinding="{Binding ., x:DataType=models:ShipmentStatus, Converter={StaticResource StatusToText}}"
@@ -34,8 +34,8 @@
             </Border>
 
             <!-- Delete stands apart from Save, so it is not tapped by mistake. -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <HorizontalStackLayout Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSmall}">
+                <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}">
                     <Button Text="Save" Command="{Binding SaveCommand}" />
                     <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" VerticalOptions="Center" />

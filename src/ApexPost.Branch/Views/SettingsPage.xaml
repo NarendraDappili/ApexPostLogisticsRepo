@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:themes="clr-namespace:ApexPost.Branch.Themes"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel"
@@ -11,20 +12,23 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,110', Default='28,24,28,110'}"
-                                 Spacing="14"
+            <VerticalStackLayout Padding="{StaticResource BarPagePadding}"
+                                 Spacing="{StaticResource SpacingMedium}"
                                  MaximumWidthRequest="720">
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                        <Label Text="{x:Static res:Icons.Theme}" Style="{StaticResource Icon}" />
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                            <Label Text="Dark theme" FontFamily="OpenSansSemibold" />
-                            <Label Text="Changes the whole app at once" Style="{StaticResource Caption}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Label Text="{x:Static res:Icons.Theme}" Style="{StaticResource Icon}" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Theme" FontFamily="OpenSansSemibold" />
+                            <Label Text="System follows this device, also when it changes" Style="{StaticResource Caption}" />
+                            <StackLayout Style="{StaticResource OptionGroup}"
+                                         RadioButtonGroup.GroupName="Theme"
+                                         RadioButtonGroup.SelectedValue="{Binding Theme, Mode=TwoWay}">
+                                <RadioButton Content="System" Value="{x:Static themes:ThemeMode.System}" />
+                                <RadioButton Content="Light" Value="{x:Static themes:ThemeMode.Light}" />
+                                <RadioButton Content="Dark" Value="{x:Static themes:ThemeMode.Dark}" />
+                            </StackLayout>
                         </VerticalStackLayout>
-                        <Switch Grid.Column="2"
-                                IsToggled="{Binding IsDarkTheme, Mode=TwoWay}"
-                                VerticalOptions="Center"
-                                SemanticProperties.Description="Dark theme" />
                     </Grid>
                 </Border>
 

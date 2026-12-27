@@ -13,7 +13,6 @@ namespace ApexPost.Branch.ViewModels;
 /// </summary>
 public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributable
 {
-    private const string TrackingNumberPrefix = "APX-";
     private string? _city;
 
     public ShipmentsViewModel(IShipmentDataService data, INavigationService navigation)
@@ -115,7 +114,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributab
     {
         // A cleared Entry can give null instead of an empty text.
         var text = SearchText?.Trim() ?? string.Empty;
-        if (text.StartsWith(TrackingNumberPrefix, StringComparison.OrdinalIgnoreCase))
+        if (text.StartsWith(TrackingNumbers.Prefix, StringComparison.OrdinalIgnoreCase))
         {
             // The API has no search by tracking number, but it does give one shipment by its number.
             var shipment = await Data.GetShipmentAsync(text.ToUpperInvariant());

@@ -20,7 +20,7 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*"
           RowSpacing="14"
           Padding="{OnIdiom Phone='16,16,16,0', Default='28,24,28,0'}"
-          MaximumWidthRequest="900">
+          MaximumWidthRequest="{StaticResource PageMaxWidth}">
 
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
             <Label Text="{Binding TrackingNumber}" Style="{StaticResource Title}" VerticalOptions="Center" LineBreakMode="TailTruncation" />

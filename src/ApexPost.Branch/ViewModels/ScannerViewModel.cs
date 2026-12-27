@@ -35,7 +35,7 @@ public sealed partial class ScannerViewModel(IShipmentDataService data, INavigat
 
     protected override IRelayCommand[] WaitingCommands => [UseNumberCommand, CreateShipmentCommand];
 
-    private bool CanUseNumber => IsIdle && !string.IsNullOrWhiteSpace(Number);
+    private bool CanUseNumber => IsIdle && TrackingNumbers.IsComplete(Number);
 
     private bool CanCreate => IsIdle && UnknownNumber is not null;
 
@@ -49,7 +49,7 @@ public sealed partial class ScannerViewModel(IShipmentDataService data, INavigat
     [RelayCommand(CanExecute = nameof(CanUseNumber))]
     private Task UseNumberAsync()
     {
-        var number = Number.Trim().ToUpperInvariant();
+        var number = Number;
         return Purpose == ScanPurpose.Find
             ? RunAsync(() => FindAsync(number))
             : NavigateAsync(() => Navigation.ReturnAsync(Routes.Scanner, RouteParameters.ScannedValue, number));
