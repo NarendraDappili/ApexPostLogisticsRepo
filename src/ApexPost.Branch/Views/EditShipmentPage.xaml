@@ -17,7 +17,7 @@
     <!-- On a phone it ends above the keyboard, so the last field and Save can be reached while typing. -->
     <ScrollView SafeAreaEdges="SoftInput">
         <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,32', Default='28,24,28,32'}" Spacing="16" MaximumWidthRequest="900">
-            <Label Text="{Binding TrackingNumber, Mode=OneTime}" Style="{StaticResource Title}" />
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource Title}" />
 
             <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
             <Label Text="{Binding Notice}" IsVisible="{Binding Notice, Converter={StaticResource HasText}}" FontFamily="OpenSansSemibold" />

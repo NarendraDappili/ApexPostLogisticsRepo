@@ -22,15 +22,15 @@ How to run it is in the [README](README.md#branch-app-weeks-7-and-8). The screen
 ```text
 src/ApexPost.Branch/
   ApexPost.Branch.csproj   one project, two targets: net10.0-android and net10.0-windows10.0.19041.0
-  MauiProgram.cs           builds the app: fonts and handler customisations
-  App.xaml(.cs)            resources, theme, the data service, sign-in page or Shell
-  AppShell.xaml(.cs)       the flyout with its four routes; creates each page with its ViewModel
+  MauiProgram.cs           builds the app: fonts, services, pages with their ViewModels, routes, handler customisations
+  App.xaml(.cs)            resources, theme, sign-in page or Shell
+  AppShell.xaml(.cs)       the flyout with its four routes
   Controls/                reusable controls: FormField, StatusBadge, StatCard, ErrorBanner, FloatingBottomBar
   Converters/              status to colour, status to text, scan type to status, has text, not, icon to glyph
   Handlers/                what is customised on the native controls (the platform halves are under Platforms)
   MarkupExtensions/        StatusColorExtension
   Models/                  Shipment, Scan, SignedInUser and the other types the screens show, and the branch cities
-  Navigation/              Routes: the route names, in one place
+  Navigation/              every route and parameter name, and the navigation service the ViewModels use
   Platforms/Android/       entry point, manifest, network security configuration, handler code for Android
   Platforms/Windows/       entry point, manifest, handler code for WinUI
   Resources/               app icon, splash screen, images, fonts, Styles/Colors.xaml, Styles/Styles.xaml
@@ -176,7 +176,7 @@ flowchart LR
 | Part | Responsibility | Does not |
 |---|---|---|
 | **View** | layout, bindings, visual details such as moving the focus | call the service or decide anything |
-| **ViewModel** | state for the screen, commands, validation, error text | use any MAUI type |
+| **ViewModel** | state for the screen, commands, validation, error text | know a page or the Shell; the only MAUI type is `IQueryAttributable`, for route parameters |
 | **Service** | one method per task; turns the API's types into the app's models, and each failure into a `DataServiceException` | know about screens |
 | **Typed client** | the HTTP calls, generated from `contracts/v2.json` | — |
 
@@ -195,11 +195,11 @@ flowchart LR
 
 **Collections.** The list and the scan history are `ObservableCollection`s, so the rows follow the collection without reloading the page.
 
-**One line chooses the data source**, in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs):
+**One line chooses the data source**, in [`MauiProgram.cs`](src/ApexPost.Branch/MauiProgram.cs):
 
 ```csharp
-private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri(ApiAddress.Value));
-// Sample data, without a server:            new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400));
+services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
+// Sample data, without a server:            new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
 ```
 
 No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.
@@ -215,9 +215,9 @@ No page or ViewModel changes with it. This is how the app moved from the sample 
 
 The reusable controls under `Controls` are not screens. Their code-behind declares their bindable properties, and `FormField` also scrolls a focused field into view above the keyboard.
 
-**The composition root.** [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and [`AppShell.xaml.cs`](src/ApexPost.Branch/AppShell.xaml.cs) are the one deliberate exception to "XAML only". The brief asks for the data service to be created once and passed to the ViewModels through their constructors, with no DI container and no navigation service. So one place has to create each page with its ViewModel and tell the ViewModel how to move on:
-- `App` creates the one `IShipmentDataService` and chooses the window's page: the sign-in page, or the Shell after signing in. Signing out and `SessionExpired` bring back the sign-in page.
-- `AppShell` creates every flyout page and every pushed page with its ViewModel, and gives the ViewModels their navigation as functions, such as `openDetails`, `close`, `deleted` and `confirmDelete`. It keeps one reference, the shipments ViewModel, so that a dashboard card can set the list's filter before the list opens. It holds no data and makes no call to the API. That keeps the ViewModels free of Shell and of every .NET MAUI type.
+**The service container.** [`MauiProgram.cs`](src/ApexPost.Branch/MauiProgram.cs) registers the services, every page and every ViewModel. Shell creates a page from its route, the page gets its ViewModel through its constructor, and the ViewModel gets its services the same way. Weeks 7 and 8 created the pages by hand in `AppShell`, because that brief allowed no container; Week 9 replaces this with URI routes.
+- [`App`](src/ApexPost.Branch/App.xaml.cs) sets the theme and shows the first page. `SessionExpired` brings back the sign-in page.
+- [`AppShell`](src/ApexPost.Branch/AppShell.xaml.cs) takes the four menu pages from the container and keeps them. With `{DataTemplate views:ShipmentsPage}` in the XAML, Shell discards a page when the user switches to another menu item, so the list lost its filter.
 
 **The flyout header** binds to [`SignedInUser`](src/ApexPost.Branch/Models/SignedInUser.cs) itself: a read-only record of the user name and the time the token expires. It does not change while the Shell exists, because each sign-in creates a new Shell, so a ViewModel would only copy its two values.
 
@@ -227,15 +227,18 @@ The reusable controls under `Controls` are not screens. Their code-behind declar
 flowchart TD
     SignIn["Sign in"] -- "signed in: the window's page becomes the Shell" --> Dashboard
     subgraph Shell["AppShell"]
-        Dashboard -- "GoToAsync: card or tile" --> Shipments
-        Dashboard -- "GoToAsync: tile" --> NewShipment["New shipment"]
-        Dashboard -- "GoToAsync: tile" --> Settings
-        Shipments -- "GoToAsync: floating button" --> NewShipment
-        Shipments -- "PushAsync" --> Details["Shipment details<br/>Overview | Scan history"]
-        Details -- "PushAsync" --> Edit["Edit shipment"]
-        Edit -- "saved: PopAsync" --> Details
-        Edit -- "deleted: PopToRootAsync" --> Shipments
-        NewShipment -- "created: GoToAsync, then PushAsync" --> Details
+        Dashboard -- "//shipments?status=Failed" --> Shipments
+        Dashboard -- "//newshipment" --> NewShipment["New shipment"]
+        Dashboard -- "//settings" --> Settings
+        Shipments -- "//newshipment" --> NewShipment
+        Shipments -- "shipment-details?trackingNumber=…" --> Details["Shipment details<br/>Overview | Scan history"]
+        Details -- "shipment-edit + Shipment object" --> Edit["Edit shipment"]
+        Edit -- "saved: .." --> Details
+        Edit -- "deleted: ../.." --> Shipments
+        NewShipment -- "created: //shipments?status=all, then shipment-details?…" --> Details
+        Bar["Bottom bar: Scan"] -- "scanner?purpose=find" --> Scanner
+        Scanner -- "found: ../shipment-details?…" --> Details
+        Scanner -- "unknown: .., then //newshipment?trackingNumber=…" --> NewShipment
     end
     Settings -- "sign out" --> SignIn
 ```
@@ -247,15 +250,20 @@ flowchart TD
 | Shipments | ✓ | ✓ | root of the stack | |
 | New shipment | ✓ | | | |
 | Settings | ✓ | ✓ | | |
-| Shipment details | | | pushed on Shipments | ✓ |
+| Shipment details | | | pushed on the list, or in place of the scanner | ✓ |
 | Edit shipment | | | pushed on Details | |
+| Scanner | | Scan action | pushed on the current page | |
 
 - **Two roots.** The window shows either the sign-in page or the Shell. Signing in and out replaces the window's page, so the Back button can never return to a signed-in page after signing out. A 401 on any screen does the same, with the reason on the sign-in page.
 - **Flyout.** Four `FlyoutItem`s with the absolute routes `//dashboard`, `//shipments`, `//newshipment` and `//settings`. The header shows who is signed in and until when.
-- **Stack with constructor passing.** Details and Edit get their ViewModel, with the shipment in it, through the constructor. The dashboard, the list and the details load again each time they appear, so going back shows the saved changes.
+- **Routes.** [`Routes.cs`](src/ApexPost.Branch/Navigation/Routes.cs) holds every name and registers the pages that open on top of another one. The routes of the use cases that are not built yet open a placeholder page.
+- **Parameters.** A ViewModel receives them through `IQueryAttributable`. The details page gets only the tracking number and reads the shipment itself, so it opens the same way from the list, the scanner and the form. The edit form gets the whole `Shipment` object through `ShellNavigationQueryParameters`, because the details page read it a moment before.
+- **Parameters are used once.** On going back, Shell applies a URI's parameters again. The list therefore clears its `status` after reading it; otherwise Back from the details would undo a filter the user has changed since. `ShellNavigationQueryParameters` are not applied again.
+- **Results.** The scanner returns what it read with `GoToAsync("..", parameters)`, or replaces itself with `../shipment-details` when it was opened to find a shipment.
+- **Loading again.** The dashboard, the list and the details load each time they appear, so going back shows the saved changes.
 - **Content switching.** The two buttons at the top of the details page swap a `ContentView` inside the page: a `DataTrigger` on the content host in XAML follows the ViewModel's `IsHistoryShown`, so the page subscribes to no event. Nothing is pushed, and both views are created only once.
-- **Bottom bar.** `FloatingBottomBar` is the app's own control and not a Shell `TabBar`. It highlights the active page, and the command of the active item cannot run.
-- **ViewModels do not know the Shell.** `AppShell` gives them their navigation as functions, such as `openDetails`.
+- **Bottom bar.** `FloatingBottomBar` is the app's own control and not a Shell `TabBar`. It highlights the active page, and the command of the active item cannot run. Scan is an action and not a page of the bar, so it is never highlighted.
+- **ViewModels do not know the Shell.** They use [`INavigationService`](src/ApexPost.Branch/Navigation/INavigationService.cs). Before it goes back, it checks that the page is still on top: the user may have opened another one from the menu while a save was running.
 - **Back is blocked while an edit is being saved.** Otherwise the user could leave, and not learn that the save failed.
 
 ## 8. Screens and API endpoints
@@ -272,6 +280,7 @@ flowchart TD
 | Edit shipment, details | `PUT /api/v2/shipments/{trackingNumber}` | only if a detail was changed |
 | Edit shipment, status | `PATCH /api/v2/shipments/{trackingNumber}/status` | only if the status was changed, after the details. The API refuses it with 403 ([section 11](#11-what-the-app-cannot-do-because-the-api-does-not-support-it)) |
 | Edit shipment, delete | `DELETE /api/v2/shipments/{trackingNumber}` | after a confirmation; the API allows it only while the status is `Created` |
+| Scanner, to find a shipment | `GET /api/v2/shipments/{trackingNumber}` | a 404 offers to create the shipment |
 | Settings | none | shows the user, the API address and the theme |
 
 ## 9. Errors: what the user sees

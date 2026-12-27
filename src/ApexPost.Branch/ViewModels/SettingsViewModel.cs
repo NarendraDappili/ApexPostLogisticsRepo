@@ -1,4 +1,6 @@
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
+using ApexPost.Branch.Themes;
 using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
@@ -6,22 +8,18 @@ namespace ApexPost.Branch.ViewModels;
 /// <summary>The settings: the theme, the API address in use and signing out. It makes no call to the back end.</summary>
 public sealed partial class SettingsViewModel : ViewModelBase
 {
-    private readonly Action<bool> _useDarkTheme;
-    private readonly Action _signedOut;
+    private readonly IThemeService _theme;
     private bool _isDarkTheme;
 
-    public SettingsViewModel(IShipmentDataService data, string apiAddress, bool isDarkTheme, Action<bool> useDarkTheme, Action signedOut)
-        : base(data)
+    public SettingsViewModel(IShipmentDataService data, INavigationService navigation, IThemeService theme)
+        : base(data, navigation)
     {
-        ArgumentNullException.ThrowIfNull(useDarkTheme);
-        ArgumentNullException.ThrowIfNull(signedOut);
-        _useDarkTheme = useDarkTheme;
-        _signedOut = signedOut;
-        _isDarkTheme = isDarkTheme;
-        ApiAddress = apiAddress;
+        ArgumentNullException.ThrowIfNull(theme);
+        _theme = theme;
+        _isDarkTheme = theme.IsDark;
     }
 
-    public string ApiAddress { get; }
+    public string ApiAddress { get; } = Services.ApiAddress.Value;
 
     public string? UserName => Data.User?.UserName;
 
@@ -34,7 +32,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         get => _isDarkTheme;
         set
         {
-            if (SetProperty(ref _isDarkTheme, value)) _useDarkTheme(value);
+            if (SetProperty(ref _isDarkTheme, value)) _theme.Use(value);
         }
     }
 
@@ -42,6 +40,6 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private void SignOut()
     {
         Data.SignOut();
-        _signedOut();
+        Navigation.ShowSignIn();
     }
 }

@@ -1,4 +1,9 @@
 using ApexPost.Branch.Handlers;
+using ApexPost.Branch.Navigation;
+using ApexPost.Branch.Services;
+using ApexPost.Branch.Themes;
+using ApexPost.Branch.ViewModels;
+using ApexPost.Branch.Views;
 using CommunityToolkit.Maui;
 
 namespace ApexPost.Branch;
@@ -19,8 +24,35 @@ public static class MauiProgram
                 fonts.AddFont("MaterialIcons-Regular.ttf", Resources.Icons.Font);
             });
 
+        AddServices(builder.Services);
+        AddPages(builder.Services);
+        Routes.Register();
         HandlerCustomisations.Register();
 
         return builder.Build();
+    }
+
+    private static void AddServices(IServiceCollection services)
+    {
+        // The one place that chooses where the data comes from. For the sample data, without a server:
+        // new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
+        services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
+        services.AddSingleton<INavigationService, ShellNavigationService>();
+        services.AddSingleton<IThemeService, ThemeService>();
+    }
+
+    /// <summary>Shell creates a page from its route; the page gets its ViewModel, and the ViewModel its services, from here.</summary>
+    private static void AddPages(IServiceCollection services)
+    {
+        services.AddTransient<AppShell>();
+        services.AddTransient<SignInPage>().AddTransient<SignInViewModel>();
+        services.AddTransient<DashboardPage>().AddTransient<DashboardViewModel>();
+        services.AddTransient<ShipmentsPage>().AddTransient<ShipmentsViewModel>();
+        services.AddTransient<CreateShipmentPage>().AddTransient<CreateShipmentViewModel>();
+        services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+        services.AddTransient<ShipmentDetailsPage>().AddTransient<ShipmentDetailsViewModel>();
+        services.AddTransient<EditShipmentPage>().AddTransient<EditShipmentViewModel>();
+        services.AddTransient<ScannerPage>().AddTransient<ScannerViewModel>();
+        services.AddTransient<PlaceholderPage>();
     }
 }
