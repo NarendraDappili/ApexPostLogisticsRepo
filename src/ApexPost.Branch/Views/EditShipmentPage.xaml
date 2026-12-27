@@ -3,7 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.EditShipmentPage"
+             x:DataType="vm:EditShipmentViewModel"
              Title="Edit shipment">
 
     <!-- No way back while it saves or deletes: the page closes itself after that, or shows why it was refused. -->
@@ -23,7 +26,7 @@
                 <VerticalStackLayout Spacing="14">
                     <controls:FormField Label="Status" Error="{Binding Errors[status]}">
                         <Picker ItemsSource="{Binding Statuses, Mode=OneTime}"
-                                ItemDisplayBinding="{Binding ., Converter={StaticResource StatusToText}}"
+                                ItemDisplayBinding="{Binding ., x:DataType=models:ShipmentStatus, Converter={StaticResource StatusToText}}"
                                 SelectedItem="{Binding Status, Mode=TwoWay}" />
                     </controls:FormField>
                     <views:ShipmentFieldsView />

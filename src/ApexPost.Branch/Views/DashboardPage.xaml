@@ -7,7 +7,9 @@
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
              Title="Dashboard">
 
     <ContentPage.Behaviors>

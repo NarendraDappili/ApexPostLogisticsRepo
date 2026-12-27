@@ -2,7 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SignInPage"
+             x:DataType="vm:SignInViewModel"
              Title="Sign in"
              BackgroundColor="{StaticResource BrandNavy}"
              SafeAreaEdges="None,Container,None,None">
