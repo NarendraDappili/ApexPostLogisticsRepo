@@ -40,9 +40,12 @@ public static class MauiProgram
 
     private static void AddServices(IServiceCollection services)
     {
-        // The one place that chooses where the data comes from. For the sample data, without a server:
-        // new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
+        // The one place that chooses where the data comes from: the API, or with -p:SampleData=true the sample data.
+#if SAMPLE_DATA
+        services.AddSingleton<IShipmentDataService>(_ => new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400)));
+#else
         services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
+#endif
         services.AddSingleton<INavigationService, ShellNavigationService>();
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IDeviceAccess, DeviceAccess>();

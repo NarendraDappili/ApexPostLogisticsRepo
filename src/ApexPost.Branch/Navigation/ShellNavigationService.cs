@@ -24,7 +24,7 @@ public sealed class ShellNavigationService(IServiceProvider services) : INavigat
     public void ShowSignIn(string? notice = null)
     {
         var page = services.GetRequiredService<SignInPage>();
-        page.ViewModel.Notice = notice;
+        if (notice is not null) page.ViewModel.Notice = notice;
         Show(page);
     }
 

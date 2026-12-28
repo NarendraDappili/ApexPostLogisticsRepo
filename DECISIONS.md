@@ -1,41 +1,40 @@
 # Week 9 decisions (D1 to D8)
 
-**How this file was made.** Claude Code ran the measurements and drafted this text, with the trainer's permission to use AI for it, as the student reported. The student chose the barcode library (D1) and what is passed between pages (D6). Claude Code proposed the other values.
+**How this file was made.** The student measured D1, D2, D3, D4 and D7 on their own Android phone and took those screenshots. The student chose the barcode library (D1) and what is passed between pages (D6). Claude Code ran the measurements on the emulator and in the Windows app, proposed the other values and drafted this text, with the trainer's permission to use AI for it, as the student reported.
 
-**Where it was measured.** On 28 December 2026, on the Android emulator (Pixel 7, API level 36) and in the Windows app, against the running API. **No real phone was used.** The emulator draws its camera picture in software, and its location is set by hand. The times and accuracies below therefore compare options on this PC; they do not predict a phone.
+**Where it was measured.** On 28 December 2026. The phone ran the app with its built-in sample shipments, because it could not reach the API (README, step 7). D5 and D8 come from the Windows app with the running API. Emulator results are named as such. Coordinates, a photographed address and people in the background are covered in the phone screenshots.
 
 ## D1: barcode library
 
 **Options:** `ZXing.Net.Maui`, or `BarcodeScanning.Native.Maui` with `QRCoder`.
 
-Time from the first camera picture to the decoded number:
+Time from the first camera picture to the decoded number, for the same label on a laptop screen, scanned with the phone:
 
-| What was scanned | Attempt 1 | Attempt 2 | Attempt 3 | Middle value |
-|---|---|---|---|---|
-| Whole label (QR code and barcode) | [0.22 s](docs/week9/decisions/d1-label-1.png) | [1.87 s](docs/week9/decisions/d1-label-2.png) | [0.19 s](docs/week9/decisions/d1-label-3.png) | 0.22 s |
-| QR code alone | [1.14 s](docs/week9/decisions/d1-qr-1.png) | [2.04 s](docs/week9/decisions/d1-qr-2.png) | [1.33 s](docs/week9/decisions/d1-qr-3.png) | 1.33 s |
-| Barcode alone | [11.14 s](docs/week9/decisions/d1-bar-1.png) | [0.53 s](docs/week9/decisions/d1-bar-2.png) | [0.72 s](docs/week9/decisions/d1-bar-3.png) | 0.72 s |
+| Attempt 1 | Attempt 2 | Attempt 3 | Middle value |
+|---|---|---|---|
+| [1.89 s](docs/week9/phone/d1-screen-1.jpg) | [0.58 s](docs/week9/phone/d1-screen-2.jpg) | [0.59 s](docs/week9/phone/d1-screen-3.jpg) | 0.59 s |
 
-All nine scans gave the right number. The label was a picture in the emulator's room, so reading from paper was not tested.
+The frame is red because the phone's sample data does not contain this number. The code itself was read correctly each time, although the screen made a visible pattern in the picture. Paper was not tested, because there was no printer.
+
+On the emulator, the two codes were also tried separately, three times each. The middle value was 1.33 s for the QR code and 0.72 s for the barcode, with one barcode scan of [11.14 s](docs/week9/decisions/d1-bar-1.png).
 
 **Choice:** ZXing. One package both reads the codes and makes the label, where the other option needs two. The second library was not tried, so there is no comparison of their speed.
 
-**Trade-off:** ZXing has no camera scanner on Windows, and one barcode scan took 11 seconds. The label carries both codes, so the scanner can use whichever it reads first.
+**Trade-off:** ZXing has no camera scanner on Windows, and one barcode scan on the emulator took 11 seconds. The label carries both codes, so the scanner can use whichever it reads first.
 
-**With more time:** measure both libraries on the same phone, with a printed label and in poor light.
+**With more time:** measure both libraries on the phone, with a printed label and in poor light.
 
 ## D2: photo quality and size
 
 **Options:** keep the camera's file, or make a smaller JPEG.
 
-| Photo | From the camera or file | Kept | Kept share |
+| Photo with the phone | From the camera | Kept | Kept share |
 |---|---|---|---|
-| [Label](docs/week9/decisions/d2-label.png), emulator | 136 KB | 68 KB | 50% |
-| [Barcode](docs/week9/decisions/d2-barcode.png), emulator | 127 KB | 61 KB | 48% |
-| [QR code](docs/week9/decisions/d2-qr.png), emulator | 108 KB | 51 KB | 47% |
-| [12-megapixel picture](docs/week9/decisions/d2-large.png), Windows | 561 KB | 95 KB | 17% |
+| [Photo 1](docs/week9/phone/d2-photo-1.jpg) | 1.7 MB | 89 KB | 5% |
+| [Photo 2](docs/week9/phone/d2-photo-2.jpg) | 1.7 MB | 89 KB | 5% |
+| [Photo 3](docs/week9/phone/d2-photo-3.jpg) | 1.6 MB | 77 KB | 5% |
 
-The emulator's camera takes only 960 × 1280 pixels, below the app's limit, so the first three rows show the effect of compression alone. The last row is an emulator photo enlarged to 3000 × 4000 to test the limit too. A real photo of that size has more detail and would be larger, before and after.
+All three show the same envelope. The kept photo is about a twentieth of the original, so 1000 photos would take less than 100 MB on the phone. On the emulator the saving was only about half ([example](docs/week9/decisions/d2-label.png)), because its camera takes 960 × 1280 pixels, below the app's limit.
 
 **Choice:** the longest side at most 1600 pixels, JPEG quality 80. The number on the label stays easy to read. Photos are stored in the app's own folder. On Android other apps cannot read it; on Windows, programs run by the same user can. A photo is deleted after 30 days, the next time an intake is saved; the record itself stays.
 
@@ -47,18 +46,20 @@ The emulator's camera takes only 960 × 1280 pixels, below the app's limit, so t
 
 **Options:** Medium or High accuracy; use the last known position or always ask for a new one.
 
-| Setting | Attempt 1 | Attempt 2 | Attempt 3 | Average | Reported accuracy |
-|---|---|---|---|---|---|
-| Medium | [4.2 s](docs/week9/decisions/d3-medium-1.png) | [5.9 s](docs/week9/decisions/d3-medium-2.png) | [4.5 s](docs/week9/decisions/d3-medium-3.png) | 4.9 s | 5 m each time |
-| High | [4.7 s](docs/week9/decisions/d3-high-1.png) | [4.6 s](docs/week9/decisions/d3-high-2.png) | [4.5 s](docs/week9/decisions/d3-high-3.png) | 4.6 s | 5 m each time |
+With the phone, all in the same place within a few minutes:
 
-The emulator returns the same simulated point for both settings, so it shows no real difference between them. Indoors and outdoors could not be compared.
+| Setting | Attempt 1 | Attempt 2 | Attempt 3 | Average time |
+|---|---|---|---|---|
+| Medium | [1.2 s, 20 m](docs/week9/phone/d3-medium-1.jpg) | [1.2 s, 20 m](docs/week9/phone/d3-medium-2.jpg) | [5.1 s, 20 m](docs/week9/phone/d3-medium-3.jpg) | 2.5 s |
+| High | [1.2 s, 13 m](docs/week9/phone/d3-high-1.jpg) | [7.9 s, 13 m](docs/week9/phone/d3-high-2.jpg) | [0.1 s, 38 m](docs/week9/phone/d3-high-3.jpg) | 3.1 s |
 
-**Choice:** High, with a timeout of 15 seconds. The slowest attempt took 5.9 seconds, which leaves room for a slower phone. The last known position is never used, because it can be hours old and the intake must show where the parcel is now. Settings offers Medium.
+High was more exact twice and less exact once. Its last answer came after 0.1 seconds, probably a position that the phone had just found. A later intake with High also took 0.1 seconds and was accurate to only 100 m. Indoors and outdoors were not compared.
+
+**Choice:** High, with a timeout of 15 seconds. The slowest attempt took 7.9 seconds, so 15 leaves room for a worse place. The app does not ask for the last known position, because it can be hours old and the intake must show where the parcel is now. Android may still answer with a very recent one, as the 0.1 seconds suggest. Settings offers Medium.
 
 **Trade-off:** High can use more battery, and indoors a clerk may wait the full 15 seconds. The intake can then be saved without a place.
 
-**With more time:** measure on a phone indoors and outdoors, which is what this decision really needs.
+**With more time:** measure indoors and outdoors, and try again when a position is less exact than, say, 50 m.
 
 ## D4: when to ask for permissions
 
@@ -67,9 +68,11 @@ The emulator returns the same simulated point for both settings, so it shows no 
 | Moment | Camera | Location |
 |---|---|---|
 | Android asks | [when the scanner opens](docs/week9/android/light/01-camera-question.png), or when a photo is taken | [on "Mark received here"](docs/week9/android/light/12-location-question.png), or when the branch finder opens |
-| Refused once | [message and Allow](docs/week9/android/light/02-camera-refused.png) | [message and Allow](docs/week9/android/light/13-location-refused.png) |
-| Refused for good | [message and Open settings](docs/week9/android/light/03-camera-refused-for-good.png) | [message and Open settings](docs/week9/android/light/14-location-refused-for-good.png) |
-| Work goes on by | typing the number, or saving without a photo | saving without a place |
+| Refused once | [message and Allow](docs/week9/phone/d4-camera-refused.jpg) | [message and Allow](docs/week9/phone/d4-location-refused.jpg) |
+| Refused for good | [message and Open settings](docs/week9/phone/d4-camera-refused-for-good.jpg) | [message and Open settings](docs/week9/phone/d4-location-refused-for-good.jpg) |
+| Work goes on by | typing the number, or saving without a photo | saving without a place, or choosing a branch from the list |
+
+The refusals were tried on the phone, the camera in the scanner and the location in the branch finder. The two pictures of Android's question come from the emulator.
 
 **Choice:** ask at the moment of use. The user can then see why the app wants it, and a clerk who never scans is never asked.
 
@@ -118,15 +121,15 @@ The emulator returns the same simulated point for both settings, so it shows no 
 
 **Options:** a hard limit or only a warning; reject unknown numbers or accept them with a mark.
 
-Tried with the limit set to 2:
+Tried on the phone with the limit set to 2. The unknown number was scanned in a second bag:
 
 | Scan | Result | Count |
 |---|---|---|
-| APX-24000001 | [added](docs/week9/decisions/d7-1-added.png) | 1 of 2 |
-| APX-24000001 again | [rejected: "is already in the bag"](docs/week9/decisions/d7-2-duplicate.png) | 1 of 2 |
-| APX-99000123, no such shipment | [rejected: "There is no shipment"](docs/week9/decisions/d7-3-unknown.png) | 1 of 2 |
-| APX-24000002 | [added, "The bag is full"](docs/week9/decisions/d7-4-full.png) | 2 of 2 |
-| A third parcel | not read: the scanner has stopped, and no call reached the API | 2 of 2 |
+| APX-24000001 | [added](docs/week9/phone/d7-1-added.jpg) | 1 of 2 |
+| APX-24000001 again | [rejected: "is already in the bag"](docs/week9/phone/d7-2-duplicate.jpg) | 1 of 2 |
+| APX-99000123, no such shipment | [rejected: "There is no shipment"](docs/week9/phone/d7-3-unknown.jpg) | 1 of 2 |
+| APX-24000002 | [added, "The bag is full"](docs/week9/phone/d7-4-full.jpg) | 2 of 2 |
+| A third parcel, on the emulator | not read: the scanner has stopped, and no call reached the API | 2 of 2 |
 
 **Choice:** a limit of 20, which Settings can change. At the limit the scanner stops and says what to do. A duplicate or an unknown number is rejected with a red frame, a message and a long vibration, and the summary counts both.
 
