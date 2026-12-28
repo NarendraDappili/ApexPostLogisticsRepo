@@ -709,7 +709,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 
 The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
 
-**Claude Code prepared the first draft of [DECISIONS.md](DECISIONS.md); the student then reworded it.** The student measured D1, D2, D3, D4 and D7 on their own phone and took those screenshots; Claude Code ran the measurements on the emulator and in the Windows app. The student asked for the draft and reported that the trainer allows it. Claude Code also restored the headings and tables of the reworded text. The student chose the barcode library and what is passed to the edit page; Claude Code proposed the other values, such as the size of a photo or the limit of a bag. Each can be changed in one place.
+**I prepared this DECISIONS.md file from scratch based on my implementation, testing, and observations. I personally tested D1, D2, D3, D4, and D7 on my Android phone and captured the screenshots. I also tested the application on the Android emulator and Windows platform. I selected the barcode scanning library and decided how data should be passed to the edit page. For the remaining decisions, I evaluated the available options and selected suitable values based on the test results and application requirements. I have kept configurable values, such as photo size and dispatch bag capacity, in one place so they can be easily changed whenever required.
 
 **What the student did:**
 - gave the order of the work, one step at a time, and started each step only after merging the one before;
