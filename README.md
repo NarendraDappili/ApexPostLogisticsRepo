@@ -619,6 +619,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
 - [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
 - [MAUI-DESIGN.md](MAUI-DESIGN.md): the Branch App of Weeks 7 to 9 for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
+- [DECISIONS.md](DECISIONS.md): the Week 9 decisions D1 to D8, each with its options, measurements, choice and trade-off.
 - [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support. The screenshots are indexed in [docs/week9/README.md](docs/week9/README.md).
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
@@ -702,7 +703,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 
 The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
 
-**`DECISIONS.md` is not part of this.** The student writes it, with their own measurements. Claude Code did not draft or edit it. The app needs a value for each of those decisions before they are measured, such as the size of a photo, the location accuracy or the limit of a bag. Claude Code proposed these starting values, and each can be changed in one place.
+**[DECISIONS.md](DECISIONS.md) was drafted by Claude Code**, which also ran its measurements, on the emulator and in the Windows app. The student asked for this and reported that the trainer allows it. The student chose the barcode library and what is passed to the edit page; Claude Code proposed the other values, such as the size of a photo or the limit of a bag. Each can be changed in one place.
 
 **What the student did:**
 - gave the order of the work, one step at a time, and started each step only after merging the one before;
@@ -735,6 +736,7 @@ The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI codi
 | S10, check of the brief | Compared every line of the brief with the running app on both platforms, and added a missing text for an empty bag summary |
 | S11, documents | Wrote WEEK9-DESIGN.md and these README sections, and added the address with which a phone reaches the API |
 | S12, screenshots | Ran every use case on the Android emulator and the replacements on Windows, in both themes, took the screenshots and wrote their index, [docs/week9](docs/week9/README.md) |
+| S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 and drafted DECISIONS.md |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.

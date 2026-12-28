@@ -2,7 +2,7 @@
 
 Week 9 turns the ApexPost Branch App, [`src/ApexPost.Branch`](src/ApexPost.Branch), into the daily tool of a post-office branch: scan a parcel, receive it with a photo and a place, fill a dispatch bag, make a label, import a customer's CSV file, find the nearest branch and export the day's report. The same app runs on Android and Windows and works against the unchanged ApexPost API.
 
-This document covers what the Week 9 assignment asks to be described. [MAUI-DESIGN.md](MAUI-DESIGN.md) describes the whole app, with the rules of each feature in more detail. How to run it is in the [README](README.md#branch-app-weeks-7-to-9), and the screenshots are in [docs/week9](docs/week9/README.md). The design decisions D1 to D8 and the measurements behind them belong in `DECISIONS.md`, which the student writes; this document says only how the app behaves.
+This document covers what the Week 9 assignment asks to be described. [MAUI-DESIGN.md](MAUI-DESIGN.md) describes the whole app, with the rules of each feature in more detail. How to run it is in the [README](README.md#branch-app-weeks-7-to-9), and the screenshots are in [docs/week9](docs/week9/README.md). The design decisions D1 to D8 and the measurements behind them are in [DECISIONS.md](DECISIONS.md); this document says only how the app behaves.
 
 **Contents:**
 1. [Route table](#1-route-table)

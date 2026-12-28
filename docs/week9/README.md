@@ -7,6 +7,12 @@ Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Bran
 
 How each use case works is in [WEEK9-DESIGN.md](../../WEEK9-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-to-9).
 
+## The whole flow, recorded
+
+[recording.mp4](android/recording.mp4), 83 seconds: scan, details, intake with photo and location, back to the details, then a dispatch bag with three scans and its summary.
+
+It is one run on the emulator, driven by a script. The run took 160 seconds because the emulator's camera is slow on this PC. Stretches of waiting were cut out, so the clock on the screen jumps; nothing was added or put in another order.
+
 ## Android
 
 ### UC1: scan a label
@@ -110,6 +116,12 @@ Without the camera, the tracking number can be entered. Without the location, th
 
 The branch finder was photographed before Windows had found the location, so that the picture does not show where the PC stands. For the same reason there is no Windows screenshot of a saved location. A refused location was not tried on Windows. Windows PCs do not vibrate, so the messages alone tell whether a scan was accepted.
 
+## Measurements
+
+The screenshots behind [DECISIONS.md](../../DECISIONS.md) are in [decisions](decisions). That file links each one to its number.
+
 ## Not here yet
 
-The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the own label scanned with a phone, the handwritten parcel label, the trainer's personal code, the handwritten summary of the decisions, and the screen recording. None of the screenshots above stands for one of them.
+The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the handwritten parcel label, the trainer's personal code and the handwritten summary of the decisions. None of the screenshots above stands for one of them.
+
+The own label was scanned on the emulator, not with a phone: [own-label-scanned.png](android/own-label-scanned.png) shows a label that the Windows app made and saved as a picture, read by the app on the emulator.
