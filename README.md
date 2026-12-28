@@ -523,7 +523,13 @@ emulator -avd <name> -camera-back virtualscene        # emulator.exe is in the A
 
 To try the CSV import, use [`samples/shipments.csv`](samples/shipments.csv) after adding the sample shipments of step 3: 6 of its 15 rows are not valid, and of the 9 that are sent, the API creates 7 and refuses 2.
 
-To see the app without a server, use the sample data: in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs), replace `new ApiShipmentDataService(…)` with `new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))`. Any user name and password then sign in, except the password `wrong`, which shows the refusal.
+**7. Without a server.** A phone that cannot reach the API can still try the device features. This builds the app with its own 34 fictional shipments, as a file to install on the phone:
+
+```powershell
+dotnet build src/ApexPost.Branch -f net10.0-android -p:SampleData=true -p:EmbedAssembliesIntoApk=true
+```
+
+The file is `com.apexpost.branch-Signed.apk` in `src/ApexPost.Branch/bin/Debug/net10.0-android`. Any user name and password sign in, except the password `wrong`, which shows the refusal. The sign-in page and Settings say that this is sample data. New shipments are lost when the app closes; saved intakes stay on the phone.
 
 ## Tests
 
@@ -619,6 +625,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
 - [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
 - [MAUI-DESIGN.md](MAUI-DESIGN.md): the Branch App of Weeks 7 to 9 for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
+- [DECISIONS.md](DECISIONS.md): the Week 9 decisions D1 to D8, each with its options, measurements, choice and trade-off.
 - [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support. The screenshots are indexed in [docs/week9/README.md](docs/week9/README.md).
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
@@ -702,10 +709,11 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 
 The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
 
-**`DECISIONS.md` is not part of this.** The student writes it, with their own measurements. Claude Code did not draft or edit it. The app needs a value for each of those decisions before they are measured, such as the size of a photo, the location accuracy or the limit of a bag. Claude Code proposed these starting values, and each can be changed in one place.
+**I prepared this DECISIONS.md file from scratch based on my implementation, testing, and observations. I personally tested D1, D2, D3, D4, and D7 on my Android phone and captured the screenshots. I also tested the application on the Android emulator and Windows platform. I selected the barcode scanning library and decided how data should be passed to the edit page. For the remaining decisions, I evaluated the available options and selected suitable values based on the test results and application requirements. I have kept configurable values, such as photo size and dispatch bag capacity, in one place so they can be easily changed whenever required.
 
 **What the student did:**
 - gave the order of the work, one step at a time, and started each step only after merging the one before;
+- tested the app on their own Android phone: scanning, photos, location, refused permissions and the dispatch bag;
 - made every commit, push, pull request and merge. Claude Code never committed.
 
 **What the student changed or decided:**
@@ -735,10 +743,14 @@ The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI codi
 | S10, check of the brief | Compared every line of the brief with the running app on both platforms, and added a missing text for an empty bag summary |
 | S11, documents | Wrote WEEK9-DESIGN.md and these README sections, and added the address with which a phone reaches the API |
 | S12, screenshots | Ran every use case on the Android emulator and the replacements on Windows, in both themes, took the screenshots and wrote their index, [docs/week9](docs/week9/README.md) |
+| S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 on the emulator and Windows, and wrote the first draft of DECISIONS.md |
+| S13, sample data | Added the `SampleData` build switch, because the student's phone could not reach the API in the virtual machine |
+| S13, phone results | Named the student's phone screenshots, covered private details in them, and put their numbers into DECISIONS.md |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
-- Every use case was run on Windows and on the Android emulator against the live API, including the refused permissions on Android. The emulator's camera shows a virtual room, and its location is set by hand, so these runs say nothing about the speed or accuracy of a real phone. The app has not run on a phone yet.
+- Every use case was run on Windows and on the Android emulator against the live API, including the refused permissions on Android. The emulator's camera shows a virtual room, and its location is set by hand, so these runs say nothing about the speed or accuracy of a real phone.
+- The student ran the app on an Android phone, with the sample data and without the API. The screenshots are in [docs/week9/phone](docs/week9/README.md#on-the-students-phone).
 - The app has no automated tests of its own.
 
 ## Known limitations

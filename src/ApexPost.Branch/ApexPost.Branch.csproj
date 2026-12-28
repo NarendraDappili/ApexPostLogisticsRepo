@@ -42,6 +42,9 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
+    <!-- Off by default. With -p:SampleData=true the app uses its own sample shipments and never calls the API (README). -->
+    <DefineConstants Condition="'$(SampleData)' == 'true'">$(DefineConstants);SAMPLE_DATA</DefineConstants>
+
     <!-- A plain .exe on Windows: no certificate and no package installation are needed to run it. -->
     <WindowsPackageType>None</WindowsPackageType>
 

@@ -19,6 +19,9 @@ public sealed partial class SignInViewModel(IShipmentDataService data, INavigati
     /// <summary>Why the user is here again, such as "Session expired", or null.</summary>
     [ObservableProperty]
     public partial string? Notice { get; set; }
+#if SAMPLE_DATA
+        = "Sample data, no server. Any user name and password will do.";
+#endif
 
     protected override IRelayCommand[] WaitingCommands => [SignInCommand];
 

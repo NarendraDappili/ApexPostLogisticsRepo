@@ -29,7 +29,11 @@ public sealed partial class SettingsViewModel : ViewModelBase
         Theme = theme.Mode;
     }
 
+#if SAMPLE_DATA
+    public string ApiAddress { get; } = "Not used: sample data on this device";
+#else
     public string ApiAddress { get; } = Services.ApiAddress.Value;
+#endif
 
     public string? UserName => Data.User?.UserName;
 

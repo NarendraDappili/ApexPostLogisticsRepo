@@ -305,11 +305,14 @@ The weight's limits, 0.1 to 70 kg, are those in the API's contract. They only gi
 
 **Collections.** The list and the scan history are `ObservableCollection`s, so the rows follow the collection without reloading the page.
 
-**One line chooses the data source**, in [`MauiProgram.cs`](src/ApexPost.Branch/MauiProgram.cs):
+**One place chooses the data source**, in [`MauiProgram.cs`](src/ApexPost.Branch/MauiProgram.cs):
 
 ```csharp
+#if SAMPLE_DATA     // dotnet build -p:SampleData=true
+services.AddSingleton<IShipmentDataService>(_ => new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400)));
+#else
 services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
-// Sample data, without a server:            new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
+#endif
 ```
 
 No page or ViewModel changes with it. This is how the app moved from the sample data of Week 7 to the live API in Week 8.

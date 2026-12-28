@@ -1,11 +1,17 @@
 # Week 9 evidence: the Branch Operations Toolkit
 
-Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Android and on Windows, in the light and the dark theme. All were taken against the running API with its SQL Server database.
+Screenshots of the .NET MAUI app [`src/ApexPost.Branch`](../../src/ApexPost.Branch), on Android and on Windows, in the light and the dark theme. All were taken against the running API with its SQL Server database, except those from the student's phone.
 
-- **The Android screenshots come from the emulator, not from a phone** (Pixel 7, API level 36). Its camera shows a virtual room with a label on the wall, and its location was set by hand to a point in Pune. The times and accuracies on the screens therefore say nothing about a real phone.
+- **The screenshots in `android` come from the emulator, not from a phone** (Pixel 7, API level 36). Its camera shows a virtual room with a label on the wall, and its location was set by hand to a point in Pune. The times and accuracies on the screens therefore say nothing about a real phone.
 - **The data is fictional.** The shipments are those that [`scripts/branch/Add-SampleShipments.ps1`](../../scripts/branch/Add-SampleShipments.ps1) adds to a new database, and the CSV file is [`samples/shipments.csv`](../../samples/shipments.csv). The account `branch.test` was made for the test.
 
 How each use case works is in [WEEK9-DESIGN.md](../../WEEK9-DESIGN.md). How to run the app is in the [README](../../README.md#branch-app-weeks-7-to-9).
+
+## The whole flow, recorded
+
+[recording.mp4](android/recording.mp4), 83 seconds: scan, details, intake with photo and location, back to the details, then a dispatch bag with three scans and its summary.
+
+It is one run on the emulator, driven by a script. The run took 160 seconds because the emulator's camera is slow on this PC. Stretches of waiting were cut out, so the clock on the screen jumps; nothing was added or put in another order.
 
 ## Android
 
@@ -110,6 +116,28 @@ Without the camera, the tracking number can be entered. Without the location, th
 
 The branch finder was photographed before Windows had found the location, so that the picture does not show where the PC stands. For the same reason there is no Windows screenshot of a saved location. A refused location was not tried on Windows. Windows PCs do not vibrate, so the messages alone tell whether a scan was accepted.
 
+## On the student's phone
+
+The student took these on their own Android phone on 28 December 2026. The phone could not reach the API, so the app ran with its built-in sample shipments ([README](../../README.md#branch-app-weeks-7-to-9), step 7). Coordinates, a photographed address and people in the background are covered.
+
+| What | Screenshots |
+|---|---|
+| The own label, shown by the Windows app on a laptop and scanned with the phone | [first scan](phone/d1-screen-1.jpg), [second](phone/d1-screen-2.jpg), [third](phone/d1-screen-3.jpg). The sample data does not contain this number, so the app offers to create it |
+| A scan that opened its shipment | [view](phone/scan-opened-shipment.jpg) |
+| The label page | [view](phone/label-page.jpg) |
+| Camera refused once, and for good | [once](phone/d4-camera-refused.jpg), [for good](phone/d4-camera-refused-for-good.jpg) |
+| Location refused once, and for good | [once](phone/d4-location-refused.jpg), [for good](phone/d4-location-refused-for-good.jpg) |
+| Photo sizes | [1](phone/d2-photo-1.jpg), [2](phone/d2-photo-2.jpg), [3](phone/d2-photo-3.jpg) |
+| Location, Medium | [1](phone/d3-medium-1.jpg), [2](phone/d3-medium-2.jpg), [3](phone/d3-medium-3.jpg) |
+| Location, High | [1](phone/d3-high-1.jpg), [2](phone/d3-high-2.jpg), [3](phone/d3-high-3.jpg) |
+| Dispatch bag with a limit of 2 | [added](phone/d7-1-added.jpg), [duplicate](phone/d7-2-duplicate.jpg), [full](phone/d7-4-full.jpg), [unknown number, in a second bag](phone/d7-3-unknown.jpg) |
+
+## Measurements
+
+The screenshots behind [DECISIONS.md](../../DECISIONS.md) are in [phone](phone) and, for the emulator and Windows, in [decisions](decisions). That file links the numbers to them.
+
 ## Not here yet
 
-The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the own label scanned with a phone, the handwritten parcel label, the trainer's personal code, the handwritten summary of the decisions, and the screen recording. None of the screenshots above stands for one of them.
+The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the handwritten parcel label, the trainer's personal code and the handwritten summary of the decisions. None of the screenshots above stands for one of them.
+
+The own label was also scanned on the emulator: [own-label-scanned.png](android/own-label-scanned.png) shows a label that the Windows app made and saved as a picture, read by the app on the emulator.
