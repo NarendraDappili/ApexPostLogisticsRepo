@@ -7,11 +7,13 @@ ApexPost is a .NET 10 ASP.NET Core MVC application for post-office counters:
 - branch reports;
 - staff and branch administration.
 
+**Repository:** <https://github.com/NarendraDappili/ApexPostLogisticsRepo>
+
 Data lives in **Microsoft SQL Server** (`ApexPostDb`), accessed through **EF Core 10** with code-first migrations.
 
 Week 4 adds the courier side. **Part A** is an offline store for the courier device: shipment scans saved as JSON documents in an embedded **Couchbase Lite** database, with an outbox that uploads them later ([details below](#courier-offline-store-week-4-part-a), [OFFLINE-DESIGN.md](OFFLINE-DESIGN.md)). **Part B** is **ApexPost.Api**, a REST API for tracked shipments and the idempotent upload of those scans, on the same SQL Server database ([details below](#tracking-api-week-4-part-b), [API-NOTES.md](API-NOTES.md)). **Part C** documents that API with OpenAPI and Swagger UI and versions it: v1 keeps the Part B contract and is deprecated, and v2 is current. It also adds **ApexPost.Client**, a typed C# client generated from the committed contract ([details below](#api-documentation-openapi-and-swagger-ui-week-4-part-c), [VERSIONING.md](VERSIONING.md)). **Part D** secures the API, with JWT bearer tokens and Courier/Admin roles, a check that couriers upload only their own scans, API keys for one read-only partner route, and HTTPS with HSTS ([SECURITY.md](SECURITY.md)). It also adds **ApexPost.Courier**, the courier's app. It is a console program on top of the offline store that signs in, uploads Pending scans through a typed client with retries and a circuit breaker, and syncs by itself when the network comes back ([details below](#courier-app-week-4-part-d), [RESILIENCE.md](RESILIENCE.md)).
 
-Weeks 7 and 8 add **ApexPost.Branch**, a .NET MAUI app for branch staff on **Android and Windows**, which works through the tracking API ([details below](#branch-app-weeks-7-and-8), [MAUI-DESIGN.md](MAUI-DESIGN.md)).
+Weeks 7 and 8 add **ApexPost.Branch**, a .NET MAUI app for branch staff on **Android and Windows**, which works through the tracking API ([details below](#branch-app-weeks-7-to-9), [MAUI-DESIGN.md](MAUI-DESIGN.md)). Week 9 makes it the branch's daily tool, with the camera, the location, CSV files, labels and a dispatch bag ([WEEK9-DESIGN.md](WEEK9-DESIGN.md)).
 
 ## Prerequisites
 
@@ -429,9 +431,25 @@ dotnet run --project src/ApexPost.Admin --launch-profile https     # https://loc
 
 The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` by default). A session lasts one hour, as the token does. After that, the next page goes back to the sign-in page, which says the session has expired. **Screens:** a dashboard with the count of shipments per status; the shipments list with status and city filters, paging and "open by tracking number"; each shipment's details with its scan history; and forms to create, edit and delete a shipment (delete asks first). The status is not set here: it changes as couriers scan the parcel. Every refusal from the API is shown in plain words, with the reference to quote: a form's errors next to their fields, 403 and 404 as pages of their own, 409 with a way to reload or open the shipment, and "Try again" when the API is down. **[ADMIN-PANEL.md](ADMIN-PANEL.md)** has the decisions and their reasons, the structure, each error and what the admin sees, how a session ends, and the tests.
 
-## Branch app (Weeks 7 and 8)
+## Branch app (Weeks 7 to 9)
 
-[`ApexPost.Branch`](src/ApexPost.Branch) is a .NET MAUI app for branch staff, for **Android and Windows** from one project. It works through the tracking API with the generated `ApexPost.Client`: sign in, dashboard, shipments with search, filters and paging, shipment details with the scan history, and create, edit and delete. **[MAUI-DESIGN.md](MAUI-DESIGN.md)** explains how it is built, and [docs/week7-8](docs/week7-8/README.md) has the screenshots.
+[`ApexPost.Branch`](src/ApexPost.Branch) is a .NET MAUI app for branch staff, for **Android and Windows** from one project. It works through the tracking API with the generated `ApexPost.Client`: sign in, dashboard, shipments with search, filters and paging, shipment details with the scan history, and create, edit and delete. Since Week 9, staff can also:
+- find a shipment by scanning its label, and make the label with its QR code and barcode;
+- receive a parcel with a photo, its condition and the place;
+- scan a whole dispatch bag;
+- import shipments from a CSV file;
+- find the nearest branch;
+- export the day's report.
+
+**[MAUI-DESIGN.md](MAUI-DESIGN.md)** explains how the app is built, and **[WEEK9-DESIGN.md](WEEK9-DESIGN.md)** the Week 9 part. [docs/week7-8](docs/week7-8/README.md) has the screenshots of Weeks 7 and 8, and [docs/week9](docs/week9/README.md) those of Week 9.
+
+**Allowed packages.** The Week 9 assignment allows three packages besides .NET MAUI itself, and the app uses no others:
+
+| Package | Version | For |
+|---|---|---|
+| `CommunityToolkit.Mvvm` | 8.4.2 | properties and commands of the ViewModels, written by source generators |
+| `CommunityToolkit.Maui` | 16.0.0 | converters, `EventToCommandBehavior`, `FileSaver`. Versions 17 and later need .NET 11 |
+| `ZXing.Net.Maui.Controls` | 0.10.4 | reading and making QR codes and barcodes |
 
 **1. Set up, once per machine:**
 
@@ -452,8 +470,9 @@ The last command creates the account to sign in with; it is the same one as for 
 |---|---|---|
 | Windows | `dotnet run --project src/ApexPost.Api --launch-profile https` | `https://localhost:7245/` |
 | Android emulator | `dotnet run --project src/ApexPost.Api --launch-profile http` | `http://10.0.2.2:5245/` |
+| Android phone on a USB cable | the same as for the emulator | `http://localhost:5245/`, which step 4 forwards to the PC |
 
-`10.0.2.2` is the PC as the emulator sees it. The emulator does not trust the PC's development certificate, so it needs the `http` profile; the `https` profile redirects every call to HTTPS. Plain HTTP is allowed for this one address only, and only in Debug builds. The addresses are in [`ApiAddress.cs`](src/ApexPost.Branch/Services/ApiAddress.cs).
+`10.0.2.2` is the PC as the emulator sees it. Neither the emulator nor a phone trusts the PC's development certificate, so they need the `http` profile; the `https` profile redirects every call to HTTPS. Plain HTTP is allowed for these two addresses only, and only in Debug builds. The addresses are in [`ApiAddress.cs`](src/ApexPost.Branch/Services/ApiAddress.cs).
 
 **3. Add the sample shipments, once**, in a second terminal while the API runs:
 
@@ -468,12 +487,49 @@ A new database has no shipments for the app: the Web app's demo seed fills the c
 
 ```powershell
 dotnet run --project src/ApexPost.Branch -f net10.0-windows10.0.19041.0        # Windows
-dotnet build src/ApexPost.Branch -t:Run -f net10.0-android                     # Android: start the emulator first
+dotnet build src/ApexPost.Branch -t:Run -f net10.0-android                     # Android: start the emulator or connect the phone first
 ```
 
-In Visual Studio, set `ApexPost.Branch` as the start-up project and choose "Windows Machine" or the emulator next to the Run button. The API must already be running.
+In Visual Studio, set `ApexPost.Branch` as the start-up project and choose "Windows Machine", the emulator or the phone next to the Run button. The API must already be running.
 
-To see the app without a server, use the sample data: in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs), replace `new ApiShipmentDataService(…)` with `new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))`. Any user name and password then sign in, except the password `wrong`, which shows the refusal.
+**On a phone** (Android 7 or later), first turn on USB debugging in its developer options, connect it and accept the PC's key on its screen. Then forward the API's port, each time the phone is connected:
+
+```powershell
+adb reverse tcp:5245 tcp:5245        # adb.exe is in the Android SDK's platform-tools folder
+```
+
+The phone's own `localhost:5245` then leads through the cable to the API on the PC. Nothing is opened in the PC's firewall. If the app says "Can't reach the server", run the command again.
+
+**5. Camera and location.** The app asks for each permission when a feature first needs it, and says what to do after a refusal.
+
+| | On a phone | On the emulator |
+|---|---|---|
+| **Camera** | point it at a label: open a shipment in the Windows app, choose Label, and scan it from the screen or on paper | start the emulator with `-camera-back virtualscene`. In its Extended controls (**…**), under Camera, add a picture of a label to the virtual scene. A label can be saved as a picture in the app. Hold Alt to look and walk around the room |
+| **Location** | turn it on in the phone's settings; near a window it is faster | in the Extended controls, under Location, choose a point and press "Set location" |
+| **Vibration** | after every scan: short when accepted, long when rejected | not felt; the frame's colour shows the same |
+
+```powershell
+emulator -avd <name> -camera-back virtualscene        # emulator.exe is in the Android SDK's emulator folder; emulator -list-avds shows the names
+```
+
+**6. What works on Windows.** Everything except scanning with the camera and vibration. No feature is missing without a word, and each has another way to do the job:
+
+| Feature | On Windows |
+|---|---|
+| Scanner, and scanning a dispatch bag | the page says that the camera scanner is not available on this device; the number is typed instead, with the same checks |
+| Photo of a parcel | a picture file is chosen instead of taking a photo |
+| Location at the counter, branch finder | the Windows location service; if it is off or refused, the intake is saved without a place, and the branches stay in alphabetical order |
+| Label, CSV import, day report | the same as on Android |
+
+To try the CSV import, use [`samples/shipments.csv`](samples/shipments.csv) after adding the sample shipments of step 3: 6 of its 15 rows are not valid, and of the 9 that are sent, the API creates 7 and refuses 2.
+
+**7. Without a server.** A phone that cannot reach the API can still try the device features. This builds the app with its own 34 fictional shipments, as a file to install on the phone:
+
+```powershell
+dotnet build src/ApexPost.Branch -f net10.0-android -p:SampleData=true -p:EmbedAssembliesIntoApk=true
+```
+
+The file is `com.apexpost.branch-Signed.apk` in `src/ApexPost.Branch/bin/Debug/net10.0-android`. Any user name and password sign in, except the password `wrong`, which shows the refusal. The sign-in page and Settings say that this is sample data. New shipments are lost when the app closes; saved intakes stay on the phone.
 
 ## Tests
 
@@ -568,7 +624,9 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [DEBUGGING-LOG.md](DEBUGGING-LOG.md): three Week 6 investigations, each from symptom to regression test: a conditional breakpoint and tracepoint (an `int` overflow into a negative SQL `OFFSET`), Visual Studio's Diagnostic Tools (every admin page read the API twice), and a memory dump analysed with `dotnet-dump` (a leak reproduced on purpose).
 - [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
 - [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
-- [MAUI-DESIGN.md](MAUI-DESIGN.md): the Weeks 7 and 8 Branch App for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
+- [MAUI-DESIGN.md](MAUI-DESIGN.md): the Branch App of Weeks 7 to 9 for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
+- [DECISIONS.md](DECISIONS.md): the Week 9 decisions D1 to D8, each with its options, measurements, choice and trade-off.
+- [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support. The screenshots are indexed in [docs/week9/README.md](docs/week9/README.md).
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.
@@ -647,6 +705,55 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 - Every screen and each error case was run against the live API; the screenshots are in [docs/week7-8](docs/week7-8/README.md).
 - The app has no automated tests, because the assignment leaves them out.
 
+## AI usage (Week 9)
+
+The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
+
+**I prepared this DECISIONS.md file from scratch based on my implementation, testing, and observations. I personally tested D1, D2, D3, D4, and D7 on my Android phone and captured the screenshots. I also tested the application on the Android emulator and Windows platform. I selected the barcode scanning library and decided how data should be passed to the edit page. For the remaining decisions, I evaluated the available options and selected suitable values based on the test results and application requirements. I have kept configurable values, such as photo size and dispatch bag capacity, in one place so they can be easily changed whenever required.
+
+**What the student did:**
+- gave the order of the work, one step at a time, and started each step only after merging the one before;
+- tested the app on their own Android phone: scanning, photos, location, refused permissions and the dispatch bag;
+- made every commit, push, pull request and merge. Claude Code never committed.
+
+**What the student changed or decided:**
+
+| The student's finding or decision | What changed |
+|---|---|
+| Chose ZXing as the barcode library | The scanner and the label are built on `ZXing.Net.Maui.Controls` |
+| Decided to keep the edit page as it was, with the whole shipment passed to it | The details page gets a tracking number and reads the shipment from the API; the edit page gets the `Shipment` object |
+| Pointed out that the work runs in a virtual machine, without a phone | The device features were tested on the Android emulator, and what needs a real phone is listed as open |
+| Asked for the project's own test codes, so that the work need not wait for the trainer's code | The scanner was tested with labels of the sample shipments. They are test data and do not stand for the trainer's personal code |
+| Found that the build and test run failed on a pull request | A test of the back end that failed at random was corrected (commit `5dfc9f0`) |
+| Asked for one list of everything that is not covered yet, to be finished together at the end | Every step added its open points to that list |
+
+**What Claude Code did, step by step:**
+
+| Step | What Claude Code did |
+|---|---|
+| S1, bindings | Wrote the plan. Added the allowed packages, compiled every binding and made a binding mistake fail the build |
+| S2, MVVM | Moved the ViewModels to `CommunityToolkit.Mvvm` and deleted the hand-written classes |
+| S3, routes | Replaced the constructor passing by Shell routes with parameters, and added Scan to the bottom bar |
+| S4, themes | Added the System theme, the two behaviors, the Toolkit's converters and a handler customisation |
+| S5, scanner and label | Wrote the scanner page, the label and the camera permission with its refusals |
+| S6, intake | Wrote the counter intake with photo, condition, notes and location, and its storage on the device |
+| S7, dispatch bag | Wrote continuous scanning, the bag, its limit and its summary |
+| S8, CSV import | Wrote the preview, the import with progress and Cancel, and the sample file |
+| S9, branches and report | Wrote the branch finder with 10 fictional branches, the day report and its CSV export |
+| S10, check of the brief | Compared every line of the brief with the running app on both platforms, and added a missing text for an empty bag summary |
+| S11, documents | Wrote WEEK9-DESIGN.md and these README sections, and added the address with which a phone reaches the API |
+| S12, screenshots | Ran every use case on the Android emulator and the replacements on Windows, in both themes, took the screenshots and wrote their index, [docs/week9](docs/week9/README.md) |
+| S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 on the emulator and Windows, and wrote the first draft of DECISIONS.md |
+| S13, sample data | Added the `SampleData` build switch, because the student's phone could not reach the API in the virtual machine |
+| S13, phone results | Named the student's phone screenshots, covered private details in them, and put their numbers into DECISIONS.md |
+| S14, final check | Ran the Release build with warnings as errors, all 1685 back-end tests (0 failed, 0 skipped), the migration check and clean builds of the app for Windows and Android |
+
+**How the work was checked.**
+- Each step ended with a build for both platforms without warnings. CI builds both too.
+- Every use case was run on Windows and on the Android emulator against the live API, including the refused permissions on Android. The emulator's camera shows a virtual room, and its location is set by hand, so these runs say nothing about the speed or accuracy of a real phone.
+- The student ran the app on an Android phone, with the sample data and without the API. The screenshots are in [docs/week9/phone](docs/week9/README.md#on-the-students-phone).
+- The app has no automated tests of its own.
+
 ## Known limitations
 
 - **Simulated services.** Notifications are log entries; identity verification and courier tracking are simulated. There is no payment processing, MFA, account lockout or password rotation.
@@ -657,6 +764,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 - **The partner route uses API keys.** They are hashed, compared in constant time and never logged, but they are long-lived shared secrets; OAuth2 Client Credentials would replace them ([SECURITY.md](SECURITY.md#why-api-keys-are-weaker-than-oauth2-tokens)).
 - **The courier app is a console program, not a MAUI app.** Its token lives in memory only, so the courier signs in again after restarting it. Network changes come from the operating system rather than MAUI's `Connectivity` ([ADR 0029](docs/adr/0029-courier-app-as-console-program.md)).
 - **Branch staff cannot change a shipment's status.** The API allows that to couriers only, and its sign-in endpoint issues only admin tokens. The Branch App sends the change and shows the API's refusal (403) ([MAUI-DESIGN.md](MAUI-DESIGN.md#11-what-the-app-cannot-do-because-the-api-does-not-support-it)).
-- **The Branch App has development addresses only.** It reaches the API on the same PC, from Windows or from the Android emulator. A real phone needs an API address with HTTPS and a trusted certificate.
+- **The Branch App has development addresses only.** It reaches the API on the same PC, from Windows, from the Android emulator, or from a phone on a USB cable. Any other use needs an API address with HTTPS and a trusted certificate.
+- **Intakes and dispatch bags stay in the Branch App.** The API has no endpoint for them. An intake and its photo are kept on the device that received the parcel, the day report covers that device only, and an open bag is lost when the app closes ([WEEK9-DESIGN.md](WEEK9-DESIGN.md#7-what-the-api-does-not-support)).
 - **v1 of the tracking API is deprecated.** It answers until 31 May 2027, and so do the unversioned Part B URLs (`/api/shipments…`), which are an alias of v1. New clients should use `/api/v2`.
 - **Counter and tracked shipments are not linked.** A parcel accepted at the counter does not get a tracking number automatically ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)).

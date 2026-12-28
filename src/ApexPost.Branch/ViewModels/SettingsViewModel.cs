@@ -1,42 +1,67 @@
-using ApexPost.Branch.Mvvm;
+using System.Globalization;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
+using ApexPost.Branch.Themes;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>The settings: the theme, the API address in use and signing out. It makes no call to the back end.</summary>
-public sealed class SettingsViewModel : ViewModelBase
+public sealed partial class SettingsViewModel : ViewModelBase
 {
-    private readonly Action<bool> _useDarkTheme;
-    private bool _isDarkTheme;
+    private readonly IThemeService _theme;
+    private readonly ILocationService _location;
+    private readonly IDispatchBagStore _bags;
 
-    public SettingsViewModel(IShipmentDataService data, string apiAddress, bool isDarkTheme, Action<bool> useDarkTheme, Action signedOut)
-        : base(data)
+    public SettingsViewModel(
+        IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location, IDispatchBagStore bags)
+        : base(data, navigation)
     {
-        ArgumentNullException.ThrowIfNull(useDarkTheme);
-        ArgumentNullException.ThrowIfNull(signedOut);
-        _useDarkTheme = useDarkTheme;
-        _isDarkTheme = isDarkTheme;
-        ApiAddress = apiAddress;
-        SignOutCommand = new RelayCommand(() =>
-        {
-            Data.SignOut();
-            signedOut();
-        });
+        ArgumentNullException.ThrowIfNull(theme);
+        ArgumentNullException.ThrowIfNull(location);
+        ArgumentNullException.ThrowIfNull(bags);
+        _theme = theme;
+        _bags = bags;
+        BagLimit = bags.Limit.ToString(CultureInfo.InvariantCulture);
+        _location = location;
+        GpsAccuracy = location.Accuracy;
+        Theme = theme.Mode;
     }
 
-    public RelayCommand SignOutCommand { get; }
-
-    public string ApiAddress { get; }
+#if SAMPLE_DATA
+    public string ApiAddress { get; } = "Not used: sample data on this device";
+#else
+    public string ApiAddress { get; } = Services.ApiAddress.Value;
+#endif
 
     public string? UserName => Data.User?.UserName;
 
-    /// <summary>Bound two ways to the switch; changing it repaints the app at once.</summary>
-    public bool IsDarkTheme
+    /// <summary>System, Light or Dark. Bound two ways to the options; choosing one repaints the app at once.</summary>
+    [ObservableProperty]
+    public partial ThemeMode Theme { get; set; }
+
+    partial void OnThemeChanged(ThemeMode value) => _theme.Use(value);
+
+    /// <summary>Medium finds a position sooner, High finds a more exact one.</summary>
+    [ObservableProperty]
+    public partial GeolocationAccuracy GpsAccuracy { get; set; }
+
+    partial void OnGpsAccuracyChanged(GeolocationAccuracy value) => _location.Accuracy = value;
+
+    /// <summary>How many parcels a dispatch bag may hold, as typed. A number that cannot be right is marked and not saved.</summary>
+    [ObservableProperty]
+    public partial string BagLimit { get; set; }
+
+    partial void OnBagLimitChanged(string value)
     {
-        get => _isDarkTheme;
-        set
-        {
-            if (SetProperty(ref _isDarkTheme, value)) _useDarkTheme(value);
-        }
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var limit) && limit is >= 1 and <= 100) _bags.Limit = limit;
+    }
+
+    [RelayCommand]
+    private void SignOut()
+    {
+        Data.SignOut();
+        Navigation.ShowSignIn();
     }
 }

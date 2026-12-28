@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
+             x:DataType="vm:ShipmentsViewModel"
              x:Name="Page"
              Title="Shipments"
              HideSoftInputOnTapped="True">
 
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
     <ContentPage.Behaviors>
-        <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <!-- An AbsoluteLayout, because the "New shipment" button and the bottom bar float over the list at fixed places. -->
@@ -66,7 +72,7 @@
             <!-- Status filters. A FlexLayout, so the chips wrap to a second row on a phone. -->
             <FlexLayout Grid.Row="1" Wrap="Wrap" Margin="0,6,0,0" BindableLayout.ItemsSource="{Binding Filters}">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:StatusFilter">
                         <Border Margin="0,0,8,8"
                                 Padding="14,7"
                                 BackgroundColor="{DynamicResource Surface}"
@@ -79,7 +85,7 @@
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding BindingContext.FilterCommand, Source={x:Reference Page}}"
+                                <TapGestureRecognizer Command="{Binding FilterCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}, x:DataType=vm:ShipmentsViewModel}"
                                                       CommandParameter="{Binding}" />
                             </Border.GestureRecognizers>
                             <Label Text="{Binding Status, Converter={StaticResource StatusToText}, ConverterParameter=All}"
@@ -117,14 +123,18 @@
             <RefreshView Grid.Row="4" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}" RefreshColor="{DynamicResource Primary}">
                 <CollectionView ItemsSource="{Binding Shipments}"
                                 SelectionMode="Single"
-                                SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
-                                SelectionChangedCommand="{Binding OpenCommand}">
+                                SelectedItem="{Binding SelectedShipment, Mode=TwoWay}">
+                    <CollectionView.Behaviors>
+                        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                                        EventName="SelectionChanged"
+                                                        Command="{Binding OpenCommand}" />
+                    </CollectionView.Behaviors>
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                     </CollectionView.ItemsLayout>
 
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Shipment">
                             <Border Style="{StaticResource Card}" Padding="16,12">
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="12">
                                     <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" FontSize="16" />

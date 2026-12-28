@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:models="clr-namespace:ApexPost.Branch.Models"
        xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
        xmlns:res="clr-namespace:ApexPost.Branch.Resources"
        x:Class="ApexPost.Branch.AppShell"
+       x:DataType="models:SignedInUser"
        Title="ApexPost Branch"
        FlyoutBackground="{DynamicResource FlyoutSurface}"
        FlyoutWidth="{OnIdiom Phone=290, Desktop=250, Default=270}"
@@ -58,7 +60,7 @@
     </Shell.FlyoutHeader>
 
     <Shell.ItemTemplate>
-        <DataTemplate>
+        <DataTemplate x:DataType="BaseShellItem">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Padding="18,0" HeightRequest="{OnPlatform Android=52, WinUI=44}">
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroupList>
@@ -76,13 +78,14 @@
                         </VisualStateGroup>
                     </VisualStateGroupList>
                 </VisualStateManager.VisualStateGroups>
-                <Label Text="{Binding Icon.Glyph}" Style="{StaticResource Icon}" />
+                <Label Text="{Binding Icon, Converter={StaticResource IconToGlyph}}" Style="{StaticResource Icon}" />
                 <Label Grid.Column="1" Text="{Binding Title}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
             </Grid>
         </DataTemplate>
     </Shell.ItemTemplate>
 
-    <!-- AppShell.xaml.cs gives each item its page, because a page gets its ViewModel through its constructor. -->
+    <!-- AppShell.xaml.cs says which page each item shows. The pages that open on top of these are registered in
+         Navigation/Routes.cs. -->
     <FlyoutItem Title="Dashboard" Route="{x:Static nav:Routes.Dashboard}">
         <FlyoutItem.Icon>
             <FontImageSource FontFamily="{x:Static res:Icons.Font}" Glyph="{x:Static res:Icons.Dashboard}" />

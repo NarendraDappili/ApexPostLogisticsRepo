@@ -105,8 +105,9 @@ public sealed class StructuredLoggingTests(SqlApiFactory factory)
 
         // The requests were logged: the check below is not passing on an empty log.
         Assert.Equal(3, RequestEvents(logs).Count);
-        string[] secrets = [bearer, bearer[..20], TestPartnerKeys.NorthwindKey, "Ama Mensah", "12 Harbour Road", "+44 20 7946 0000", "7946"];
+        string[] secrets = [bearer, bearer[..20], TestPartnerKeys.NorthwindKey, "Ama Mensah", "12 Harbour Road", "+44 20 7946 0000"];
         Assert.All(logs.Events, logged => Assert.All(secrets, secret => Assert.DoesNotContain(secret, Written(logged), StringComparison.Ordinal)));
+        Assert.DoesNotContain(logs.Events, logged => RecipientPhoneTrace.IsIn(Written(logged)));
     }
 
     private WebApplicationFactory<Program> WithLogs(CapturingLoggerProvider logs) =>

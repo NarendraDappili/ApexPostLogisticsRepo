@@ -1,3 +1,4 @@
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using ApexPost.Branch.Themes;
 using ApexPost.Branch.ViewModels;
@@ -6,22 +7,23 @@ using ApexPost.Branch.Views;
 namespace ApexPost.Branch;
 
 /// <summary>
-/// The application: its resources (App.xaml), its theme, the one data service, and which of the two roots the window
+/// The application: its resources (App.xaml), its theme, and which of the two roots the window
 /// shows: the sign-in page or, once signed in, the Shell.
 /// </summary>
 public partial class App : Application
 {
-    // The one place that chooses where the data comes from. For the sample data, without a server:
-    // new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400))
-    private readonly IShipmentDataService _data = new ApiShipmentDataService(new Uri(ApiAddress.Value));
+    private readonly IServiceProvider _services;
 
-    public App()
+    public App(IServiceProvider services, IShipmentDataService data, INavigationService navigation)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(navigation);
         InitializeComponent();
-        // The theme chosen in Settings at an earlier start, or the device's own until the user picks one.
-        AppThemes.Apply(this, AppThemes.Chosen(PlatformAppTheme));
+        _services = services;
+        AppThemes.Start(this);
         // Any 401, from any screen, ends here.
-        _data.SessionExpired += (_, _) => Dispatcher.Dispatch(() => ShowSignIn(UserMessages.SessionExpired));
+        data.SessionExpired += (_, _) => Dispatcher.Dispatch(() => navigation.ShowSignIn(UserMessages.SessionExpired));
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -33,14 +35,9 @@ public partial class App : Application
         titleBar.SetDynamicResource(TitleBar.ForegroundColorProperty, "TextPrimary");
 
         // Android creates the window again after it has closed the screen but not the app: stay signed in then.
-        Page root = _data.User is null ? CreateSignInPage(null) : CreateShell();
+        Page root = _services.GetRequiredService<IShipmentDataService>().User is null
+            ? _services.GetRequiredService<SignInPage>()
+            : _services.GetRequiredService<AppShell>();
         return new Window(root) { Title = title, TitleBar = titleBar, MinimumWidth = 360, MinimumHeight = 560 };
     }
-
-    private void ShowSignIn(string? notice) => Windows[0].Page = CreateSignInPage(notice);
-
-    private SignInPage CreateSignInPage(string? notice) =>
-        new(new SignInViewModel(_data, signedIn: () => Windows[0].Page = CreateShell(), notice));
-
-    private AppShell CreateShell() => new(_data, signedOut: () => ShowSignIn(null));
 }

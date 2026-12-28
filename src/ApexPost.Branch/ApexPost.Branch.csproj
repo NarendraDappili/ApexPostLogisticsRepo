@@ -26,8 +26,13 @@
     -->
     <MauiXamlInflator>XamlC</MauiXamlInflator>
     <NoWarn>$(NoWarn);MAUI1001</NoWarn>
-    <!-- These two only suggest compiled bindings (x:DataType), which are outside this assignment's scope. -->
-    <NoWarn>$(NoWarn);XC0022;XC0025</NoWarn>
+    <!--
+      Compiled bindings everywhere (Week 9, Part A). A binding without x:DataType (XC0022), or one with a Source that
+      is not compiled (XC0025), fails the build. So do a DataTemplate without its own x:DataType (XC0024) and a path
+      that does not exist (XC0045). The switch compiles the bindings that have a Source.
+    -->
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025;XC0024;XC0045</WarningsAsErrors>
     <!-- Windows only: the rule reports a start-up file that the Windows App SDK package adds to the build, not this
          project's code, which has no P/Invoke (SECURITY-FINDINGS.md, section 4). -->
     <NoWarn Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">$(NoWarn);CA5392</NoWarn>
@@ -36,6 +41,9 @@
     <ApplicationId>com.apexpost.branch</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- Off by default. With -p:SampleData=true the app uses its own sample shipments and never calls the API (README). -->
+    <DefineConstants Condition="'$(SampleData)' == 'true'">$(DefineConstants);SAMPLE_DATA</DefineConstants>
 
     <!-- A plain .exe on Windows: no certificate and no package installation are needed to run it. -->
     <WindowsPackageType>None</WindowsPackageType>
@@ -51,10 +59,17 @@
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#14213D" BaseSize="160,160" />
     <MauiImage Include="Resources\Images\*" />
     <MauiFont Include="Resources\Fonts\*" />
+    <!-- Packed as they are; the app opens them by name. -->
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Stays at 16: versions 17 and later need .NET 11. -->
+    <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+    <!-- Reads codes with the camera and draws the QR code and the Code 128 barcode of a label. -->
+    <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
   </ItemGroup>
 
   <ItemGroup>

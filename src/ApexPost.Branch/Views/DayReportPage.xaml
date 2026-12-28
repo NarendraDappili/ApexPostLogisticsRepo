@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.DayReportPage"
+             x:DataType="vm:DayReportViewModel"
+             x:Name="Page"
+             Title="Day report">
+
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource SpacingSmall}" Padding="16" MaximumWidthRequest="{StaticResource PageMaxWidth}">
+        <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="{Binding Report.Intakes.Count, StringFormat='Parcels received: {0}'}" Style="{StaticResource Subtitle}" />
+                            <Label Text="On this device" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <DatePicker Grid.Column="1" Date="{Binding Day, Mode=TwoWay}" MaximumDate="{Binding Today, Mode=OneTime}" Format="d MMM yyyy" SemanticProperties.Description="Day of the report" />
+                    </Grid>
+                    <!-- Two by two on a phone, and in one row on a desktop. -->
+                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Report.Conditions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ConditionCount">
+                                <VerticalStackLayout FlexLayout.Basis="{OnIdiom Phone='50%', Default='25%'}" Padding="0,4">
+                                    <Label Text="{Binding Count}" FontFamily="OpenSansSemibold" FontSize="24" />
+                                    <Label Text="{Binding Condition}" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                    <Label Style="{StaticResource Caption}">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}With a photo: {0} · With a location: {1}">
+                                <Binding Path="Report.WithPhoto" />
+                                <Binding Path="Report.WithLocation" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Report.Intakes}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Intake">
+                    <Border Style="{StaticResource Card}" Padding="16,10">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                            <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                            <Label Grid.Column="1" Text="{Binding Condition}" HorizontalOptions="End" />
+                            <Label Grid.Row="1" Text="{Binding Position, Converter={StaticResource PositionToText}, TargetNullValue='No location'}" Style="{StaticResource Caption}" />
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="8" HorizontalOptions="End">
+                                <Label Text="Photo" Style="{StaticResource Caption}" IsVisible="{Binding PhotoFile, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding ReceivedAtUtc.LocalDateTime, StringFormat='{0:HH:mm}'}" Style="{StaticResource Caption}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="No parcels were received on this day." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" MinimumHeightRequest="80" Padding="24" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource SpacingSmall}">
+            <Label Text="{Binding SavedMessage}" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" IsVisible="{Binding SavedMessage, Converter={StaticResource HasText}}" />
+            <Button Text="Save as CSV" Command="{Binding ExportCommand}" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

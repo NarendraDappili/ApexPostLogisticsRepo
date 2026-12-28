@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.IntakeCard"
+             x:DataType="controls:IntakeCard"
+             x:Name="Root">
+
+    <Border Style="{StaticResource Card}">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+              ColumnDefinitions="{OnIdiom Phone='96,*', Default='180,*'}"
+              RowSpacing="12"
+              ColumnSpacing="12">
+            <Label Text="Received" Style="{StaticResource Caption}" />
+            <Label Grid.Column="1" Text="{Binding Intake.ReceivedAtUtc.LocalDateTime, Source={x:Reference Root}, StringFormat='{0:d MMM yyyy, HH:mm}'}" />
+            <Label Grid.Row="1" Text="Condition" Style="{StaticResource Caption}" />
+            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Intake.Condition, Source={x:Reference Root}}" />
+            <Label Grid.Row="2" Text="Place" Style="{StaticResource Caption}" />
+            <VerticalStackLayout Grid.Row="2" Grid.Column="1">
+                <Label Text="{Binding Intake.Position, Source={x:Reference Root}, Converter={StaticResource PositionToText}, TargetNullValue='Saved without a location'}" />
+                <Label Text="{Binding Intake.Position.AccuracyMeters, Source={x:Reference Root}, StringFormat='Accurate to {0:F0} m'}"
+                       Style="{StaticResource Caption}"
+                       IsVisible="{Binding Intake.Position.AccuracyMeters, Source={x:Reference Root}, Converter={StaticResource Exists}, FallbackValue=False}" />
+            </VerticalStackLayout>
+            <Label Grid.Row="3" Text="Notes" Style="{StaticResource Caption}" />
+            <Label Grid.Row="3" Grid.Column="1" Text="{Binding Intake.Notes, Source={x:Reference Root}, TargetNullValue='None'}" />
+            <Label Grid.Row="4" Text="Photo" Style="{StaticResource Caption}" />
+            <Image Grid.Row="4" Grid.Column="1"
+                   Source="{Binding Intake.PhotoFile, Source={x:Reference Root}, Converter={StaticResource PhotoToImage}}"
+                   Aspect="AspectFit"
+                   HeightRequest="200"
+                   HorizontalOptions="Start"
+                   SemanticProperties.Description="Photo of the parcel" />
+        </Grid>
+    </Border>
+
+</ContentView>

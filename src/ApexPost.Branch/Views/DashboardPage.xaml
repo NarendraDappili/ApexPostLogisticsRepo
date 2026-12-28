@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:nav="clr-namespace:ApexPost.Branch.Navigation"
              xmlns:res="clr-namespace:ApexPost.Branch.Resources"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             x:Name="Page"
              Title="Dashboard">
 
+    <!-- A behavior is not in the page's tree, so it is given the page's ViewModel here. -->
     <ContentPage.Behaviors>
-        <behaviors:AppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        EventName="Appearing"
+                                        Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <ContentPage.Resources>
@@ -50,8 +56,7 @@
         </VisualStateManager.VisualStateGroups>
 
         <ScrollView>
-            <!-- The space at the bottom keeps the last row clear of the floating bar. -->
-            <VerticalStackLayout Padding="{OnIdiom Phone='16,16,16,110', Default='28,24,28,110'}" Spacing="18">
+            <VerticalStackLayout Padding="{StaticResource BarPagePadding}" Spacing="18">
 
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                     <VerticalStackLayout Spacing="2">
@@ -118,6 +123,51 @@
                         <HorizontalStackLayout Spacing="12">
                             <Label Text="{x:Static res:Icons.Search}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
                             <Label Text="Browse shipments" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ReceiveCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Receive}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Receive parcel" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DispatchBagCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Bag}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Dispatch bag" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ImportCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Import}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Import CSV" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding FindBranchCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Branch}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Find a branch" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DayReportCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{x:Static res:Icons.Report}" Style="{StaticResource Icon}" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="Day report" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
                     <Border Style="{StaticResource Tile}" FlexLayout.Grow="{OnIdiom Phone=1, Default=0}">

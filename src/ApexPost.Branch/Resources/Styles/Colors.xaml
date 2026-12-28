@@ -10,6 +10,19 @@
     <Color x:Key="BrandAmber">#FFB703</Color>
     <Color x:Key="White">#FFFFFF</Color>
 
+    <!-- The line around what floats over a page. Only the FloatingBar style uses them, through AppThemeBinding. -->
+    <Color x:Key="FloatingLineOnLight">#B4C1D6</Color>
+    <Color x:Key="FloatingLineOnDark">#5B6E94</Color>
+
+    <!-- A label is black on white paper in both themes: it is printed, and scanners need the contrast. -->
+    <Color x:Key="LabelPaper">#FFFFFF</Color>
+    <Color x:Key="LabelInk">#000000</Color>
+
+    <!-- What lies over the camera's picture, which is the same in both themes. -->
+    <Color x:Key="ScannerShade">#99000000</Color>
+    <Color x:Key="ScanAccepted">#22C55E</Color>
+    <Color x:Key="ScanRejected">#EF4444</Color>
+
     <!-- One colour per shipment status: the badge, the statistic cards and the scan history all take them from here.
          White text on each of them has a contrast of at least 4.5:1 (WCAG AA). -->
     <Color x:Key="StatusCreated">#475569</Color>
@@ -18,5 +31,17 @@
     <Color x:Key="StatusOutForDelivery">#B45309</Color>
     <Color x:Key="StatusDelivered">#15803D</Color>
     <Color x:Key="StatusFailed">#B91C1C</Color>
+
+    <!-- The counter of a dispatch bag, also with white text. -->
+    <Color x:Key="BagOpen">#1D4ED8</Color>
+    <Color x:Key="BagNearlyFull">#B45309</Color>
+    <Color x:Key="BagFull">#B91C1C</Color>
+
+    <!-- The state of a CSV row, also with white text. The converter finds them by the state's name. -->
+    <Color x:Key="ImportReady">#475569</Color>
+    <Color x:Key="ImportInvalid">#B45309</Color>
+    <Color x:Key="ImportSending">#1D4ED8</Color>
+    <Color x:Key="ImportCreated">#15803D</Color>
+    <Color x:Key="ImportRefused">#B91C1C</Color>
 
 </ResourceDictionary>

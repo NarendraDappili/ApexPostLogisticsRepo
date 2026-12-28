@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.IntakePage"
+             x:DataType="vm:IntakeViewModel"
+             Title="Receive at counter">
+
+    <ScrollView SafeAreaEdges="SoftInput">
+        <VerticalStackLayout Padding="{StaticResource FormPagePadding}" Spacing="{StaticResource SpacingLarge}" MaximumWidthRequest="720">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding TrackingNumber}" Style="{StaticResource Title}" IsVisible="{Binding TrackingNumber, Converter={StaticResource HasText}}" />
+                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="26" HeightRequest="26" VerticalOptions="Center" />
+            </Grid>
+            <Label Text="{Binding Shipment.City, StringFormat='To {0}'}" Style="{StaticResource Caption}" IsVisible="{Binding HasShipment}" />
+
+            <controls:ErrorBanner Message="{Binding ErrorMessage}" CanRetry="{Binding CanRetry}" RetryCommand="{Binding RetryCommand}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding CanScan}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Scan the label of the parcel you receive, or enter its number." />
+                    <Button Text="Scan parcel" Command="{Binding ScanCommand}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- The form, until the intake is saved. -->
+            <VerticalStackLayout Spacing="{StaticResource SpacingLarge}" IsVisible="{Binding CanChange}">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
+                        <Label Text="Photo" Style="{StaticResource Subtitle}" />
+                        <Label Text="{Binding PhotoHint, Mode=OneTime}" Style="{StaticResource Caption}" IsVisible="{Binding PhotoHint, Mode=OneTime, Converter={StaticResource HasText}}" />
+                        <Image Source="{Binding PhotoFile, Converter={StaticResource PhotoToImage}}"
+                               Aspect="AspectFit"
+                               HeightRequest="220"
+                               SemanticProperties.Description="Photo of the parcel" />
+                        <Label Text="{Binding PhotoSize}" Style="{StaticResource Caption}" IsVisible="{Binding HasPhoto}" />
+                        <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}">
+                            <Button Text="{Binding AddPhotoText}" Style="{StaticResource SecondaryButton}" Command="{Binding AddPhotoCommand}" />
+                            <Button Text="Remove" Style="{StaticResource SecondaryButton}" Command="{Binding RemovePhotoCommand}" IsVisible="{Binding HasPhoto}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <controls:AccessNotice Message="{Binding CameraMessage}" ActionText="{Binding CameraAction}" ActionCommand="{Binding ChangeCameraAccessCommand}" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
+                        <Label Text="Condition" Style="{StaticResource Subtitle}" />
+                        <StackLayout Style="{StaticResource OptionGroup}"
+                                     RadioButtonGroup.GroupName="Condition"
+                                     RadioButtonGroup.SelectedValue="{Binding Condition, Mode=TwoWay}">
+                            <RadioButton Content="Good" Value="{x:Static models:ParcelCondition.Good}" />
+                            <RadioButton Content="Damaged" Value="{x:Static models:ParcelCondition.Damaged}" />
+                            <RadioButton Content="Wet" Value="{x:Static models:ParcelCondition.Wet}" />
+                            <RadioButton Content="Opened" Value="{x:Static models:ParcelCondition.Opened}" />
+                        </StackLayout>
+                        <controls:FormField Label="Notes (optional)">
+                            <Editor x:Name="NotesInput"
+                                    Text="{Binding Notes, Mode=TwoWay}"
+                                    Placeholder="For example: corner dented"
+                                    MaxLength="300"
+                                    HeightRequest="96" />
+                        </controls:FormField>
+                        <Label Text="{Binding Text.Length, Source={x:Reference NotesInput}, x:DataType=Editor, StringFormat='{0} of 300 characters', FallbackValue='0 of 300 characters'}"
+                               Style="{StaticResource Caption}"
+                               HorizontalTextAlignment="End" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- A problem with the location takes the place of the button, where the user is looking. -->
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}" IsVisible="{Binding CanSkipLocation, Converter={StaticResource Not}}">
+                    <Button Text="Mark received here" Command="{Binding ReceiveCommand}" />
+                    <Label Text="Reads the location and saves the intake on this device" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" IsVisible="{Binding IsLocating, Converter={StaticResource Not}}" />
+                    <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}" HorizontalOptions="Center" IsVisible="{Binding IsLocating}">
+                        <ActivityIndicator IsRunning="{Binding IsLocating}" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                        <Label Text="Finding the location. This can take a few seconds." Style="{StaticResource Caption}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <controls:AccessNotice Message="{Binding LocationMessage}" ActionText="{Binding LocationAction}" ActionCommand="{Binding ChangeLocationAccessCommand}" />
+                <Button Text="Save without location" Style="{StaticResource SecondaryButton}" Command="{Binding SaveWithoutLocationCommand}" IsVisible="{Binding CanSkipLocation}" />
+            </VerticalStackLayout>
+
+            <!-- What was saved. -->
+            <VerticalStackLayout Spacing="{StaticResource SpacingLarge}" IsVisible="{Binding IsSaved}">
+                <Label Text="Received and saved on this device" Style="{StaticResource Subtitle}" />
+                <controls:IntakeCard Intake="{Binding Saved}" />
+                <Label Text="{Binding Measurement}" Style="{StaticResource Caption}" IsVisible="{Binding Measurement, Converter={StaticResource HasText}}" />
+                <Button Text="Done" Command="{Binding CloseCommand}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

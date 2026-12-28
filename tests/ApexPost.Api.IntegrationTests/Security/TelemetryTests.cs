@@ -83,8 +83,9 @@ public sealed class TelemetryTests(SqlApiFactory factory)
         await spans.WaitForAsync(exported => exported.Count(span => span.Kind == ActivityKind.Server) >= 3);
         var exported = spans.Snapshot();
         Assert.Contains(exported, span => span.GetTagItem("db.query.text") is string text && text.Contains("INSERT", StringComparison.Ordinal));
-        string[] secrets = [bearer, bearer[..20], TestPartnerKeys.NorthwindKey, "Ama Mensah", "12 Harbour Road", "+44 20 7946 0000", "7946", "Depot 4"];
+        string[] secrets = [bearer, bearer[..20], TestPartnerKeys.NorthwindKey, "Ama Mensah", "12 Harbour Road", "+44 20 7946 0000", "Depot 4"];
         Assert.All(exported, span => Assert.All(secrets, secret => Assert.DoesNotContain(secret, ExportedSpans.Exported(span), StringComparison.Ordinal)));
+        Assert.DoesNotContain(exported, span => RecipientPhoneTrace.IsIn(ExportedSpans.Exported(span)));
     }
 
     [Fact]
