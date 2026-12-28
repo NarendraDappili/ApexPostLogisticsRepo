@@ -441,7 +441,7 @@ The panel finds the API at `ApexPostApi:BaseAddress` (`https://localhost:7245/` 
 - find the nearest branch;
 - export the day's report.
 
-**[MAUI-DESIGN.md](MAUI-DESIGN.md)** explains how the app is built, and **[WEEK9-DESIGN.md](WEEK9-DESIGN.md)** the Week 9 part. [docs/week7-8](docs/week7-8/README.md) has the screenshots of Weeks 7 and 8.
+**[MAUI-DESIGN.md](MAUI-DESIGN.md)** explains how the app is built, and **[WEEK9-DESIGN.md](WEEK9-DESIGN.md)** the Week 9 part. [docs/week7-8](docs/week7-8/README.md) has the screenshots of Weeks 7 and 8, and [docs/week9](docs/week9/README.md) those of Week 9.
 
 **Allowed packages.** The Week 9 assignment allows three packages besides .NET MAUI itself, and the app uses no others:
 
@@ -619,7 +619,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [MOBILE-SECURITY.md](MOBILE-SECURITY.md): the courier client's security against OWASP MASVS v2: where the token lives, what the device stores and for how long, transport, device logs, and the risks accepted.
 - [ADMIN-PANEL.md](ADMIN-PANEL.md): the Week 6 Blazor admin panel: decisions, structure, screens, how each API error is shown, what happens when the session ends, and its tests.
 - [MAUI-DESIGN.md](MAUI-DESIGN.md): the Branch App of Weeks 7 to 9 for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
-- [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support.
+- [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support. The screenshots are indexed in [docs/week9/README.md](docs/week9/README.md).
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.
@@ -734,6 +734,7 @@ The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI codi
 | S9, branches and report | Wrote the branch finder with 10 fictional branches, the day report and its CSV export |
 | S10, check of the brief | Compared every line of the brief with the running app on both platforms, and added a missing text for an empty bag summary |
 | S11, documents | Wrote WEEK9-DESIGN.md and these README sections, and added the address with which a phone reaches the API |
+| S12, screenshots | Ran every use case on the Android emulator and the replacements on Windows, in both themes, took the screenshots and wrote their index, [docs/week9](docs/week9/README.md) |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.

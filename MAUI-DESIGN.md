@@ -2,7 +2,7 @@
 
 The Branch App, [`src/ApexPost.Branch`](src/ApexPost.Branch), is a .NET MAUI app for the staff of a post-office branch, built for Android and Windows from one project. Staff sign in, see the totals per status, find a shipment, read its scan history, and create, edit and delete shipments. All its data comes from the existing ApexPost API v2, through the generated typed client `ApexPost.Client`. The API was not changed for it.
 
-How to run it is in the [README](README.md#branch-app-weeks-7-to-9). The screenshots are in [docs/week7-8](docs/week7-8/README.md). [WEEK9-DESIGN.md](WEEK9-DESIGN.md) sums up what Week 9 added: the route table, the move to the Community Toolkit, and each use case with its permissions and what it does on Windows.
+How to run it is in the [README](README.md#branch-app-weeks-7-to-9). The screenshots are in [docs/week7-8](docs/week7-8/README.md) and, for Week 9, in [docs/week9](docs/week9/README.md). [WEEK9-DESIGN.md](WEEK9-DESIGN.md) sums up what Week 9 added: the route table, the move to the Community Toolkit, and each use case with its permissions and what it does on Windows.
 
 **Contents:**
 1. [Project structure](#1-project-structure)
