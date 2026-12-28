@@ -131,6 +131,7 @@ The student took these on their own Android phone on 28 December 2026. The phone
 | Location, Medium | [1](phone/d3-medium-1.jpg), [2](phone/d3-medium-2.jpg), [3](phone/d3-medium-3.jpg) |
 | Location, High | [1](phone/d3-high-1.jpg), [2](phone/d3-high-2.jpg), [3](phone/d3-high-3.jpg) |
 | Dispatch bag with a limit of 2 | [added](phone/d7-1-added.jpg), [duplicate](phone/d7-2-duplicate.jpg), [full](phone/d7-4-full.jpg), [unknown number, in a second bag](phone/d7-3-unknown.jpg) |
+| The handwritten parcel label, photographed with the phone's own camera and not in the app. The year on it should read 2026 | [view](phone/parcel-label-handwritten.jpg) |
 
 ## Measurements
 
@@ -138,6 +139,6 @@ The screenshots behind [DECISIONS.md](../../DECISIONS.md) are in [phone](phone) 
 
 ## Not here yet
 
-The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the handwritten parcel label, the trainer's personal code and the handwritten summary of the decisions. None of the screenshots above stands for one of them.
+The assignment also asks for evidence that only the student can make, and this folder does not have it yet: the handwritten parcel label received in the app with a photo and the location, the trainer's personal code and the handwritten summary of the decisions. None of the screenshots above stands for one of them.
 
 The own label was also scanned on the emulator: [own-label-scanned.png](android/own-label-scanned.png) shows a label that the Windows app made and saved as a picture, read by the app on the emulator.
