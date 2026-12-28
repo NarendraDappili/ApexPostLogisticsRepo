@@ -746,6 +746,7 @@ The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI codi
 | S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 on the emulator and Windows, and wrote the first draft of DECISIONS.md |
 | S13, sample data | Added the `SampleData` build switch, because the student's phone could not reach the API in the virtual machine |
 | S13, phone results | Named the student's phone screenshots, covered private details in them, and put their numbers into DECISIONS.md |
+| S14, final check | Ran the Release build with warnings as errors, all 1685 back-end tests (0 failed, 0 skipped), the migration check and clean builds of the app for Windows and Android |
 
 **How the work was checked.**
 - Each step ended with a build for both platforms without warnings. CI builds both too.
