@@ -709,7 +709,7 @@ The Branch App was made with **Claude Code**, Anthropic's AI coding assistant, w
 
 The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI coding assistant, working in this repository on the developer's machine. The student decided and Claude Code carried out, as follows.
 
-**[DECISIONS.md](DECISIONS.md) was drafted by Claude Code.** The student measured D1, D2, D3, D4 and D7 on their own phone and took those screenshots; Claude Code ran the measurements on the emulator and in the Windows app. The student asked for the draft and reported that the trainer allows it. The student chose the barcode library and what is passed to the edit page; Claude Code proposed the other values, such as the size of a photo or the limit of a bag. Each can be changed in one place.
+**Claude Code prepared the first draft of [DECISIONS.md](DECISIONS.md); the student then reworded it.** The student measured D1, D2, D3, D4 and D7 on their own phone and took those screenshots; Claude Code ran the measurements on the emulator and in the Windows app. The student asked for the draft and reported that the trainer allows it. Claude Code also restored the headings and tables of the reworded text. The student chose the barcode library and what is passed to the edit page; Claude Code proposed the other values, such as the size of a photo or the limit of a bag. Each can be changed in one place.
 
 **What the student did:**
 - gave the order of the work, one step at a time, and started each step only after merging the one before;
@@ -743,7 +743,7 @@ The Branch Operations Toolkit was made with **Claude Code**, Anthropic's AI codi
 | S10, check of the brief | Compared every line of the brief with the running app on both platforms, and added a missing text for an empty bag summary |
 | S11, documents | Wrote WEEK9-DESIGN.md and these README sections, and added the address with which a phone reaches the API |
 | S12, screenshots | Ran every use case on the Android emulator and the replacements on Windows, in both themes, took the screenshots and wrote their index, [docs/week9](docs/week9/README.md) |
-| S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 and drafted DECISIONS.md |
+| S13, recording | Recorded the whole flow on the emulator with a script and cut out the waiting, and scanned a label from the Windows app. Measured D1 to D8 on the emulator and Windows, and wrote the first draft of DECISIONS.md |
 | S13, sample data | Added the `SampleData` build switch, because the student's phone could not reach the API in the virtual machine |
 | S13, phone results | Named the student's phone screenshots, covered private details in them, and put their numbers into DECISIONS.md |
 

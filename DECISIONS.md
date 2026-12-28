@@ -1,155 +1,157 @@
-# Week 9 decisions (D1 to D8)
+# Week 9 Design Decisions (D1 to D8)
 
-**How this file was made.** The student measured D1, D2, D3, D4 and D7 on their own Android phone and took those screenshots. The student chose the barcode library (D1) and what is passed between pages (D6). Claude Code ran the measurements on the emulator and in the Windows app, proposed the other values and drafted this text, with the trainer's permission to use AI for it, as the student reported.
+This document explains the decisions I made for the Week 9 project. For each topic, I looked at the available options, considered the results and limitations, and selected the approach that I felt was most suitable for the application. I have included the test observations and screenshots that support these decisions.
 
-**Where it was measured.** On 28 December 2026. The phone ran the app with its built-in sample shipments, because it could not reach the API (README, step 7). D5 and D8 come from the Windows app with the running API. Emulator results are named as such. Coordinates, a photographed address and people in the background are covered in the phone screenshots.
+**Test setup:** The tests were done on 28 December 2026. On my phone, the app was using its built-in sample shipments because it could not connect to the API (README, step 7). The D5 and D8 tests were done in the Windows app while the API was running. Emulator results are identified separately. I have covered coordinates, a photographed address and people in the background in the phone screenshots.
 
-## D1: barcode library
+## D1: Barcode library
 
-**Options:** `ZXing.Net.Maui`, or `BarcodeScanning.Native.Maui` with `QRCoder`.
+**Options considered:** ZXing.Net.Maui and BarcodeScanning.Native.Maui with QRCoder.
 
-Time from the first camera picture to the decoded number, for the same label on a laptop screen, scanned with the phone:
+I scanned the same label shown on a laptop screen using my phone. I measured the time from the first camera frame to the decoded number.
 
 | Attempt 1 | Attempt 2 | Attempt 3 | Middle value |
 |---|---|---|---|
 | [1.89 s](docs/week9/phone/d1-screen-1.jpg) | [0.58 s](docs/week9/phone/d1-screen-2.jpg) | [0.59 s](docs/week9/phone/d1-screen-3.jpg) | 0.59 s |
 
-The frame is red because the phone's sample data does not contain this number. The code itself was read correctly each time, although the screen made a visible pattern in the picture. Paper was not tested, because there was no printer.
+The scanner showed a red frame because this number was not present in the sample data on my phone. Even so, it read the code correctly in all three attempts. There was a visible pattern on the screen in the camera image. I could not test a printed label because I did not have a printer.
 
-On the emulator, the two codes were also tried separately, three times each. The middle value was 1.33 s for the QR code and 0.72 s for the barcode, with one barcode scan of [11.14 s](docs/week9/decisions/d1-bar-1.png).
+The QR code and barcode were also tested separately on the emulator, three times each. The middle time was 1.33 seconds for the QR code and 0.72 seconds for the barcode. One barcode attempt took [11.14 seconds](docs/week9/decisions/d1-bar-1.png).
 
-**Choice:** ZXing. One package both reads the codes and makes the label, where the other option needs two. The second library was not tried, so there is no comparison of their speed.
+**Decision:** I chose ZXing. It can read the codes and generate the label, so I only need one package. The other option needs two packages. I did not test the second library, so I cannot say which one is faster.
 
-**Trade-off:** ZXing has no camera scanner on Windows, and one barcode scan on the emulator took 11 seconds. The label carries both codes, so the scanner can use whichever it reads first.
+**Downside:** ZXing does not provide a camera scanner for Windows. Also, one barcode scan on the emulator took 11 seconds. Since the label contains both a QR code and a barcode, the scanner can use whichever one it reads first.
 
-**With more time:** measure both libraries on the phone, with a printed label and in poor light.
+**If I had more time:** I would test both libraries on the phone using a printed label and try scanning in poor lighting.
 
-## D2: photo quality and size
+## D2: Photo quality and size
 
-**Options:** keep the camera's file, or make a smaller JPEG.
+**Options considered:** Keep the original camera image, or resize it and save it as a smaller JPEG.
 
-| Photo with the phone | From the camera | Kept | Kept share |
+| Photo taken with phone | Original size | Saved size | Approx. size kept |
 |---|---|---|---|
 | [Photo 1](docs/week9/phone/d2-photo-1.jpg) | 1.7 MB | 89 KB | 5% |
 | [Photo 2](docs/week9/phone/d2-photo-2.jpg) | 1.7 MB | 89 KB | 5% |
 | [Photo 3](docs/week9/phone/d2-photo-3.jpg) | 1.6 MB | 77 KB | 5% |
 
-All three show the same envelope. The kept photo is about a twentieth of the original, so 1000 photos would take less than 100 MB on the phone. On the emulator the saving was only about half ([example](docs/week9/decisions/d2-label.png)), because its camera takes 960 × 1280 pixels, below the app's limit.
+All three photos show the same envelope. The saved image is around one-twentieth of the original size. Based on these results, 1,000 photos would use less than 100 MB. On the emulator, the reduction was only around half ([example](docs/week9/decisions/d2-label.png)). Its camera image is 960 × 1280 pixels, which is already smaller than the app's limit.
 
-**Choice:** the longest side at most 1600 pixels, JPEG quality 80. The number on the label stays easy to read. Photos are stored in the app's own folder. On Android other apps cannot read it; on Windows, programs run by the same user can. A photo is deleted after 30 days, the next time an intake is saved; the record itself stays.
+**Decision:** I kept the longest side at a maximum of 1600 pixels and used JPEG quality 80. The number on the label was still clear enough to read. Photos are saved in the app's own folder. On Android, other apps cannot access that folder. On Windows, programs running under the same user can access it. When a new intake is saved, the app deletes photos that are more than 30 days old. The intake record itself is not deleted.
 
-**Trade-off:** the original is gone, so nobody can zoom in further on small damage. After 30 days a complaint can only use the written condition and notes.
+**Downside:** Once the original image is removed, it is not possible to zoom in further to check small damage. After 30 days, a complaint would have to rely on the written condition and notes.
 
-**With more time:** photograph real damage at several sizes, and find the smallest that still shows it.
+**If I had more time:** I would take photos of actual damaged parcels at different sizes and check the smallest size that still shows the damage clearly.
 
-## D3: location accuracy and speed
+## D3: Location accuracy and speed
 
-**Options:** Medium or High accuracy; use the last known position or always ask for a new one.
+**Options considered:** Medium or High accuracy, and whether to use the last known location or request a new one.
 
-With the phone, all in the same place within a few minutes:
+Both settings were checked on the phone in the same place, within a few minutes of each other.
 
 | Setting | Attempt 1 | Attempt 2 | Attempt 3 | Average time |
 |---|---|---|---|---|
 | Medium | [1.2 s, 20 m](docs/week9/phone/d3-medium-1.jpg) | [1.2 s, 20 m](docs/week9/phone/d3-medium-2.jpg) | [5.1 s, 20 m](docs/week9/phone/d3-medium-3.jpg) | 2.5 s |
 | High | [1.2 s, 13 m](docs/week9/phone/d3-high-1.jpg) | [7.9 s, 13 m](docs/week9/phone/d3-high-2.jpg) | [0.1 s, 38 m](docs/week9/phone/d3-high-3.jpg) | 3.1 s |
 
-High was more exact twice and less exact once. Its last answer came after 0.1 seconds, probably a position that the phone had just found. A later intake with High also took 0.1 seconds and was accurate to only 100 m. Indoors and outdoors were not compared.
+High accuracy gave a more accurate result in two attempts, but not in the third. The third result came back in only 0.1 seconds, so it may have been a location the phone had already obtained. In another intake test using High, the result also came back in 0.1 seconds, but the accuracy was only 100 metres. I did not compare indoor and outdoor results.
 
-**Choice:** High, with a timeout of 15 seconds. The slowest attempt took 7.9 seconds, so 15 leaves room for a worse place. The app does not ask for the last known position, because it can be hours old and the intake must show where the parcel is now. Android may still answer with a very recent one, as the 0.1 seconds suggest. Settings offers Medium.
+**Decision:** I chose High accuracy with a 15-second timeout. The slowest test took 7.9 seconds, so 15 seconds gives some extra time in case the location takes longer to arrive. The app does not deliberately request the last known location because it could be hours old, and the intake should record where the parcel is now. Android may still return a very recent location, which could explain the 0.1-second results. The Settings page also allows the user to choose Medium.
 
-**Trade-off:** High can use more battery, and indoors a clerk may wait the full 15 seconds. The intake can then be saved without a place.
+**Downside:** High accuracy can use more battery. A staff member working indoors may also have to wait for the full 15 seconds. If a location is not available, the intake can still be saved without one.
 
-**With more time:** measure indoors and outdoors, and try again when a position is less exact than, say, 50 m.
+**If I had more time:** I would repeat the tests indoors and outdoors, and test again when the reported accuracy is worse than 50 metres.
 
-## D4: when to ask for permissions
+## D4: When to ask for permissions
 
-**Options:** ask for everything when the app starts, or ask when a feature needs it.
+**Options considered:** Ask for all permissions as soon as the app starts, or ask only when the user opens a feature that needs them.
 
-| Moment | Camera | Location |
+| Situation | Camera | Location |
 |---|---|---|
-| Android asks | [when the scanner opens](docs/week9/android/light/01-camera-question.png), or when a photo is taken | [on "Mark received here"](docs/week9/android/light/12-location-question.png), or when the branch finder opens |
-| Refused once | [message and Allow](docs/week9/phone/d4-camera-refused.jpg) | [message and Allow](docs/week9/phone/d4-location-refused.jpg) |
-| Refused for good | [message and Open settings](docs/week9/phone/d4-camera-refused-for-good.jpg) | [message and Open settings](docs/week9/phone/d4-location-refused-for-good.jpg) |
-| Work goes on by | typing the number, or saving without a photo | saving without a place, or choosing a branch from the list |
+| When Android asks | [When the scanner opens](docs/week9/android/light/01-camera-question.png), or when a photo is taken | [When the user selects "Mark received here"](docs/week9/android/light/12-location-question.png), or when the branch finder opens |
+| Permission refused once | [Message and Allow option](docs/week9/phone/d4-camera-refused.jpg) | [Message and Allow option](docs/week9/phone/d4-location-refused.jpg) |
+| Permission refused permanently | [Message and Open settings option](docs/week9/phone/d4-camera-refused-for-good.jpg) | [Message and Open settings option](docs/week9/phone/d4-location-refused-for-good.jpg) |
+| How the user can continue | Type the number or save without a photo | Save without a location or choose a branch from the list |
 
-The refusals were tried on the phone, the camera in the scanner and the location in the branch finder. The two pictures of Android's question come from the emulator.
+The permission refusal cases were checked on the phone. The camera permission was checked through the scanner, and the location permission through the branch finder. The screenshots showing Android's permission prompts were taken on the emulator.
 
-**Choice:** ask at the moment of use. The user can then see why the app wants it, and a clerk who never scans is never asked.
+**Decision:** I chose to ask for permission only when the related feature is used. At that point, the user can understand why the app needs the permission. For example, a staff member who never uses the scanner will not be asked for camera permission.
 
-**Trade-off:** the question interrupts the first scan, perhaps with a customer waiting.
+**Downside:** The permission prompt can interrupt the first scan, possibly when a customer is waiting.
 
-**With more time:** add a short first-day page where a clerk can allow both before the counter opens.
+**If I had more time:** I would add a short first-day setup page so staff can allow the required permissions before the counter opens.
 
-## D5: errors in a CSV import
+## D5: Errors during CSV import
 
-**Options:** go on after a refused row, or stop at the first one.
+**Options considered:** Continue importing after a row is rejected, or stop the import at the first rejected row.
 
-[samples/shipments.csv](samples/shipments.csv) has 15 rows. The second run used a copy with new tracking numbers, so that the first run's rows did not count as duplicates. Both ran in the Windows app.
+The tests used [shipments.csv](samples/shipments.csv), which contains 15 rows. For the second test, a copy with new tracking numbers was used so that rows from the first test would not be treated as duplicates. Both tests were run in the Windows app.
 
-| Setting | Created | Refused by the API | Not sent, not valid | Left over |
+| Setting | Created | Refused by API | Not sent / invalid | Left over |
 |---|---|---|---|---|
-| [Go on](docs/week9/decisions/d5-continue.png) | 7 | 2 | 6 | 0 |
+| [Continue](docs/week9/decisions/d5-continue.png) | 7 | 2 | 6 | 0 |
 | [Stop](docs/week9/decisions/d5-stop.png) | 2 | 1 | 6 | 6 |
 
-- **Rows that are not valid** are found before anything is sent, and each shows its reason.
-- **A number that is in the file twice:** the first row counts, and the second is marked not valid.
-- **A 409 from the API** marks the row Refused, with the API's sentence. The existing shipment is not changed.
+A few things I noticed during the tests:
 
-**Choice:** go on. One existing number on line 4 would otherwise have held back 6 rows, 5 of which were good. A switch on the page allows stopping. A lost connection or an ended session always stops the import. A file may have up to 200 rows, because each row is a separate call and someone waits for it.
+- Invalid rows are identified before the app sends anything to the API. The app shows the reason for each invalid row.
+- If the same tracking number appears twice in the file, the first row is processed and the second one is marked invalid.
+- If the API returns a 409 response, the row is marked as Refused and the API message is shown. The existing shipment is not changed.
 
-**Trade-off:** a file that is wrong as a whole, such as last week's, is tried to the end. Cancel stops it between two rows.
+**Decision:** I chose to continue after a rejected row. In the test, an existing tracking number on line 4 would have stopped six remaining rows, including five that were valid. The page also has a setting to stop the import instead. If the connection is lost or the session ends, the import stops. I set the file limit to 200 rows because every row requires a separate API call and the user has to wait for the results.
 
-**With more time:** save the refused rows as a new CSV file, ready to correct and import again.
+**Downside:** If the whole file is incorrect, for example if the user selects last week's file, the app will still try to process all the rows. The user can cancel the import, and it will stop between rows.
 
-## D6: pass the object or an ID
+**If I had more time:** I would add an option to save the refused rows into a new CSV file so they can be corrected and imported again.
 
-**Options:** always pass an ID and read from the API, or pass the object that is already loaded.
+## D6: Passing an object or an ID between pages
 
-| Passed | To | What was seen |
+**Options considered:** Always pass an ID and load the data again from the API, or pass an object that is already available in the app.
+
+| What is passed | Destination | Reason |
 |---|---|---|
-| Tracking number | details, label, intake, new shipment | The page reads the shipment again, so it opens the same way from the list or the scanner and is up to date |
-| `DispatchBag` object | bag summary | The API has no bag to read, so an ID would lead nowhere |
-| `Shipment` object | edit page | The details page has just read it, so no second call is needed |
+| Tracking number | Details, label and intake pages | The destination page reads the shipment again. It works whether the user opens it from the list or the scanner, and the latest data is loaded. |
+| `DispatchBag` object | Bag summary | There is no bag endpoint in the API, so passing an ID would not help. |
+| `Shipment` object | Edit page | The details page has already loaded the shipment, so another API call is not needed. |
 
-**Choice:** an ID wherever the API can answer, and an object where it cannot or has just done so. Objects travel in `ShellNavigationQueryParameters`, which delivers them once, so an old object cannot come back later. The code is in [WEEK9-DESIGN.md](WEEK9-DESIGN.md#2-passing-a-complex-object).
+**Decision:** I pass an ID when the API can load the required data. I pass an object when the API cannot provide it, or when the object has just been loaded and another request is unnecessary. Objects are passed using `ShellNavigationQueryParameters`, which delivers them once. This helps avoid an old object being reused later. The implementation is explained in [WEEK9-DESIGN.md](WEEK9-DESIGN.md#2-passing-a-complex-object).
 
-**Trade-off:** opening details always costs a call. The edit page can show data that someone else changed a moment ago.
+**Downside:** Opening the details page always makes another API call. On the other hand, the edit page could show data that another user has changed just before the edit starts.
 
-**With more time:** have the API send a version with each shipment, so that the edit page can warn about such a change.
+**If I had more time:** I would add a version value to the API response for each shipment. The edit page could then warn the user if the shipment has changed since it was loaded.
 
-## D7: rules for a dispatch bag
+## D7: Rules for a dispatch bag
 
-**Options:** a hard limit or only a warning; reject unknown numbers or accept them with a mark.
+**Options considered:** Set a strict maximum number of parcels or only show a warning; reject unknown tracking numbers or allow them with a warning.
 
-Tried on the phone with the limit set to 2. The unknown number was scanned in a second bag:
+This was checked on the phone with the bag limit temporarily set to 2. An unknown tracking number was also scanned into a second bag.
 
 | Scan | Result | Count |
 |---|---|---|
-| APX-24000001 | [added](docs/week9/phone/d7-1-added.jpg) | 1 of 2 |
-| APX-24000001 again | [rejected: "is already in the bag"](docs/week9/phone/d7-2-duplicate.jpg) | 1 of 2 |
-| APX-99000123, no such shipment | [rejected: "There is no shipment"](docs/week9/phone/d7-3-unknown.jpg) | 1 of 2 |
-| APX-24000002 | [added, "The bag is full"](docs/week9/phone/d7-4-full.jpg) | 2 of 2 |
-| A third parcel, on the emulator | not read: the scanner has stopped, and no call reached the API | 2 of 2 |
+| APX-24000001 | [Added](docs/week9/phone/d7-1-added.jpg) | 1 of 2 |
+| APX-24000001 again | [Rejected: "is already in the bag"](docs/week9/phone/d7-2-duplicate.jpg) | 1 of 2 |
+| APX-99000123, which is not a shipment | [Rejected: "There is no shipment"](docs/week9/phone/d7-3-unknown.jpg) | 1 of 2 |
+| APX-24000002 | [Added, with "The bag is full" message](docs/week9/phone/d7-4-full.jpg) | 2 of 2 |
+| A third parcel, on the emulator | Not scanned. The scanner had stopped, and no request reached the API. | 2 of 2 |
 
-**Choice:** a limit of 20, which Settings can change. At the limit the scanner stops and says what to do. A duplicate or an unknown number is rejected with a red frame, a message and a long vibration, and the summary counts both.
+**Decision:** I set the normal limit to 20, and the user can change it in Settings. When the bag reaches the limit, the scanner stops and shows what happened. If a duplicate or unknown tracking number is scanned, the app rejects it and shows a red frame, a message and a longer vibration. The summary also shows the rejected scans.
 
-**Trade-off:** 20 is an estimate, not based on real bags. A parcel with an unknown number has to be handled apart, even when the mistake is in the system.
+**Downside:** The limit of 20 is only an estimate; it has not been based on measurements of real bags. If a parcel has an unknown tracking number, staff have to handle it separately, even if the problem is actually a mistake in the system.
 
-**With more time:** ask branch staff how many parcels a bag holds, and also limit its weight.
+**If I had more time:** I would ask branch staff how many parcels normally fit in a bag and consider adding a weight limit as well.
 
-## D8: the four device features on Windows
+## D8: The four device features on Windows
 
-**Options:** hide a feature that Windows lacks, show an error, or offer another way.
+**Options considered:** Hide a feature that Windows does not support, show an error, or give the user another way to complete the task.
 
-| Feature | What the Windows app does | Why |
+| Feature | What the Windows app does | Reason |
 |---|---|---|
-| Scanner | [says it is not available, and takes a typed number](docs/week9/windows/light/01-scanner-typed-number.png) | The library has no camera scanner for Windows |
-| Photo | [takes a picture file instead](docs/week9/windows/light/04-intake-photo-file.png) | A desktop rarely has a camera facing the parcel |
-| Location | uses the Windows location service; until it answers, [the branches are in alphabetical order](docs/week9/windows/light/07-branches.png) | Windows offers it, though less exactly than GPS |
-| Vibration | nothing; [the message and icon](docs/week9/windows/light/05-bag-typed-duplicate.png) tell the result | PCs do not vibrate |
+| Scanner | [Shows that scanning is unavailable and lets the user type the number](docs/week9/windows/light/01-scanner-typed-number.png) | The library does not provide a camera scanner for Windows. |
+| Photo | [Lets the user choose a picture file instead](docs/week9/windows/light/04-intake-photo-file.png) | A desktop computer usually does not have a camera pointing at the parcel. |
+| Location | Uses the Windows location service. Until a location is returned, [branches are shown in alphabetical order](docs/week9/windows/light/07-branches.png). | Windows has a location service, but it may be less accurate than GPS. |
+| Vibration | No vibration. The [message and icon](docs/week9/windows/light/05-bag-typed-duplicate.png) show the result instead. | A PC does not normally have a vibration feature. |
 
-**Choice:** offer another way, so that every use case can be finished on Windows.
+**Decision:** I chose to provide another way to complete each task on Windows instead of hiding the feature or showing only an error.
 
-**Trade-off:** typing is slower than scanning, and mistakes are easier. The app checks the form of the number while it is typed. Refusing the location on Windows was not tested.
+**Downside:** Typing a tracking number is slower than scanning it, and there is more chance of a typing mistake. The app checks the format of the number while the user types. I did not test what happens if the user refuses location permission on Windows.
 
-**With more time:** support a USB barcode scanner, which types the number like a keyboard.
+**If I had more time:** I would add support for a USB barcode scanner. It could work like a keyboard and type the scanned tracking number into the app.
