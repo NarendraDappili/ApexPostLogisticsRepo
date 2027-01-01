@@ -1,0 +1,6 @@
+<Project>
+  <!--
+    Week 10. Stops the repository's own Directory.Build.props here: its analyzer settings belong to the ApexPost
+    solution and would change the warnings and errors counted for the Courier migration.
+  -->
+</Project>

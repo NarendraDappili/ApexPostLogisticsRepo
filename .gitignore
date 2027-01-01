@@ -382,3 +382,6 @@ FodyWeavers.xsd
 # Raw Burp Suite exports hold tokens, cookies and keys: only the redacted report (scripts/burp) is committed.
 *.burp
 docs/week6/burp/**/*.xml
+
+# Week 10: each developer adds their own Firebase file. Only google-services.sample.json, with placeholders, is committed.
+google-services.json
