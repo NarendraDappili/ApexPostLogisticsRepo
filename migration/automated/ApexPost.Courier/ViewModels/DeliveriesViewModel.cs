@@ -6,8 +6,10 @@ using Acr.UserDialogs;
 using ApexPost.Courier.Models;
 using ApexPost.Courier.Services;
 using ApexPost.Courier.Views;
-using Xamarin.Essentials;
-using Xamarin.Forms;
+using Microsoft.Maui.Controls.Compatibility;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui;
+using Microsoft.Maui.Networking;
 
 namespace ApexPost.Courier.ViewModels
 {
@@ -81,6 +83,7 @@ namespace ApexPost.Courier.ViewModels
             }
 
             _timerRunning = true;
+            // TODO Xamarin.Forms.Device.StartTimer is no longer supported. Use Microsoft.Maui.Dispatching.DispatcherExtensions.StartTimer instead. For more details see https://learn.microsoft.com/en-us/dotnet/maui/migration/forms-projects#device-changes
             Device.StartTimer(TimeSpan.FromSeconds(1), () =>
             {
                 Device.BeginInvokeOnMainThread(() => ClockText = DateTime.Now.ToString("HH:mm:ss"));

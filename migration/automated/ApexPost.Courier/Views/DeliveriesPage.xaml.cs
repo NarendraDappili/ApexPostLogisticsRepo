@@ -1,5 +1,7 @@
 using ApexPost.Courier.ViewModels;
-using Xamarin.Forms;
+using Microsoft.Maui.Controls.Compatibility;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui;
 
 namespace ApexPost.Courier.Views
 {
@@ -13,6 +15,7 @@ namespace ApexPost.Courier.Views
 
             BindingContext = _viewModel = new DeliveriesViewModel();
 
+            // TODO Xamarin.Forms.Device.RuntimePlatform is no longer supported. Use Microsoft.Maui.Devices.DeviceInfo.Platform instead. For more details see https://learn.microsoft.com/en-us/dotnet/maui/migration/forms-projects#device-changes
             if (Device.RuntimePlatform == Device.iOS)
             {
                 Padding = new Thickness(0, 20, 0, 0);

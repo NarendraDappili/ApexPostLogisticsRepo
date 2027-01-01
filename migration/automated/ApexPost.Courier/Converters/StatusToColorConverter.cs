@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
-using Xamarin.Forms;
+using Microsoft.Maui.Controls.Compatibility;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui;
 
 namespace ApexPost.Courier.Converters
 {
@@ -11,11 +13,11 @@ namespace ApexPost.Courier.Converters
             switch (value as string)
             {
                 case "Delivered":
-                    return Color.FromHex("#2E7D32");
+                    return Color.FromArgb("#2E7D32");
                 case "Failed":
-                    return Color.FromHex("#C62828");
+                    return Color.FromArgb("#C62828");
                 default:
-                    return Color.FromHex("#F2A900");
+                    return Color.FromArgb("#F2A900");
             }
         }
 

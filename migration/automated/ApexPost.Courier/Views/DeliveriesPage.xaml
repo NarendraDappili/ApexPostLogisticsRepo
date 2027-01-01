@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:xct="http://xamarin.com/schemas/2020/toolkit"
-             xmlns:converters="clr-namespace:ApexPost.Courier.Converters"
+             xmlns:xct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:ApexPost.Courier.Converters" xmlns:compatibility="clr-namespace:Microsoft.Maui.Controls.Compatibility;assembly=Microsoft.Maui.Controls"
              x:Class="ApexPost.Courier.Views.DeliveriesPage"
              Title="Today's deliveries"
              BackgroundColor="{StaticResource PageBackground}">
@@ -16,28 +16,28 @@
     <StackLayout Spacing="0">
 
         <!-- Header: courier device on the left, live clock and connection on the right -->
-        <RelativeLayout BackgroundColor="{StaticResource ApexNavy}" HeightRequest="64">
+        <compatibility:RelativeLayout BackgroundColor="{StaticResource ApexNavy}" HeightRequest="64">
             <Label Text="{Binding DeviceDescription}"
                    TextColor="White"
                    FontSize="13"
-                   RelativeLayout.XConstraint="{ConstraintExpression Type=Constant, Constant=16}"
-                   RelativeLayout.YConstraint="{ConstraintExpression Type=Constant, Constant=10}" />
+                   compatibility:RelativeLayout.XConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=16}"
+                   compatibility:RelativeLayout.YConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=10}" />
             <Label Text="{Binding RemainingText}"
                    TextColor="{StaticResource ApexAmber}"
                    FontAttributes="Bold"
-                   RelativeLayout.XConstraint="{ConstraintExpression Type=Constant, Constant=16}"
-                   RelativeLayout.YConstraint="{ConstraintExpression Type=Constant, Constant=34}" />
+                   compatibility:RelativeLayout.XConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=16}"
+                   compatibility:RelativeLayout.YConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=34}" />
             <Label Text="{Binding ClockText}"
                    TextColor="White"
                    FontSize="16"
-                   RelativeLayout.XConstraint="{ConstraintExpression Type=RelativeToParent, Property=Width, Factor=1, Constant=-96}"
-                   RelativeLayout.YConstraint="{ConstraintExpression Type=Constant, Constant=10}" />
+                   compatibility:RelativeLayout.XConstraint="{compatibility:ConstraintExpression Type=RelativeToParent, Property=Width, Factor=1, Constant=-96}"
+                   compatibility:RelativeLayout.YConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=10}" />
             <Label Text="{Binding ConnectionText}"
                    TextColor="White"
                    FontSize="12"
-                   RelativeLayout.XConstraint="{ConstraintExpression Type=RelativeToParent, Property=Width, Factor=1, Constant=-96}"
-                   RelativeLayout.YConstraint="{ConstraintExpression Type=Constant, Constant=36}" />
-        </RelativeLayout>
+                   compatibility:RelativeLayout.XConstraint="{compatibility:ConstraintExpression Type=RelativeToParent, Property=Width, Factor=1, Constant=-96}"
+                   compatibility:RelativeLayout.YConstraint="{compatibility:ConstraintExpression Type=Constant, Constant=36}" />
+        </compatibility:RelativeLayout>
 
         <ListView x:Name="DeliveriesList"
                   ItemsSource="{Binding Deliveries}"
