@@ -1,16 +1,30 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using ApexPost.Courier.Views;
+using Xamarin.Forms;
+using Xamarin.Forms.Xaml;
 
-namespace ApexPost.Courier;
+[assembly: XamlCompilation(XamlCompilationOptions.Compile)]
 
-public partial class App : Application
+namespace ApexPost.Courier
 {
-	public App()
-	{
-		InitializeComponent();
-	}
+    public partial class App : Application
+    {
+        public App()
+        {
+            InitializeComponent();
 
-	protected override Window CreateWindow(IActivationState? activationState)
-	{
-		return new Window(new AppShell());
-	}
+            MainPage = new NavigationPage(new DeliveriesPage());
+        }
+
+        protected override void OnStart()
+        {
+        }
+
+        protected override void OnSleep()
+        {
+        }
+
+        protected override void OnResume()
+        {
+        }
+    }
 }
