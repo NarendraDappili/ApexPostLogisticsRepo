@@ -226,3 +226,113 @@ The warnings:
 | `Acr.UserDialogs` | 3 |
 
 The counts are also a minimum: the compiler stops at these errors, so problems behind them may show only after they are fixed.
+
+## E-4 Automated vs manual
+
+The automated result is on the branch `week10-ua-automated`, in `migration/automated`. The manual one is a new .NET MAUI project in [migration/ApexPost.Courier](migration/ApexPost.Courier), with the shared code and the three Android services copied in.
+
+### The two project files
+
+Comments are left out, and the repeated conditions are shortened to the platform name.
+
+<table>
+<tr><th>Automated (shared project only)</th><th>Manual (the whole app)</th></tr>
+<tr><td>
+
+```xml
+<TargetFrameworks>
+  net10.0-ios;net10.0-android;net10.0;
+  net10.0-windows10.0.19041.0
+</TargetFrameworks>
+<OutputType>Library</OutputType>
+<RootNamespace>ApexPost.Courier</RootNamespace>
+<UseMaui>True</UseMaui>
+<SingleProject>true</SingleProject>
+<ImplicitUsings>enable</ImplicitUsings>
+
+<SupportedOSPlatformVersion>
+  android 21.0, ios 11.0,
+  maccatalyst 13.1,
+  windows 10.0.19041.0, tizen 6.5
+</SupportedOSPlatformVersion>
+
+<EmbeddedResource
+  Include="Data\deliveries.json" />
+
+<PackageReference
+  Include="Newtonsoft.Json"
+  Version="13.0.4" />
+<PackageReference
+  Include="Acr.UserDialogs"
+  Version="7.2.0.564" />
+<PackageReference
+  Include="CommunityToolkit.Maui"
+  Version="16.0.0" />
+```
+
+</td><td>
+
+```xml
+<TargetFrameworks>
+  net10.0-android;
+  net10.0-windows10.0.19041.0
+</TargetFrameworks>
+<OutputType>Exe</OutputType>
+<RootNamespace>ApexPost.Courier</RootNamespace>
+<UseMaui>true</UseMaui>
+<SingleProject>true</SingleProject>
+<ImplicitUsings>enable</ImplicitUsings>
+<Nullable>enable</Nullable>
+<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+<ApplicationTitle>ApexPost Courier</ApplicationTitle>
+<ApplicationId>com.apexpost.courier</ApplicationId>
+<ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
+<ApplicationVersion>13</ApplicationVersion>
+<WindowsPackageType>None</WindowsPackageType>
+
+<SupportedOSPlatformVersion>
+  android 21.0, windows 10.0.17763.0
+</SupportedOSPlatformVersion>
+
+<MauiIcon ... Color="#1F3A5F" />
+<MauiSplashScreen ... Color="#1F3A5F" />
+<MauiImage Include="Resources\Images\*" />
+<MauiFont Include="Resources\Fonts\*" />
+<EmbeddedResource
+  Include="Data\deliveries.json" />
+
+<PackageReference
+  Include="Microsoft.Maui.Controls"
+  Version="$(MauiVersion)" />
+<PackageReference
+  Include="CommunityToolkit.Maui"
+  Version="16.0.0" />
+<PackageReference
+  Include="CommunityToolkit.Mvvm"
+  Version="8.4.2" />
+```
+
+</td></tr>
+</table>
+
+### The differences
+
+| | Automated | Manual |
+|---|---|---|
+| Structure | Two projects, as before: a library and the Android project | One project, with the platform code in `Platforms/` |
+| Can it start as an app? | No. The shared project is a library, and the Android project was not converted | Yes, once the code is updated |
+| Target frameworks | 4, two of them (iOS and plain `net10.0`) without an app that uses them | 2: Android and Windows |
+| App id and version | Still in the old `AndroidManifest.xml` | In the project file. The id is the old one; version code 13 follows the old 12 |
+| Icon and splash screen | Still one PNG for each screen density | `MauiIcon` and `MauiSplashScreen` |
+| Old packages | Newtonsoft.Json and Acr.UserDialogs kept | None |
+| `Microsoft.Maui.Controls` | Not named (warning MA002) | Named |
+| Namespaces | Updated by the tool | Still to do |
+| First build | 21 errors: 20 in the shared project (5 places, built for 4 frameworks) and 1 for the Android project | 34 errors, for Android only, because no namespace was updated yet |
+| Errors caused by | Missing types, and an API that is no longer public | The old namespaces and the three old packages |
+
+The two error counts do not measure the same thing: the tool had already updated the namespaces, and it left the Android project out.
+
+### Which one was continued with
+
+**The manual project**, because it gives a cleaner project that is easier to maintain. This is decision D6 in `DECISIONS-W10.md`.
