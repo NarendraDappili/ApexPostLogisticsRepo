@@ -91,7 +91,7 @@ The column **In MAUI 10** is not taken from memory. Each old API was compiled in
 | 5 | `Device.RuntimePlatform`, `Device.iOS` | 1 | `DeliveriesPage.xaml.cs` (16) | Obsolete CS0618 | `DeviceInfo.Platform`. There is no iOS app, so the block can go | By hand |
 | 6 | `Color.FromHex` | 3 | `StatusToColorConverter.cs` (14, 16, 18) | Obsolete CS0618 | `Color.FromArgb` | By hand |
 | 7 | `Frame` | 5 | `App.xaml` (16), `DeliveriesPage.xaml` (59, 66), `DeliveryDetailsPage.xaml` (16, 26) | Obsolete in C#, **silent in XAML** | `Border` with a `RoundRectangle`, and a `Shadow` for `HasShadow` | By hand |
-| 8 | `ListView`, `ViewCell` | 5 | `DeliveriesPage.xaml` (42 to 75) | Obsolete in C#, **silent in XAML** | `CollectionView` in a `RefreshView`, because pull to refresh was part of `ListView` | By hand |
+| 8 | `ListView`, `ViewCell` | 5 | `DeliveriesPage.xaml` (42 to 75) | Obsolete CS0618. In XAML it warns only when the list has an `x:Name`, as it does here | `CollectionView` in a `RefreshView`, because pull to refresh was part of `ListView` | By hand |
 | 9 | `Application.MainPage` | 3 | `App.xaml.cs` (15), `DeliveriesViewModel.cs` (32), `DeliveryDetailsViewModel.cs` (23) | Obsolete CS0618 | `CreateWindow`, and Shell navigation in the ViewModels | By hand |
 | 10 | `*AndExpand` | 7 | `DeliveriesPage.xaml` (50, 61, 70, 81), `DeliveryDetailsPage.xaml` (31, 39, 45) | Obsolete in C#, **silent in XAML** | `Grid` with a `*` row or column | By hand |
 | 11 | `DependencyService` | 3 | `DeliveriesViewModel.cs` (22), `DeliveryDetailsViewModel.cs` (21, 34) | **Silent** | Constructor injection, registered in `MauiProgram` | By hand |
@@ -100,7 +100,7 @@ The column **In MAUI 10** is not taken from memory. Each old API was compiled in
 | 14 | `Xamarin.*` in C# | 17 | 11 files | Does not build | Implicit usings of .NET MAUI | Upgrade Assistant |
 | 15 | Old project format | 1 project | `ApexPost.Courier.Android.csproj` | Not supported by the .NET 10 SDK | SDK style, one project | Upgrade Assistant |
 
-**The silent ones are the risk.** A build without errors does not mean the migration is finished: `Frame`, `ListView`, `*AndExpand` in XAML and `DependencyService` build without a warning. They are checked with `git grep` at the end, and not only by the build.
+**The silent ones are the risk.** A build without errors does not mean the migration is finished: `Frame` and `*AndExpand` in XAML and `DependencyService` build without a warning. They are checked with `git grep` at the end, and not only by the build.
 
 Commands:
 
@@ -152,3 +152,77 @@ Use `-n` in place of `-c` to see the line numbers.
 | App id and version | `AndroidManifest.xml` | `ApplicationId`, `ApplicationDisplayVersion` and `ApplicationVersion` in the project file |
 
 The namespaces follow Microsoft's [Manually upgrade a Xamarin.Forms app](https://learn.microsoft.com/dotnet/maui/migration/multi-project-to-multi-project#namespace-changes).
+
+## E-2 What the Upgrade Assistant changed
+
+The tool (version 1.0.518) ran on a copy of the legacy app, on the branch `week10-ua-automated`, in `migration/automated`. Its output is one commit, unchanged. The full console output is in [upgrade-assistant-log.txt](docs/week10/upgrade-assistant-log.txt).
+
+| Project | Result |
+|---|---|
+| `ApexPost.Courier` | Converted: 15 steps succeeded, 0 failed, 9 skipped. 10 files changed (62 lines added, 47 removed) and 1 file added |
+| `ApexPost.Courier.Android` | Not converted, no file changed. The tool could not open the project, because `Xamarin.Android.CSharp.targets` is not installed with Visual Studio 2026 |
+
+Commands, in `migration/automated`:
+
+```powershell
+upgrade-assistant upgrade ApexPost.Courier\ApexPost.Courier.csproj --non-interactive -o Inplace -f net10.0
+upgrade-assistant upgrade ApexPost.Courier.Android\ApexPost.Courier.Android.csproj --non-interactive -o Inplace -f net10.0-android
+git diff --stat
+```
+
+What changed in `ApexPost.Courier`:
+
+| Area | Before | After |
+|---|---|---|
+| Project format | SDK style | SDK style, with `UseMaui`, `SingleProject`, `ImplicitUsings`, `OutputType` and five `SupportedOSPlatformVersion` lines added |
+| Target frameworks | `netstandard2.0` | `net10.0-ios`, `net10.0-android`, `net10.0` and `net10.0-windows10.0.19041.0` |
+| Packages removed | Xamarin.Forms 5.0.0.2662, Xamarin.Essentials 1.8.1, Xamarin.CommunityToolkit 2.0.6 | |
+| Packages added | | CommunityToolkit.Maui 16.0.0 |
+| Packages kept | Newtonsoft.Json 13.0.3, Acr.UserDialogs 7.2.0.564 | Newtonsoft.Json 13.0.4, Acr.UserDialogs 7.2.0.564 |
+| C# namespaces | `Xamarin.Forms`, `Xamarin.Forms.Xaml`, `Xamarin.Essentials` | `Microsoft.Maui`, `Microsoft.Maui.Controls`, `Microsoft.Maui.Controls.Compatibility`, `Microsoft.Maui.Controls.Xaml`, `Microsoft.Maui.Networking`, in 6 files |
+| XAML namespaces | `xamarin.com/schemas/2014/forms`, `xamarin.com/schemas/2020/toolkit` | `schemas.microsoft.com/dotnet/2021/maui` in 3 files, `schemas.microsoft.com/dotnet/2022/maui/toolkit` in 1 file |
+| APIs | `Color.FromHex`, `RelativeLayout` | `Color.FromArgb` (3 lines), `compatibility:RelativeLayout` |
+| New file | | `MauiProgramExtensions.cs`, which registers the app for a start-up project |
+| Comments | | A `TODO` above `Device.StartTimer` and above `Device.RuntimePlatform`. The code below them is the same |
+
+**Compared with the expectation in D-3.** Two changes expected by hand were made by the tool: `Color.FromHex` (6), and `RelativeLayout` (2), which it kept in the Compatibility namespace instead of replacing it with a `Grid`. Three expected from the tool were not made for the Android project: its project format (15), its `Xamarin.*` namespaces (part of 14) and its `MainActivity` (12).
+
+## E-3 What the Upgrade Assistant left
+
+The automated result was built as it was. The full output is in [build-automated.txt](docs/week10/build-automated.txt).
+
+```powershell
+dotnet build ApexPost.Courier.sln --nologo -tl:off
+```
+
+**Result: 21 errors and 69 warnings.** The shared project is built four times, once for each target framework, so 5 places in the code give 20 of the errors. The Android project gives the other one.
+
+The first 20 errors, in the order of the build:
+
+| Code | In the first 20 | In total | Where | What it means |
+|---|---|---|---|---|
+| CS0122 | 8 | 8 | `DeliveriesViewModel.cs` (37), `DeliveryDetailsViewModel.cs` (22) | `MessagingCenter` still exists in .NET MAUI 10 but is no longer public, so the app cannot use it |
+| CS0246 | 7 | 8 | `MauiProgramExtensions.cs` (15, twice) | The type `AppShell` does not exist. The tool's new file expects a Shell, but this app uses a `NavigationPage` |
+| CS1061 | 4 | 4 | `MauiProgramExtensions.cs` (10) | `UseMauiCommunityToolkit` is not found. The package is there, but the tool's new file has no `using CommunityToolkit.Maui;` |
+| MSB4019 | 1 | 1 | `ApexPost.Courier.Android.csproj` (85) | A build file of Xamarin.Android is missing. The project is still in the old format and cannot be built |
+
+The warnings:
+
+| Code | Count | What it means |
+|---|---|---|
+| CS0618 | 40 | An obsolete API: `Application.MainPage`, `Device.StartTimer`, `Device.BeginInvokeOnMainThread`, `Device.RuntimePlatform`, `Device.iOS`, `ListView` |
+| CS0612 | 20 | The class `Device` itself is obsolete |
+| MA002 | 8 | `UseMaui` no longer adds the package `Microsoft.Maui.Controls`; the project should name it |
+| NU1503 | 1 | The Android project was skipped in the restore, because of its old format |
+
+**What the build does not show.** These are still in the shared project and give no message:
+
+| Old code | Lines left |
+|---|---|
+| `DependencyService` | 3 |
+| `Frame` | 5 |
+| `*AndExpand` | 7 |
+| `RelativeLayout`, now from the Compatibility namespace | 10 |
+| `Acr.UserDialogs` | 3 |
+
+The counts are also a minimum: the compiler stops at these errors, so problems behind them may show only after they are fixed.

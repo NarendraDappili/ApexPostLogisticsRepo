@@ -1,4 +1,1280 @@
-'upgrade-assistant' is not recognized as an internal or external command,
-operable program or batch file.
-'upgrade-assistant' is not recognized as an internal or external command,
-operable program or batch file.
+Initializing and loading extensions...
+Determining project traits...
+                                                                                
+ Selected options                                                               
+컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
+ Source project     E:\Project                                                  
+                    Folder\migration\automated\ApexPost.Courier\ApexPost.Couri  
+                    er.csproj                                                   
+ Target framework   .NET 10.0 (Try latest preview features)                     
+ Upgrade type       framework.inplace                                           
+                                                                                
+          
+ Steps    
+컴컴컴컴컴
+ Upgrade  
+컴컴컴컴컴
+          
+          
+Building project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'...
+Discovering components to upgrade...
+Initializing operation ...
+Starting upgrade of selected nodes for ApexPost.Courier.csproj...
+Traits
+	Inplace
+	FinalizeProjectDependenciesChanges
+	WaitForRestore
+	BuildTelemetry
+	DynamicPackageUpgrade
+	{Operation=framework}
+	SdkStyleUpgrade
+	NeedsBuild
+	ProjectBuild
+	NeedsSourceProject
+	ProjectUnloadReload
+	{Name=UA, Version=1.0.518.26217}
+	UAExtensibleOperations
+	CPS
+	SdkStyleProject
+	OutputTypeLibrary
+	C#
+	GenerateDocumentationFile
+	RelativePathDerivedDefaultNamespace
+	.NET
+	HotReloadEnabled
+	UseFileGlobs
+	DynamicDependentFile
+	ConfigurableFileNesting
+	DependenciesTree
+	ProjectImportsTree
+	LaunchProfiles
+	NoGeneralDependentFileIcon
+	ProjectPropertyInterception
+	PackageReferences
+	AssemblyReferences
+	ProjectReferences
+	WinRTReferences
+	OutputGroups
+	AllTargetOutputGroups
+	VisualStudioWellKnownOutputGroups
+	SingleFileGenerators
+	DeclaredSourceItems
+	UserSourceItems
+	SupportAvailableItemName
+	IntegratedConsoleDebugging
+	DisableBuiltInDebuggerServices
+	PersistDesignTimeDataOutOfProject
+	Publish
+	FolderPublish
+	CSharp
+	Managed
+	ClassDesigner
+	SharedProjectReferences
+	ProjectPropertiesEditor
+	SupportsComputeRunCommand
+	Pack
+	NetSdkOCIImageBuild
+	netstandard2.0
+	{TargetFramework=.NETStandard, 2.0}
+	IOS
+	Android
+	WindowsDesktop
+	Xamarin
+	ProjectSupportsInplace
+	ProjectSupportsSideBySide
+	XamarinCommunityToolkit
+	Cli
+Properties
+	CommandSettings = Project: ApexPost.Courier\ApexPost.Courier.csproj, 
+OperationControllerId: Inplace, TargetFramework: net10.0, Destination: , 
+Template=, Config: , NonInteractive=True
+	TelemetryEvent = Microsoft.UpgradeAssistant.Services.TelemetryEvent
+	Traits = Inplace: Inplace;FinalizeProjectDependenciesChanges: 
+FinalizeProjectDependenciesChanges;WaitForRestore: 
+WaitForRestore;BuildTelemetry: BuildTelemetry;DynamicPackageUpgrade: 
+DynamicPackageUpgrade;Operation: {Operation=framework};SdkStyleUpgrade: 
+SdkStyleUpgrade;NeedsBuild: NeedsBuild;ProjectBuild: 
+ProjectBuild;NeedsSourceProject: NeedsSourceProject;ProjectUnloadReload: 
+ProjectUnloadReload;UA: {Name=UA, Version=1.0.518.26217};UAExtensibleOperations:
+UAExtensibleOperations;CPS: CPS;SdkStyleProject: 
+SdkStyleProject;OutputTypeLibrary: OutputTypeLibrary;C#: 
+C#;GenerateDocumentationFile: 
+GenerateDocumentationFile;RelativePathDerivedDefaultNamespace: 
+RelativePathDerivedDefaultNamespace;.NET: .NET;HotReloadEnabled: 
+HotReloadEnabled;UseFileGlobs: UseFileGlobs;DynamicDependentFile: 
+DynamicDependentFile;ConfigurableFileNesting: 
+ConfigurableFileNesting;DependenciesTree: DependenciesTree;ProjectImportsTree: 
+ProjectImportsTree;LaunchProfiles: LaunchProfiles;NoGeneralDependentFileIcon: 
+NoGeneralDependentFileIcon;ProjectPropertyInterception: 
+ProjectPropertyInterception;PackageReferences: 
+PackageReferences;AssemblyReferences: AssemblyReferences;ProjectReferences: 
+ProjectReferences;WinRTReferences: WinRTReferences;OutputGroups: 
+OutputGroups;AllTargetOutputGroups: 
+AllTargetOutputGroups;VisualStudioWellKnownOutputGroups: 
+VisualStudioWellKnownOutputGroups;SingleFileGenerators: 
+SingleFileGenerators;DeclaredSourceItems: DeclaredSourceItems;UserSourceItems: 
+UserSourceItems;SupportAvailableItemName: 
+SupportAvailableItemName;IntegratedConsoleDebugging: 
+IntegratedConsoleDebugging;DisableBuiltInDebuggerServices: 
+DisableBuiltInDebuggerServices;PersistDesignTimeDataOutOfProject: 
+PersistDesignTimeDataOutOfProject;Publish: Publish;FolderPublish: 
+FolderPublish;CSharp: CSharp;Managed: Managed;ClassDesigner: 
+ClassDesigner;SharedProjectReferences: 
+SharedProjectReferences;ProjectPropertiesEditor: 
+ProjectPropertiesEditor;SupportsComputeRunCommand: 
+SupportsComputeRunCommand;Pack: Pack;NetSdkOCIImageBuild: 
+NetSdkOCIImageBuild;netstandard2.0: netstandard2.0;TargetFramework: 
+{TargetFramework=.NETStandard, 2.0};IOS: IOS;Android: Android;WindowsDesktop: 
+WindowsDesktop;Xamarin: Xamarin;ProjectSupportsInplace: 
+ProjectSupportsInplace;ProjectSupportsSideBySide: 
+ProjectSupportsSideBySide;XamarinCommunityToolkit: XamarinCommunityToolkit;Cli: 
+Cli;
+	UpgradeType = framework.inplace
+	Controller = 
+Microsoft.UpgradeAssistant.Cli.Slices.Operations.Controllers.Framework.ProjectFr
+ameworkInplaceController
+	OperationDefinition = Microsoft.UpgradeAssistant.Operations.OperationDefinition
+	SourceProjectPath = E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj
+	SourceProject = ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)
+	OriginalTraits_E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj = UA: 
+{Name=UA, Version=1.0.518.26217};UAExtensibleOperations: 
+UAExtensibleOperations;CPS: CPS;SdkStyleProject: 
+SdkStyleProject;OutputTypeLibrary: OutputTypeLibrary;C#: 
+C#;GenerateDocumentationFile: 
+GenerateDocumentationFile;RelativePathDerivedDefaultNamespace: 
+RelativePathDerivedDefaultNamespace;.NET: .NET;HotReloadEnabled: 
+HotReloadEnabled;UseFileGlobs: UseFileGlobs;DynamicDependentFile: 
+DynamicDependentFile;ConfigurableFileNesting: 
+ConfigurableFileNesting;DependenciesTree: DependenciesTree;ProjectImportsTree: 
+ProjectImportsTree;LaunchProfiles: LaunchProfiles;NoGeneralDependentFileIcon: 
+NoGeneralDependentFileIcon;ProjectPropertyInterception: 
+ProjectPropertyInterception;PackageReferences: 
+PackageReferences;AssemblyReferences: AssemblyReferences;ProjectReferences: 
+ProjectReferences;WinRTReferences: WinRTReferences;OutputGroups: 
+OutputGroups;AllTargetOutputGroups: 
+AllTargetOutputGroups;VisualStudioWellKnownOutputGroups: 
+VisualStudioWellKnownOutputGroups;SingleFileGenerators: 
+SingleFileGenerators;DeclaredSourceItems: DeclaredSourceItems;UserSourceItems: 
+UserSourceItems;SupportAvailableItemName: 
+SupportAvailableItemName;IntegratedConsoleDebugging: 
+IntegratedConsoleDebugging;DisableBuiltInDebuggerServices: 
+DisableBuiltInDebuggerServices;PersistDesignTimeDataOutOfProject: 
+PersistDesignTimeDataOutOfProject;Publish: Publish;FolderPublish: 
+FolderPublish;CSharp: CSharp;Managed: Managed;ClassDesigner: 
+ClassDesigner;SharedProjectReferences: 
+SharedProjectReferences;ProjectPropertiesEditor: 
+ProjectPropertiesEditor;SupportsComputeRunCommand: 
+SupportsComputeRunCommand;Pack: Pack;NetSdkOCIImageBuild: 
+NetSdkOCIImageBuild;netstandard2.0: netstandard2.0;TargetFramework: 
+{TargetFramework=.NETStandard, 2.0};IOS: IOS;Android: Android;WindowsDesktop: 
+WindowsDesktop;Xamarin: Xamarin;ProjectSupportsInplace: 
+ProjectSupportsInplace;ProjectSupportsSideBySide: 
+ProjectSupportsSideBySide;XamarinCommunityToolkit: 
+XamarinCommunityToolkit;ProjectUnloadReload: ProjectUnloadReload;Cli: Cli;
+	TargetFramework = .NET, 10.0
+	TargetFrameworkName = .NET 10.0 [grey](Try latest preview features)[/]
+	EnvironmentVariablesKey = 
+System.Collections.Generic.Dictionary`2[System.String,System.String]
+	InitialDiagnosticsKey = ProjectBuildResult { Success = False, DiagnosticsSnapshot
+= (187) }
+	Nodes = 
+System.Linq.Enumerable+OrderedIterator`2[Microsoft.UpgradeAssistant.SliceNode,Sy
+stem.Int32]
+	CorrelationIdKey = 860c750d-37f7-43b1-95a6-3c0cad91d060
+	OperationTelemetryEventKey = Microsoft.UpgradeAssistant.Services.TelemetryEvent
+Initializing operation...
+project ApexPost.Courier.csproj...
+	Microsoft.UpgradeAssistant.Msbuild.Transformers.InplaceDuplicatePackageReference
+Transformer
+	info: Done
+	Microsoft.UpgradeAssistant.Msbuild.Transformers.ProjectPackagesConfigCleanupTran
+sformer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiTargetFrameworkProjectTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiProjectTransformer
+	info: Removing property 'TargetFramework' from project 'ApexPost.Courier 
+(E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'TargetFrameworks' to 
+'net10.0-ios;net10.0-android;net10.0' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'UseMaui' to 'True' for project 'ApexPost.Courier 
+(E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'MauiDisableXamarinFormsValidation' to 'True' for project 
+'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'TargetFrameworks' to 'net10.0-windows10.0.19041.0' for 
+project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property '<SupportedOSPlatformVersion 
+Condition='$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 
+'android''>' to '21.0' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property '<SupportedOSPlatformVersion 
+Condition='$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 
+'ios''>' to '11.0' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property '<SupportedOSPlatformVersion 
+Condition='$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 
+'maccatalyst''>' to '13.1' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property '<SupportedOSPlatformVersion 
+Condition='$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 
+'windows''>' to '10.0.19041.0' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property '<SupportedOSPlatformVersion 
+Condition='$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 
+'tizen''>' to '6.5' for project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'Target' to '_FixSDKError_NETSDK1136' for project 
+'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Removing XML element '<PackageReference Include="Xamarin.Forms">' from file
+'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Replacing all 'Xamarin.Forms' references with version '5.*' in file 
+'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.DefaultProjectFilesRemoveTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiDesktopPropertiesTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiLibraryPropertiesTransformer
+	info: Removing property 'DebugType,DebugSymbols,ProduceReferenceAssembly' from 
+project 'ApexPost.Courier (E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'OutputType' to 'Library' for project 'ApexPost.Courier 
+(E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'ImplicitUsings' to 'enable' for project 'ApexPost.Courier
+(E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Setting property 'SingleProject' to 'true' for project 'ApexPost.Courier 
+(E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj)'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiProjectTemplateItemTransformer
+	info: Adding file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\MauiProgramExtensions.cs' to project
+folder 'E:\Project Folder\migration\automated\ApexPost.Courier'.
+	info: Done
+	Microsoft.UpgradeAssistant.Windows.Transformers.WindowsTargetFrameworkTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Msbuild.Transformers.TargetFrameworkTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Msbuild.Transformers.PrettifyProjectFileTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiControlsPackageTransfor
+mer
+	info: Done
+Succeeded
+reference.package Acr.UserDialogs 7.2.0.564...
+	Microsoft.UpgradeAssistant.Transformers.DefaultPackageMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiPackageMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.AspNetCoreAllPackageReferenceTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.InplacePackageReferenceTransformer
+	info: Done
+Skipped
+reference.package Newtonsoft.Json 13.0.3...
+	Microsoft.UpgradeAssistant.Transformers.DefaultPackageMapTransformer
+	info: Adding package Newtonsoft.Json 13.0.4 to project E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiPackageMapTransformer
+	info: Adding package Newtonsoft.Json 13.0.4 to project E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.AspNetCoreAllPackageReferenceTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.InplacePackageReferenceTransformer
+	info: Done
+Succeeded
+reference.package Xamarin.CommunityToolkit 2.0.6...
+	Microsoft.UpgradeAssistant.Transformers.DefaultPackageMapTransformer
+	info: Adding package CommunityToolkit.Maui 16.0.0 to project E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj.
+	info: Removing package 'Xamarin.CommunityToolkit' '2.0.6' from project 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiPackageMapTransformer
+	info: Adding package CommunityToolkit.Maui 16.0.0 to project E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj.
+	info: Removing package 'Xamarin.CommunityToolkit' '2.0.6' from project 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.AspNetCoreAllPackageReferenceTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.InplacePackageReferenceTransformer
+	info: Done
+Succeeded
+reference.package Xamarin.Essentials 1.8.1...
+	Microsoft.UpgradeAssistant.Transformers.DefaultPackageMapTransformer
+	info: Removing package 'Xamarin.Essentials' '1.8.1' from project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiPackageMapTransformer
+	info: Removing package 'Xamarin.Essentials' '1.8.1' from project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.AspNetCoreAllPackageReferenceTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.InplacePackageReferenceTransformer
+	info: Done
+Succeeded
+reference.package Xamarin.Forms 5.0.0.2662...
+	Microsoft.UpgradeAssistant.Transformers.DefaultPackageMapTransformer
+	info: Removing package 'Xamarin.Forms' '5.0.0.2662' from project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Package.MauiPackageMapTransformer
+	info: Removing package 'Xamarin.Forms' '5.0.0.2662' from project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.AspNetCoreAllPackageReferenceTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.InplacePackageReferenceTransformer
+	info: Done
+Succeeded
+dependencies.finalizer Finalize project dependencies...
+	Microsoft.UpgradeAssistant.Msbuild.Transformers.ProjectDependenciesFinalizerTran
+sformer
+Upgrading dependencies in project file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+Removing item PackageReference 'Xamarin.CommunityToolkit' from project file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+Removing item PackageReference 'Xamarin.Essentials' from project file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+Removing item PackageReference 'Xamarin.Forms' from project file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+Adding package reference 'Newtonsoft.Json' to project file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+Adding package reference 'CommunityToolkit.Maui' to project file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'.
+	info: Done
+	Microsoft.UpgradeAssistant.Cli.Slices.Transformers.Project.BuildProjectTransform
+er
+Building project 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ApexPost.Courier.csproj'...
+	info: Done
+	Microsoft.UpgradeAssistant.Cli.Slices.Transformers.Project.ReloadProjectTransfor
+mer
+	info: Reloading project...
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.MauiProjectUsingTransformer
+	info: Done
+Succeeded
+file.xaml App.xaml...
+	Microsoft.VisualStudio.DesignTools.XamlUpgradeAssistant.MauiXamlTransformer
+	info: Replacing 'http://xamarin.com/schemas/2014/forms' with 
+'http://schemas.microsoft.com/dotnet/2021/maui' at position (1,20) in 
+'E:\Project Folder\migration\automated\ApexPost.Courier\App.xaml'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.Xaml.MauiXamlNamespaceTransfor
+mer
+	info: Done
+Succeeded
+file.cs App.xaml.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\App.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\App.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project Folder\migration\automated\ApexPost.Courier\App.xaml.cs'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\App.xaml.cs'.
+	info: Updating namespace 'Xamarin.Forms.Xaml' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\App.xaml.cs' at position (2,6).
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\App.xaml.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+file.cs Messages.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs StatusToColorConverter.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Updating type member 'Color.FromHex("#2E7D32")' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+' at position (13,27).
+	info: Updating type member 'Color.FromHex("#C62828")' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+' at position (15,27).
+	info: Updating type member 'Color.FromHex("#F2A900")' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+' at position (17,27).
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Converters\StatusToColorConverter.cs
+'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+file.json deliveries.json...
+Skipped
+file.cs Delivery.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs DeliveryStore.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs IDeviceInfoService.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs IFileShareService.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs IToastService.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs BaseViewModel.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Skipped
+file.cs DeliveriesViewModel.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Updating type member 'Device.BeginInvokeOnMainThread(() => ClockText = 
+DateTime.Now.ToString("HH:mm:ss"))' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs' 
+at position (85,16).
+	info: Updating type member 'Device.BeginInvokeOnMainThread(() =>
+                {
+                    Deliveries.Clear();
+                    foreach (var item in items.OrderBy(d => d.DueBy))
+                    {
+                        Deliveries.Add(item);
+                    }
+
+                    OnPropertyChanged(nameof(RemainingText));
+                })' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs' 
+at position (107,16).
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Removing using Xamarin.Essentials; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Adding using statement 'Microsoft.Maui.Networking' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveriesViewModel.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+file.cs DeliveryDetailsViewModel.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveryDetailsViewModel.
+cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveryDetailsViewModel.
+cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveryDetailsViewModel.
+cs'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveryDetailsViewModel.
+cs'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\ViewModels\DeliveryDetailsViewModel.
+cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+file.xaml DeliveriesPage.xaml...
+	Microsoft.VisualStudio.DesignTools.XamlUpgradeAssistant.MauiXamlTransformer
+	info: Replacing 'http://xamarin.com/schemas/2014/forms' with 
+'http://schemas.microsoft.com/dotnet/2021/maui' at position (1,20) in 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'http://xamarin.com/schemas/2020/toolkit' with 
+'http://schemas.microsoft.com/dotnet/2022/maui/toolkit' at position (3,24) in 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Adding ' 
+xmlns:compatibility="clr-namespace:Microsoft.Maui.Controls.Compatibility;assembl
+y=Microsoft.Maui.Controls"' at position (4,73) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(18,9) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(39,10) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(22,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(23,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(27,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(28,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(32,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(33,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(37,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'RelativeLayout' with 'compatibility:RelativeLayout' at position 
+(38,19) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (22,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (23,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (27,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (28,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (32,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (33,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (37,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Replacing 'ConstraintExpression' with 'compatibility:ConstraintExpression' 
+at position (38,62) in 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.Xaml.MauiXamlNamespaceTransfor
+mer
+	info: Done
+Succeeded
+file.cs DeliveriesPage.xaml.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Updating type member 'Device.iOS' in the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs' at 
+position (15,42).
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveriesPage.xaml.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+file.xaml DeliveryDetailsPage.xaml...
+	Microsoft.VisualStudio.DesignTools.XamlUpgradeAssistant.MauiXamlTransformer
+	info: Replacing 'http://xamarin.com/schemas/2014/forms' with 
+'http://schemas.microsoft.com/dotnet/2021/maui' at position (1,20) in 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml'.
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.Xaml.MauiXamlNamespaceTransfor
+mer
+	info: Done
+Succeeded
+file.cs DeliveryDetailsPage.xaml.cs...
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiAppCompatActivityProseUgradeTr
+ansformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.MauiUIApplicationDelegateProseUgra
+deTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC104BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC105ProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106GProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC106RProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107AProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107BProseUgradeTransformer
+	info: Done
+	Microsoft.IntelliCode.Transformations.Upgrade.IC107CProseUgradeTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultAttributeTypeMapTrans
+former
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultMemberMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultNamespaceMapTransform
+er
+	info: Adding using statement 'Microsoft.Maui' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls' to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml.cs'.
+	info: Adding using statement 'Microsoft.Maui.Controls.Compatibility' to file 
+'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml.cs'.
+	info: Removing using Xamarin.Forms; from the file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml.cs'.
+	info: Applying changes to file 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\Views\DeliveryDetailsPage.xaml.cs'.
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Web.Transformers.Code.CSharp.IdentityBuilderUIExtensi
+onsTransformer
+	info: Done
+	Microsoft.UpgradeAssistant.Transformers.Code.CSharp.DefaultTypeMapUsingsTransfor
+mer
+	info: Done
+	Microsoft.UpgradeAssistant.Maui.Transformers.Code.CSharp.IOSNativeHandleTransfor
+mer
+	info: Done
+Succeeded
+Finalize upgrade
+Removing directory 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\bin\'.
+Removing directory 'E:\Project 
+Folder\migration\automated\ApexPost.Courier\obj\'.
+Removing property '//Project/PropertyGroup/MauiDisableXamarinFormsValidation' 
+from project 'ApexPost.Courier'.
+Removing property '//Project/Target[@Name="_FixSDKError_NETSDK1136"]' from 
+project 'ApexPost.Courier'.
+Complete: 15 succeeded, 0 failed, 9 skipped.
+Initializing and loading extensions...
+Microsoft.Build.Exceptions.InvalidProjectFileException: The imported project 
+"C:\Program Files\Microsoft Visual 
+Studio\18\Community\MSBuild\Xamarin\Android\Xamarin.Android.CSharp.targets" was 
+not found. Confirm that the expression in the Import declaration 
+"$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets", which
+evaluated to "C:\Program Files\Microsoft Visual 
+Studio\18\Community\MSBuild\Xamarin\Android\Xamarin.Android.CSharp.targets", is 
+correct, and that the file exists on disk.  E:\Project 
+Folder\migration\automated\ApexPost.Courier.Android\ApexPost.Courier.Android.csp
+roj
+   at Microsoft.Build.Shared.ProjectErrorUtilities.ThrowInvalidProject(String 
+errorSubCategoryResourceName, IElementLocation elementLocation, String 
+resourceName, Object[] args)
+   at 
+Microsoft.Build.Shared.ProjectErrorUtilities.ThrowInvalidProject[T1,T2,T3](IElem
+entLocation elementLocation, String resourceName, T1 arg0, T2 arg1, T3 arg2)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImportsFromUnescapedImportEx
+pression(String directoryOfImportingFile, ProjectImportElement importElement, 
+String unescapedExpression, Boolean throwOnFileNotExistsError, List`1& imports)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImportsFromUnescapedImportEx
+pressionConditioned(String directoryOfImportingFile, ProjectImportElement 
+importElement, List`1& projects, SdkResult& sdkResult)
+   at Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImports(String 
+directoryOfImportingFile, ProjectImportElement importElement, SdkResult& 
+sdkResult)
+   at Microsoft.Build.Evaluation.Evaluator`4.EvaluateImportElement(String 
+directoryOfImportingFile, ProjectImportElement importElement)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.PerformDepthFirstPass(ProjectRootElement 
+currentProjectOrImport)
+   at Microsoft.Build.Evaluation.Evaluator`4.Evaluate()
+   at Microsoft.Build.Evaluation.Evaluator`4.Evaluate(IEvaluatorData`4 data, 
+Project project, ProjectRootElement root, ProjectLoadSettings loadSettings, 
+Int32 maxNodeCount, PropertyDictionary`1 environmentProperties, ICollection`1 
+propertiesFromCommandLine, ILoggingService loggingService, IItemFactory`2 
+itemFactory, IToolsetProvider toolsetProvider, IDirectoryCacheFactory 
+directoryCacheFactory, ProjectRootElementCacheBase projectRootElementCache, 
+BuildEventContext buildEventContext, ISdkResolverService sdkResolverService, 
+Int32 submissionId, EvaluationContext evaluationContext, Boolean interactive, 
+ProjectEvaluationStage evaluationStage)
+   at Microsoft.Build.Evaluation.Project.ProjectImpl.Reevaluate(ILoggingService 
+loggingServiceForEvaluation, ProjectLoadSettings loadSettings, EvaluationContext
+evaluationContext)
+   at 
+Microsoft.Build.Evaluation.Project.ProjectImpl.ReevaluateIfNecessary(ILoggingSer
+vice loggingServiceForEvaluation, ProjectLoadSettings loadSettings, 
+EvaluationContext evaluationContext)
+   at Microsoft.Build.Evaluation.Project.ProjectImpl.Initialize(IDictionary`2 
+globalProperties, String toolsVersion, String subToolsetVersion, 
+ProjectLoadSettings loadSettings, EvaluationContext evaluationContext, Boolean 
+interactive)
+   at Microsoft.Build.Evaluation.Project..ctor(String projectFile, IDictionary`2
+globalProperties, String toolsVersion, String subToolsetVersion, 
+ProjectCollection projectCollection, ProjectLoadSettings loadSettings, 
+EvaluationContext evaluationContext, IDirectoryCacheFactory 
+directoryCacheFactory, Boolean interactive)
+   at Microsoft.Build.Evaluation.ProjectCollection.LoadProject(String fileName, 
+IDictionary`2 globalProperties, String toolsVersion)
+   at 
+Microsoft.UpgradeAssistant.Services.DefaultMsbuildProjectAccess..ctor(String 
+projectPath, ILogger logger, CancellationToken cancellationToken) in 
+D:\a\_work\1\s\src\msbuild\Services\Msbuild\DefaultMsbuildProjectAccess.cs:line 
+28
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Msbuild.MsbuildService.GetProject
+AccessAsync(String projectPath, Boolean isReadOnly, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.CreateProj
+ectAsync(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.GetProject
+Async(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.GetProject
+ByPathAsync(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Flow.Steps.Project.SourceProjectFlowStep.SelectSo
+urceProjectAsync(IFlowContext context, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Flow.Steps.Project.SourceProjectFlowStep.Validate
+UserInputAsync(IFlowContext context, CancellationToken cancellationToken)
+   at Spectre.Console.Flow.FlowRunner.RunAsync(CancellationToken 
+cancellationToken) in D:\a\_work\1\s\src\spectre.flow\Flow\FlowRunner.cs:line 83
