@@ -1,0 +1,8 @@
+[
+  { "trackingNumber": "APX-30000001", "recipientName": "Asha Patel",  "address": "12 Park Street",  "city": "Pune", "weightKg": 1.2, "status": "OutForDelivery", "dueBy": "2027-01-04T11:00:00" },
+  { "trackingNumber": "APX-30000002", "recipientName": "Rahul Shah",  "address": "8 Lake Road",     "city": "Pune", "weightKg": 3.0, "status": "OutForDelivery", "dueBy": "2027-01-04T12:30:00" },
+  { "trackingNumber": "APX-30000003", "recipientName": "Meera Iyer",  "address": "4 Green Avenue",  "city": "Pune", "weightKg": 0.8, "status": "Failed",         "dueBy": "2027-01-04T13:00:00" },
+  { "trackingNumber": "APX-30000004", "recipientName": "Arjun Rao",   "address": "19 Hill Street",  "city": "Pune", "weightKg": 6.4, "status": "OutForDelivery", "dueBy": "2027-01-04T15:00:00" },
+  { "trackingNumber": "APX-30000005", "recipientName": "Sana Khan",   "address": "5 River Lane",    "city": "Pune", "weightKg": 2.1, "status": "Delivered",      "dueBy": "2027-01-04T10:00:00" },
+  { "trackingNumber": "APX-30000006", "recipientName": "Vikram Das",  "address": "31 Main Road",    "city": "Pune", "weightKg": 4.0, "status": "OutForDelivery", "dueBy": "2027-01-04T17:00:00" }
+]
