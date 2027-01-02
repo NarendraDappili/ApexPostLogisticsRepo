@@ -117,6 +117,7 @@ public sealed partial class ShipmentTrackingService
     {
         var shipment = await LoadAsync(trackingNumber, cancellationToken).ConfigureAwait(false);
         if (!shipment.CanBeDeleted) throw new ShipmentNotDeletableException(shipment.Status);
+        if (await _shipments.HasIntakesAsync(shipment.TrackingNumber, cancellationToken).ConfigureAwait(false)) throw new ShipmentReceivedException(shipment.TrackingNumber.Value);
 
         _shipments.Remove(shipment);
         await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -229,6 +230,21 @@ public sealed partial class ShipmentTrackingService
         }
 
         return new ScanUploadResult(accepted, duplicates, [.. rejected.OrderBy(rejection => rejection.Order).Select(rejection => rejection.Rejection)], shipment.Status);
+    }
+
+    /// <summary>Stores that a counter received the parcel. The status does not change: only a courier's scan or a status change moves it.</summary>
+    public async Task<IntakeView> RecordIntakeAsync(NewIntake request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var now = _timeProvider.GetUtcNow();
+        var intake = Input(() => new Intake(
+            Guid.CreateVersion7(now), new TrackingNumber(request.TrackingNumber), request.Condition, request.Notes,
+            request.Latitude, request.Longitude, request.AccuracyMeters, request.CapturedAtUtc, now));
+        await LoadAsync(intake.TrackingNumber.Value, cancellationToken).ConfigureAwait(false);
+
+        _shipments.AddIntake(intake);
+        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return IntakeView.From(intake);
     }
 
     private static readonly string WeightError = $"weightKg: The weight must be between {TrackedShipment.MinimumWeightKg} and {TrackedShipment.MaximumWeightKg} kg.";

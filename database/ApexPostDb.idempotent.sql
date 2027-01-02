@@ -1345,3 +1345,51 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270102065903_AddIntakes'
+)
+BEGIN
+    CREATE TABLE [Intakes] (
+        [IntakeId] bigint NOT NULL IDENTITY,
+        [PublicId] uniqueidentifier NOT NULL,
+        [TrackingNumber] varchar(12) NOT NULL,
+        [Condition] varchar(8) NOT NULL,
+        [Notes] nvarchar(300) NULL,
+        [Latitude] float NULL,
+        [Longitude] float NULL,
+        [AccuracyMeters] float NULL,
+        [CapturedAtUtc] datetime2(3) NOT NULL,
+        [ReceivedAtUtc] datetime2(3) NOT NULL,
+        [CreatedAtUtc] datetime2(3) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [CreatedBy] varchar(48) NOT NULL DEFAULT 'system',
+        [ModifiedAtUtc] datetime2(3) NULL,
+        CONSTRAINT [PK_Intakes] PRIMARY KEY ([IntakeId]),
+        CONSTRAINT [AK_Intakes_PublicId] UNIQUE ([PublicId]),
+        CONSTRAINT [CK_Intakes_Condition] CHECK ([Condition] IN ('Good', 'Damaged', 'Wet', 'Opened')),
+        CONSTRAINT [CK_Intakes_Position] CHECK (([Latitude] IS NULL AND [Longitude] IS NULL AND [AccuracyMeters] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180 AND ([AccuracyMeters] IS NULL OR [AccuracyMeters] >= 0))),
+        CONSTRAINT [FK_Intakes_TrackedShipments_TrackingNumber] FOREIGN KEY ([TrackingNumber]) REFERENCES [TrackedShipments] ([TrackingNumber]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270102065903_AddIntakes'
+)
+BEGIN
+    CREATE INDEX [IX_Intakes_TrackingNumber_CapturedAtUtc] ON [Intakes] ([TrackingNumber], [CapturedAtUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270102065903_AddIntakes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20270102065903_AddIntakes', N'10.0.13');
+END;
+
+COMMIT;
+GO
+

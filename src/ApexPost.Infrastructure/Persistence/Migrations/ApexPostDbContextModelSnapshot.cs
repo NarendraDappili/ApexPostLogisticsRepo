@@ -304,6 +304,81 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ApexPost.Domain.Entities.Intake", b =>
+                {
+                    b.Property<long>("IntakeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("IntakeId"));
+
+                    b.Property<double?>("AccuracyMeters")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("CapturedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(48)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(48)")
+                        .HasDefaultValue("system");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PublicId");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("ReceivedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("TrackingNumber")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(12)");
+
+                    b.HasKey("IntakeId");
+
+                    b.HasAlternateKey("Id")
+                        .HasName("AK_Intakes_PublicId");
+
+                    b.HasIndex("TrackingNumber", "CapturedAtUtc")
+                        .HasDatabaseName("IX_Intakes_TrackingNumber_CapturedAtUtc");
+
+                    b.ToTable("Intakes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Intakes_Condition", "[Condition] IN ('Good', 'Damaged', 'Wet', 'Opened')");
+
+                            t.HasCheckConstraint("CK_Intakes_Position", "([Latitude] IS NULL AND [Longitude] IS NULL AND [AccuracyMeters] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180 AND ([AccuracyMeters] IS NULL OR [AccuracyMeters] >= 0))");
+                        });
+                });
+
             modelBuilder.Entity("ApexPost.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("ProductId")
@@ -1580,6 +1655,16 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                     b.Navigation("Lines");
 
                     b.Navigation("Payment")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ApexPost.Domain.Entities.Intake", b =>
+                {
+                    b.HasOne("ApexPost.Domain.Entities.TrackedShipment", null)
+                        .WithMany()
+                        .HasForeignKey("TrackingNumber")
+                        .HasPrincipalKey("TrackingNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

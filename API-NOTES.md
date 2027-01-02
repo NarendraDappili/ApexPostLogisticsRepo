@@ -3,13 +3,13 @@
 `ApexPost.Api` (Week 4, Parts B and C) exposes tracked shipments and their courier scans over REST. It reuses the Week 3 SQL Server database and data layer through dependency injection. Every request in this file is in [`src/ApexPost.Api/ApexPost.Api.http`](src/ApexPost.Api/ApexPost.Api.http), with one success and at least one failure per endpoint for both API versions.
 
 ```powershell
-dotnet ef database update --project src/ApexPost.Infrastructure      # adds the TrackedShipments and TrackingScans tables
+dotnet ef database update --project src/ApexPost.Infrastructure      # adds the TrackedShipments, TrackingScans and Intakes tables
 dotnet run --project src/ApexPost.Api --launch-profile http          # http://localhost:5245 (https profile: https://localhost:7245)
 ```
 
 The API reads the same `ConnectionStrings:ApexPostDb` user-secret as ApexPost.Web. In Development, the OpenAPI documents are at `/openapi/v1.json` and `/openapi/v2.json`, and Swagger UI is at `/swagger`.
 
-**Every endpoint needs a JWT bearer token** (`Authorization: Bearer <token>`). Without a valid one the answer is a 401 ProblemDetails. Reading needs any valid token; creating, replacing and deleting shipments need the **Admin** role; status changes and scan uploads need the **Courier** role, and a courier uploads scans only under their own `courierId`. Otherwise the answer is a 403 ProblemDetails. In Development, get a token from `dotnet user-jwts create --project src/ApexPost.Api` or from `POST /dev/token`. [SECURITY.md](SECURITY.md) has the details.
+**Every endpoint needs a JWT bearer token** (`Authorization: Bearer <token>`). Without a valid one the answer is a 401 ProblemDetails. Reading needs any valid token; creating, replacing and deleting shipments need the **Admin** role; status changes and scan uploads need the **Courier** role, and a courier uploads scans only under their own `courierId`; recording an intake needs **either** role. Otherwise the answer is a 403 ProblemDetails. In Development, get a token from `dotnet user-jwts create --project src/ApexPost.Api` or from `POST /dev/token`. [SECURITY.md](SECURITY.md) has the details.
 
 ## Versions
 
@@ -35,9 +35,10 @@ The unversioned Part B URLs (`/api/shipments…`) answer as v1 until v1's sunset
 | POST | `/api/v{version}/shipments` | **201** the shipment, `Location: /api/v{version}/shipments/{trackingNumber}` | 400 invalid body; **409** tracking number in use; 415 not JSON | Creates a shipment in status Created |
 | PUT | `/api/v{version}/shipments/{trackingNumber}` | **200** the shipment | 400; 404; **409** shipment Delivered or Failed; 415 | Replaces the recipient and weight; every field is sent |
 | PATCH | `/api/v{version}/shipments/{trackingNumber}/status` | **200** the shipment | 400 unknown status; 404; **409** not the next status; 415 | Changes the status only |
-| DELETE | `/api/v{version}/shipments/{trackingNumber}` | **204** no body | 404; **409** not in Created status | Deletes a shipment no courier has handled yet |
+| DELETE | `/api/v{version}/shipments/{trackingNumber}` | **204** no body | 404; **409** not in Created status, or received at a counter | Deletes a shipment that no courier has handled and no counter has received |
 | POST | `/api/v{version}/shipments/{trackingNumber}/scans` | **200** the upload result | 400 malformed scans; 404; **409** a parallel upload won (send again); 415 | Bulk upload of a courier's offline scans (Part A); idempotent |
 | GET | `/api/v{version}/shipments/{trackingNumber}/scans` | **200** the scans, oldest first | 404 unknown | Scan history |
+| POST | `/api/v2/intakes`, also `/api/intakes` | **201** the intake | 400 invalid body; 404 unknown shipment; 415 | Records that a counter received a parcel, v2 only ([Intakes](#intakes)) |
 | GET | `/api/v2/partner/shipments/{trackingNumber}` | **200** status, city and latest scan | **401** no or invalid `X-Api-Key`; 404 unknown | For partner companies, v2 only, read-only. Takes a partner API key in `X-Api-Key` instead of a bearer token. No recipient name, phone or address, and no scan locations |
 
 Any endpoint can also return **500** for a failure that is not the caller's (see [Errors](#errors)). A route that does not exist, or a version that does not exist (`/api/v3/…`), is a 404, and a wrong method a 405.
@@ -47,14 +48,14 @@ Any endpoint can also return **500** for a failure that is not the caller's (see
 | Code | When |
 |---|---|
 | 200 OK | A successful read, update, status change or scan upload |
-| 201 Created | A shipment was created; `Location` gives its URL (`CreatedAtAction`) |
+| 201 Created | A shipment was created; `Location` gives its URL (`CreatedAtAction`). Or an intake was recorded; it has no URL of its own, so no `Location` |
 | 204 No Content | A shipment was deleted |
 | 400 Bad Request | Validation failure: `ValidationProblemDetails`, with errors keyed by the JSON field |
 | 401 Unauthorized | No bearer token, or one that is expired or not valid for this API. `WWW-Authenticate` says which. On the partner route: no `X-Api-Key`, or one that is no partner's key |
-| 403 Forbidden | A valid token without the role the action needs (Admin to create, replace or delete; Courier to change a status or upload scans), or a scan upload under another courier's ID |
+| 403 Forbidden | A valid token without the role the action needs (Admin to create, replace or delete; Courier to change a status or upload scans; one of the two to record an intake), or a scan upload under another courier's ID |
 | 404 Not Found | Unknown tracking number, malformed tracking number, unknown route, unknown API version |
 | 405 Method Not Allowed | A known route with a verb it does not support, for example `DELETE /api/v2/shipments` |
-| 409 Conflict | Duplicate tracking number; a status move that is not allowed; deleting a shipment that is not Created; changing a finished shipment; a concurrent change won |
+| 409 Conflict | Duplicate tracking number; a status move that is not allowed; deleting a shipment that is not Created or that a counter has received; changing a finished shipment; a concurrent change won |
 | 415 Unsupported Media Type | A body that is not `application/json` |
 | 500 Internal Server Error | Any unexpected failure, through the global exception handler |
 
@@ -76,14 +77,14 @@ stateDiagram-v2
 
 - **PATCH** moves only to the next status. Anything else is a 409 that names the allowed next status, for example *"A shipment cannot move from Created to Delivered. The next status can only be PickedUp."*
 - **PUT** works until the shipment is Delivered or Failed.
-- **DELETE** works only while the shipment is Created; after that, couriers' scans refer to it.
+- **DELETE** works only while the shipment is Created and no counter has received it; after that, couriers' scans or an intake refer to it.
 - **Scans** follow the same chain. There is no OutForDelivery scan type, so a client moves the shipment there with PATCH (the courier app's **Out for Delivery** action) before a Delivered or Failed scan is accepted.
 
 All three rules are in the domain (`TrackedShipment`, `TrackingStatusRules`) and the service, never in a controller.
 
 ## Requests and validation
 
-The request DTOs are `CreateShipmentRequest`, `UpdateShipmentRequest`, `UpdateStatusRequest` and `ScanUploadRequest`. None is ever bound to an EF entity. `[ApiController]` validates them before the action runs. A failure is a 400 `ValidationProblemDetails` whose keys and messages use the JSON names, for example `"weightKg": ["weightKg must be between 0.1 and 70 kg."]` or `"scans[1].scannedAtUtc"`.
+The request DTOs are `CreateShipmentRequest`, `UpdateShipmentRequest`, `UpdateStatusRequest`, `ScanUploadRequest` and `RecordIntakeRequest`. None is ever bound to an EF entity. `[ApiController]` validates them before the action runs. A failure is a 400 `ValidationProblemDetails` whose keys and messages use the JSON names, for example `"weightKg": ["weightKg must be between 0.1 and 70 kg."]` or `"scans[1].scannedAtUtc"`.
 
 | Field | Rule |
 |---|---|
@@ -97,6 +98,8 @@ The request DTOs are `CreateShipmentRequest`, `UpdateShipmentRequest`, `UpdateSt
 | `scans[i].scanType` | Required; `Pickup`, `InTransit`, `Delivered` or `Failed` |
 | `scans[i].location`, `courierId`, `notes` | Location and courier required; at most 100, 32 and 500 characters |
 | `scans[i].scannedAtUtc` | Required; **custom `[NotInFuture]`**: at most 5 minutes ahead of the server clock, to allow for phone clock drift |
+
+The fields of an intake are under [Intakes](#intakes).
 
 A body that is not valid JSON, or a value of the wrong type, is reported against its JSON path as `"$.status": ["The input was not valid."]`. The serializer's own message is not returned, because it names internal types.
 
@@ -166,11 +169,37 @@ The loser gets a **409** saying *"Send the upload again"*, and the retry reports
 
 **Whole-request failures.** A malformed scan, or a scan time in the future, fails the whole request with a 400 that names it, for example `scans[2].scannedAtUtc`. That is a client defect rather than a business decision, and the key tells the device which scan to fix.
 
+## Intakes
+
+The Branch app records a parcel received at the counter: its condition, notes, and where and when it happened (Week 10, Part B). The photo stays on the device; only its data is sent.
+
+```json
+POST /api/intakes
+{ "trackingNumber": "APX-24200003", "condition": "Damaged", "notes": "One corner is dented.",
+  "latitude": 51.5074, "longitude": -0.1278, "accuracyMeters": 12.5, "capturedAtUtc": "2026-11-01T08:00:00Z" }
+```
+
+The answer is **201** with the same fields, plus the intake's `id` and `receivedAtUtc`, the time of the server.
+
+| Field | Rule |
+|---|---|
+| `trackingNumber` | Required; the format above, and a shipment that exists (otherwise 404) |
+| `condition` | Required; `Good`, `Damaged`, `Wet` or `Opened` |
+| `notes` | Optional; at most 300 characters |
+| `latitude`, `longitude` | Optional, but only together; -90 to 90 and -180 to 180 |
+| `accuracyMeters` | Optional; not negative, and only with a position |
+| `capturedAtUtc` | Required; when the device recorded it, which may be long before it was sent. At most 5 minutes ahead of the server clock |
+
+- **The status of the shipment does not change.** An intake can arrive hours late from a device that was offline, when a courier has already moved the parcel on. It is accepted in every status for the same reason.
+- **A received shipment cannot be deleted.** The DELETE answers 409 and the foreign key refuses it as well, so a record of who handed in what is never lost.
+- **`/api/intakes` is `/api/v2/intakes`.** The address in the brief has no version. It is rewritten to v2, because v1 is deprecated and gets no new features.
+- **The database has the same rules.** `CK_Intakes_Condition` and `CK_Intakes_Position` refuse what the domain refuses.
+
 ## Design notes
 
 - **Thin controllers.** `ShipmentsController` and `ScansController`, once per version (`Controllers/V1`, `Controllers/V2`), bind the request, call `ShipmentTrackingService` once and return `Ok`, `CreatedAtAction` or `NoContent`. They catch nothing. Tests check that the service is their only dependency, and that v1 and v2 have the same routes, operation IDs and requests.
 - **Separate tracking model.** `TrackedShipment` is separate from the counter's Week 3 `Shipment`, which is priced and billed at a branch, has no recipient or status, and caps weight at 30 kg. The migration `AddShipmentTracking` only adds tables ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)).
-- **Audit and least privilege.** API changes are recorded in the Week 3 `DataChanges` history, with the request's trace ID as the correlation ID. [`database/security/apexpost-api-role.sql`](database/security/apexpost-api-role.sql) is the API's least-privilege role: the two tracking tables and the audit table only.
+- **Audit and least privilege.** API changes are recorded in the Week 3 `DataChanges` history, with the request's trace ID as the correlation ID. [`database/security/apexpost-api-role.sql`](database/security/apexpost-api-role.sql) is the API's least-privilege role: the tracking tables, the intakes (add and read only) and the audit table.
 - **Enums.** Requests accept enums as names or numbers in both versions. v1 responses write numbers (`"status": 1`) and v2 responses write names (`"status": "PickedUp"`). Changing a response's type breaks clients, which is why v2 is a new version ([VERSIONING.md](VERSIONING.md)).
 - **Documented contract.** The OpenAPI documents are generated from the controllers and the XML comments. They are committed as [`contracts/v1.json`](contracts/v1.json) and [`contracts/v2.json`](contracts/v2.json), and a test fails when the API no longer matches them. The typed C# client [`ApexPost.Client`](src/ApexPost.Client) is generated from `contracts/v2.json` ([ADR 0028](docs/adr/0028-openapi-contracts-and-generated-client.md)).
 - **Fictional data only.** No secret is in a committed file.

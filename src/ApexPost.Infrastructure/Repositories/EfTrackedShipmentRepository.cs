@@ -34,4 +34,9 @@ public sealed class EfTrackedShipmentRepository(ApexPostDbContext db) : ITracked
     }
 
     public void AddScan(TrackingScan scan) => db.Set<TrackingScan>().Add(scan);
+
+    public void AddIntake(Intake intake) => db.Set<Intake>().Add(intake);
+
+    public Task<bool> HasIntakesAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
+        db.Set<Intake>().AnyAsync(intake => intake.TrackingNumber == trackingNumber, cancellationToken);
 }

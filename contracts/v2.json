@@ -90,6 +90,104 @@
         "security": [ ]
       }
     },
+    "/api/v2/intakes": {
+      "post": {
+        "tags": [
+          "Intakes"
+        ],
+        "summary": "Record a parcel received at a counter",
+        "description": "Records that a counter received the parcel: its condition, notes, place and time. The shipment's status does not\nchange, and a shipment can have several intakes. A shipment with an intake can no longer be deleted.",
+        "operationId": "RecordIntake",
+        "requestBody": {
+          "description": "The tracking number, the condition, the optional notes and position, and the time.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIntakeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No valid access token: it is missing, expired, or not issued for this API. The WWW-Authenticate header says which.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error. Quote the traceId when reporting it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Stored. The body is the intake with the ID the server gave it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or invalid; the errors name each one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token has neither the Courier nor the Admin role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No shipment has this tracking number.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/partner/shipments/{trackingNumber}": {
       "get": {
         "tags": [
@@ -788,7 +886,7 @@
             }
           },
           "409": {
-            "description": "The shipment is no longer in Created status.",
+            "description": "The shipment is no longer in Created status, or a counter has received it.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -989,6 +1087,77 @@
         },
         "description": "A new shipment, which starts in Created status."
       },
+      "IntakeResponse": {
+        "required": [
+          "id",
+          "trackingNumber",
+          "condition",
+          "notes",
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "capturedAtUtc",
+          "receivedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID the server gave the intake.",
+            "format": "uuid"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "description": "APX- followed by eight digits."
+          },
+          "condition": {
+            "description": "The state of the parcel: Good, Damaged, Wet or Opened.",
+            "$ref": "#/components/schemas/ParcelCondition"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The counter's notes, if any."
+          },
+          "latitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the parcel was received; null when the device had no position.",
+            "format": "double"
+          },
+          "longitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the parcel was received; null when the device had no position.",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "How far off the position may be, in metres, if known.",
+            "format": "double"
+          },
+          "capturedAtUtc": {
+            "type": "string",
+            "description": "When the counter received the parcel, by the device clock.",
+            "format": "date-time"
+          },
+          "receivedAtUtc": {
+            "type": "string",
+            "description": "When the server stored the intake.",
+            "format": "date-time"
+          }
+        },
+        "description": "An intake as the server stored it."
+      },
       "LatestScanResponse": {
         "required": [
           "scanType",
@@ -1052,6 +1221,15 @@
           }
         },
         "description": "One page of a list, with what a client needs to fetch the next one."
+      },
+      "ParcelCondition": {
+        "enum": [
+          "Good",
+          "Damaged",
+          "Wet",
+          "Opened"
+        ],
+        "type": "string"
       },
       "PartnerScanResponse": {
         "required": [
@@ -1170,6 +1348,90 @@
           }
         },
         "description": "The recipient of a shipment."
+      },
+      "RecordIntakeRequest": {
+        "required": [
+          "trackingNumber",
+          "condition",
+          "capturedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "trackingNumber": {
+            "examples": [
+              "APX-24000001"
+            ],
+            "pattern": "^APX-[0-9]{8}$",
+            "type": "string",
+            "description": "The shipment's tracking number: APX- followed by eight digits. The shipment must exist."
+          },
+          "condition": {
+            "description": "The state of the parcel: Good, Damaged, Wet or Opened. Its number (0 to 3) is accepted too.",
+            "examples": [
+              "Damaged"
+            ],
+            "$ref": "#/components/schemas/ParcelCondition"
+          },
+          "notes": {
+            "examples": [
+              "One corner is dented."
+            ],
+            "maxLength": 300,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional notes from the counter, up to 300 characters."
+          },
+          "latitude": {
+            "examples": [
+              51.5074
+            ],
+            "maximum": 90,
+            "minimum": -90,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the parcel was received, in degrees from -90 to 90. Send it with the longitude, or leave both out.",
+            "format": "double"
+          },
+          "longitude": {
+            "examples": [
+              -0.1278
+            ],
+            "maximum": 180,
+            "minimum": -180,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the parcel was received, in degrees from -180 to 180. Send it with the latitude, or leave both out.",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "examples": [
+              12.5
+            ],
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "How far off the position may be, in metres. Only with a latitude and a longitude.",
+            "format": "double"
+          },
+          "capturedAtUtc": {
+            "examples": [
+              "2026-11-02T08:30:00Z"
+            ],
+            "type": "string",
+            "description": "When the counter received the parcel, by the device clock. At most 5 minutes ahead of the server clock; it can be long ago, because an intake made offline is sent later.",
+            "format": "date-time"
+          }
+        },
+        "description": "A parcel received at a branch counter. Its photo stays on the device and is not sent."
       },
       "ScanRejectionResponse": {
         "required": [
@@ -1615,6 +1877,9 @@
   "tags": [
     {
       "name": "Authentication"
+    },
+    {
+      "name": "Intakes"
     },
     {
       "name": "Partner"

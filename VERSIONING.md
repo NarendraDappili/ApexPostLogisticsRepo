@@ -54,6 +54,7 @@ A new response field counts as non-breaking because clients are expected to igno
 | 7 | Errors do not change: the same status codes and the same ProblemDetails bodies | Non-breaking (no change) | |
 | 8 | v2 adds a read-only partner route, `GET /api/v2/partner/shipments/{trackingNumber}`, which takes an `X-Api-Key` header (Part D) | Non-breaking | A new operation; nothing a v1 client calls changes. It is not added to v1, because v1 is deprecated and gets no new features. |
 | 9 | v2 adds the admin sign-in, `POST /api/v2/auth/token`: a user name and password in, a one-hour Admin token out, open to callers without a token (Week 6, B1) | Non-breaking | A new operation, with an empty security requirement in the document so a client sends no token to it. Not in v1, for the reason in row 8; the Week 6 plan's draft said `/api/v1/auth/token`, and was changed for that reason. |
+| 10 | v2 adds `POST /api/v2/intakes`: a parcel received at a counter (Week 10, Part B). `/api/intakes` without a version is the same endpoint | Non-breaking | A new operation. Not in v1, for the reason in row 8, so the unversioned address means v2 here. The unversioned `/api/shipments` still means v1 |
 
 ### Changes inside v1 since Part B
 
@@ -64,6 +65,7 @@ None of these changes the bytes of a v1 response, so they are not breaking. v1 s
 | The URL gains its version: `/api/shipments` becomes `/api/v1/shipments` | Non-breaking, until v1's sunset | The Part B URLs keep answering as an alias of v1, with v1's headers. A `Location` header gives the new URL. The alias is removed together with v1. |
 | Responses add the `api-supported-versions`, `api-deprecated-versions`, `Deprecation`, `Sunset` and `Link` headers | Non-breaking | They are new headers; the bodies are unchanged. |
 | The OpenAPI document was added and then made more precise (Part C):<br>• descriptions and examples;<br>• every status code;<br>• enums named in requests;<br>• numbers typed as numbers, with the weight as a decimal;<br>• required request fields not nullable;<br>• no host-specific `servers` list;<br>• operations marked deprecated | Non-breaking | Documentation only: it now describes what the API already did. |
+| `DELETE` a shipment also answers **409** when a counter has received it (Week 10; v1 and v2 alike) | Non-breaking | The status code and the body were already documented for this operation, and a shipment without an intake is deleted as before. An intake refers to its shipment, so the rule cannot differ by version |
 
 ### Security changes in every version (Part D)
 

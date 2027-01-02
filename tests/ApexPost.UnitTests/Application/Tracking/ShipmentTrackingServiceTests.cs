@@ -307,6 +307,13 @@ internal sealed class InMemoryTrackingStore : ITrackedShipmentRepository, ITrack
 
     public void AddScan(TrackingScan scan) => Scans.Add(scan);
 
+    public List<Intake> Intakes { get; } = [];
+
+    public void AddIntake(Intake intake) => Intakes.Add(intake);
+
+    public Task<bool> HasIntakesAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Intakes.Exists(intake => intake.TrackingNumber == trackingNumber));
+
     public Task<PagedResult<TrackedShipmentView>> ListAsync(TrackingListQuery query, CancellationToken cancellationToken = default)
     {
         LastListQuery = query;

@@ -1,7 +1,7 @@
 # ApexPost tracking API (Week 4, Parts B, C and D): one success and at least one failure request per endpoint, for both
 # API versions. Open in Visual Studio or VS Code (REST Client) and send the requests top to bottom; later requests use
 # the shipments the earlier ones create. Start the API first: dotnet run --project src/ApexPost.Api --launch-profile http
-# The tracking numbers below must not exist yet. On a database that already has them, change the four variables.
+# The tracking numbers below must not exist yet. On a database that already has them, change the five variables.
 # All data is fictional.
 #
 # v2 is the current version. v1 is deprecated: each successful v1 response carries Deprecation, Sunset and Link
@@ -11,10 +11,12 @@
 # Development-only POST /dev/token; the requests after it send it as {{token}}. With dotnet user-jwts instead, replace
 # {{token}}'s definition with the token it prints (SECURITY.md). Scan upload and status changes need the Courier role,
 # creating, replacing and deleting shipments need Admin, and a courier uploads scans only under their own courierId.
+# An intake needs either role.
 
 @host = http://localhost:5245
 @v2Number = APX-24200001
 @v2Deletable = APX-24200002
+@v2Received = APX-24200003
 @v1Number = APX-24100001
 @v1Deletable = APX-24100002
 # The token from the login request below (# @name login).
@@ -317,6 +319,77 @@ Authorization: Bearer {{token}}
 
 ### v2 8. DELETE /api/v2/shipments/{trackingNumber}: already deleted -> 404
 DELETE {{host}}/api/v2/shipments/{{v2Deletable}}
+Authorization: Bearer {{token}}
+
+# --------------------------------------------------------------------------------------------------------------
+# Intakes (v2 only, Week 10): a parcel received at a counter. Courier or Admin. /api/intakes is the same endpoint
+# --------------------------------------------------------------------------------------------------------------
+
+### Intakes: create the shipment to receive -> 201
+POST {{host}}/api/v2/shipments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "trackingNumber": "{{v2Received}}",
+  "recipientName": "Yaw Darko",
+  "recipientPhone": "0207946004",
+  "recipientAddress": "9 Quay Street",
+  "city": "Rivermouth",
+  "weightKg": 2.4
+}
+
+### POST /api/intakes: with notes and a position -> 201 Created, the shipment's status does not change
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "trackingNumber": "{{v2Received}}",
+  "condition": "Damaged",
+  "notes": "One corner is dented.",
+  "latitude": 51.5074,
+  "longitude": -0.1278,
+  "accuracyMeters": 12.5,
+  "capturedAtUtc": "2026-11-01T08:00:00Z"
+}
+
+### POST /api/v2/intakes: no notes and no position -> 201 Created, those fields null
+POST {{host}}/api/v2/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Good", "capturedAtUtc": "2026-11-01T09:00:00Z" }
+
+### POST /api/intakes: a latitude without a longitude -> 400, key longitude
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Good", "latitude": 51.5074, "capturedAtUtc": "2026-11-01T08:00:00Z" }
+
+### POST /api/intakes: a time in the future -> 400, key capturedAtUtc
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Good", "capturedAtUtc": "2099-01-01T08:00:00Z" }
+
+### POST /api/intakes: unknown shipment -> 404
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "trackingNumber": "APX-99999999", "condition": "Good", "capturedAtUtc": "2026-11-01T08:00:00Z" }
+
+### POST /api/intakes: no token -> 401
+POST {{host}}/api/intakes
+Content-Type: application/json
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Good", "capturedAtUtc": "2026-11-01T08:00:00Z" }
+
+### DELETE /api/v2/shipments/{trackingNumber}: still Created, but a counter has received it -> 409 Conflict
+DELETE {{host}}/api/v2/shipments/{{v2Received}}
 Authorization: Bearer {{token}}
 
 # --------------------------------------------------------------------------------------------------------------

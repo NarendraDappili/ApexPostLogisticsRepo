@@ -142,7 +142,7 @@ public sealed class ShipmentsController(ShipmentTrackingService tracking) : Cont
     /// <response code="204">Deleted.</response>
     /// <response code="403">The access token does not have the Admin role.</response>
     /// <response code="404">No shipment has this tracking number, or it is not in the APX-######## form.</response>
-    /// <response code="409">The shipment is no longer in Created status.</response>
+    /// <response code="409">The shipment is no longer in Created status, or a counter has received it.</response>
     /// <response code="500">An unexpected server error. Quote the traceId when reporting it.</response>
     [Authorize(Roles = ApiRoles.Admin)]
     [HttpDelete("{trackingNumber:trackingNumber}", Name = "DeleteShipment")]

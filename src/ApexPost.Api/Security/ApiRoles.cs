@@ -9,6 +9,9 @@ internal static class ApiRoles
     /// <summary>The back office: manages shipments, including deleting them.</summary>
     public const string Admin = "Admin";
 
+    /// <summary>Either role, as [Authorize(Roles = ...)] writes it: whoever works at a counter.</summary>
+    public const string CourierOrAdmin = Courier + "," + Admin;
+
     /// <summary>Every role a token may carry.</summary>
     public static readonly IReadOnlyList<string> All = [Courier, Admin];
 
