@@ -328,6 +328,7 @@ The tables are in third normal form. Each fact is stored once, in the table whos
 | `AddAuditTrail` | Adds `DataChanges` and `SecurityEvents` with their CHECKs, plus the eleven audit-screen indexes on the three audit tables; `Down` drops them ([ADR 0024](docs/adr/0024-complete-audit-trail-and-audit-log-screen.md)) |
 | `AddShipmentTracking` (Week 4) | Adds `TrackedShipments` and `TrackingScans` for the tracking API, with their keys, CHECKs, `rowversion` and indexes; no existing table changes; `Down` drops them ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)) |
 | `AddIntakes` (Week 10) | Adds `Intakes`, the parcels received at a counter, with its key, CHECKs, index and a foreign key to `TrackedShipments` that refuses a delete; no existing table changes; `Down` drops it |
+| `AddIdempotencyKeys` (Week 10) | Adds `IdempotencyKeys`: the key, device and first response of each POST or PATCH that was handled once, with a unique key and two CHECKs; `Down` drops it |
 
 - **Migrations are immutable snapshots.** A migration that deploys a procedure keeps the exact text it deployed, so replaying it on a new database always gives the same result. The `.sql` files hold the current version. `StoredProcedureMigrationTests` and `StoredProcedureTests` check both rules: the migrations keep their shipped text, and the migrated database runs exactly the files in source control.
 

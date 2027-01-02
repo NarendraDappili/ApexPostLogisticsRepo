@@ -66,6 +66,7 @@ None of these changes the bytes of a v1 response, so they are not breaking. v1 s
 | Responses add the `api-supported-versions`, `api-deprecated-versions`, `Deprecation`, `Sunset` and `Link` headers | Non-breaking | They are new headers; the bodies are unchanged. |
 | The OpenAPI document was added and then made more precise (Part C):<br>• descriptions and examples;<br>• every status code;<br>• enums named in requests;<br>• numbers typed as numbers, with the weight as a decimal;<br>• required request fields not nullable;<br>• no host-specific `servers` list;<br>• operations marked deprecated | Non-breaking | Documentation only: it now describes what the API already did. |
 | `DELETE` a shipment also answers **409** when a counter has received it (Week 10; v1 and v2 alike) | Non-breaking | The status code and the body were already documented for this operation, and a shipment without an intake is deleted as before. An intake refers to its shipment, so the rule cannot differ by version |
+| Every `POST` and `PATCH` that needs a token takes two optional headers, `Idempotency-Key` and `X-Device-Id` (Week 10; v1 and v2 alike) | Non-breaking | A client that sends neither sees no difference. The generated client leaves them out of its methods (`excludedParameterNames`), so its callers do not change |
 
 ### Security changes in every version (Part D)
 
