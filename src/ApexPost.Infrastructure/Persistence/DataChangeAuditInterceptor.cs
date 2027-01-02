@@ -31,7 +31,8 @@ public sealed class DataChangeAuditInterceptor(
     ICorrelationContext? correlation = null,
     AuditTrailLogger? auditLog = null) : SaveChangesInterceptor
 {
-    private static readonly HashSet<Type> AuditTables = [typeof(AuditEntryEntity), typeof(DataChangeEntity), typeof(SecurityEventEntity)];
+    // Not history themselves. An idempotency key only repeats the response of a change that is recorded anyway.
+    private static readonly HashSet<Type> AuditTables = [typeof(AuditEntryEntity), typeof(DataChangeEntity), typeof(SecurityEventEntity), typeof(IdempotencyKeyEntity)];
     private static readonly HashSet<string> SkippedProperties = [ShadowColumns.CreatedAtUtc, ShadowColumns.CreatedBy, ShadowColumns.ModifiedAtUtc, ShadowColumns.RowVersion];
     private static readonly HashSet<string> SecretColumns = new(StringComparer.OrdinalIgnoreCase) { "PasswordHash" };
     private static readonly string[] BranchColumns = ["BranchCode", "OriginBranchCode", "AssignedBranchCode"];
