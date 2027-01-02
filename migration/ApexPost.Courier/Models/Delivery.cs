@@ -1,32 +1,36 @@
-using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace ApexPost.Courier.Models
+namespace ApexPost.Courier.Models;
+
+/// <summary>One delivery. Only its status changes while the app runs, and then its row in the list changes with it.</summary>
+public sealed partial class Delivery : ObservableObject
 {
-    public class Delivery
-    {
-        [JsonProperty("trackingNumber")]
-        public string TrackingNumber { get; set; }
+    public const string Delivered = "Delivered";
 
-        [JsonProperty("recipientName")]
-        public string RecipientName { get; set; }
+    [JsonPropertyName("trackingNumber")]
+    public required string TrackingNumber { get; init; }
 
-        [JsonProperty("address")]
-        public string Address { get; set; }
+    [JsonPropertyName("recipientName")]
+    public required string RecipientName { get; init; }
 
-        [JsonProperty("city")]
-        public string City { get; set; }
+    [JsonPropertyName("address")]
+    public required string Address { get; init; }
 
-        [JsonProperty("weightKg")]
-        public double WeightKg { get; set; }
+    [JsonPropertyName("city")]
+    public required string City { get; init; }
 
-        [JsonProperty("status")]
-        public string Status { get; set; }
+    [JsonPropertyName("weightKg")]
+    public double WeightKg { get; init; }
 
-        [JsonProperty("dueBy")]
-        public DateTime DueBy { get; set; }
+    [JsonPropertyName("status")]
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDelivered))]
+    public required partial string Status { get; set; }
 
-        [JsonIgnore]
-        public bool IsDelivered => Status == "Delivered";
-    }
+    [JsonPropertyName("dueBy")]
+    public DateTime DueBy { get; init; }
+
+    [JsonIgnore]
+    public bool IsDelivered => Status == Delivered;
 }

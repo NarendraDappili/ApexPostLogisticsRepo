@@ -1,29 +1,19 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Reflection;
-using System.Threading.Tasks;
+using System.Text.Json;
 using ApexPost.Courier.Models;
-using Newtonsoft.Json;
 
-namespace ApexPost.Courier.Services
+namespace ApexPost.Courier.Services;
+
+public sealed class DeliveryStore : IDeliveryStore
 {
-    /// <summary>Loads today's deliveries from the JSON file embedded in the app.</summary>
-    public static class DeliveryStore
+    private const string ResourceName = "ApexPost.Courier.Data.deliveries.json";
+
+    public async Task<IReadOnlyList<Delivery>> LoadTodayAsync()
     {
-        private const string ResourceName = "ApexPost.Courier.Data.deliveries.json";
+        // As in the legacy app: simulate a slow network, so that the loading indicator can be seen.
+        await Task.Delay(800);
 
-        public static async Task<List<Delivery>> LoadTodayAsync()
-        {
-            // Simulate a slow network so the loading dialog is visible.
-            await Task.Delay(800);
-
-            var assembly = typeof(DeliveryStore).GetTypeInfo().Assembly;
-            using (var stream = assembly.GetManifestResourceStream(ResourceName))
-            using (var reader = new StreamReader(stream))
-            {
-                var json = await reader.ReadToEndAsync();
-                return JsonConvert.DeserializeObject<List<Delivery>>(json);
-            }
-        }
+        await using var stream = typeof(DeliveryStore).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"{ResourceName} is not embedded in the app.");
+        return await JsonSerializer.DeserializeAsync<List<Delivery>>(stream) ?? [];
     }
 }

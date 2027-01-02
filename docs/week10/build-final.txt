@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  XAML source generation is enabled (MauiXamlInflator=SourceGen). This generates C# code from XAML at compile time for better performance. To disable, remove the MauiXamlInflator line from your .csproj file (reverts to configuration-based defaults: Runtime in Debug, XamlC in Release).
+  XAML source generation is enabled (MauiXamlInflator=SourceGen). This generates C# code from XAML at compile time for better performance. To disable, remove the MauiXamlInflator line from your .csproj file (reverts to configuration-based defaults: Runtime in Debug, XamlC in Release).
+  ApexPost.Courier -> E:\Project Folder\migration\ApexPost.Courier\bin\Debug\net10.0-android\ApexPost.Courier.dll
+  ApexPost.Courier -> E:\Project Folder\migration\ApexPost.Courier\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApexPost.Courier.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:02:49.54

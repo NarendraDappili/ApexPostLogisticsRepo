@@ -1,39 +1,26 @@
 using ApexPost.Courier.ViewModels;
-using Xamarin.Forms;
 
-namespace ApexPost.Courier.Views
+namespace ApexPost.Courier.Views;
+
+public partial class DeliveriesPage : ContentPage
 {
-    public partial class DeliveriesPage : ContentPage
+    private readonly DeliveriesViewModel _viewModel;
+
+    public DeliveriesPage(DeliveriesViewModel viewModel)
     {
-        private readonly DeliveriesViewModel _viewModel;
+        InitializeComponent();
+        BindingContext = _viewModel = viewModel;
+    }
 
-        public DeliveriesPage()
-        {
-            InitializeComponent();
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _viewModel.ActivateAsync();
+    }
 
-            BindingContext = _viewModel = new DeliveriesViewModel();
-
-            if (Device.RuntimePlatform == Device.iOS)
-            {
-                Padding = new Thickness(0, 20, 0, 0);
-            }
-        }
-
-        protected override void OnAppearing()
-        {
-            base.OnAppearing();
-
-            _viewModel.StartClock();
-            if (_viewModel.Deliveries.Count == 0)
-            {
-                _viewModel.LoadCommand.Execute(null);
-            }
-        }
-
-        protected override void OnDisappearing()
-        {
-            base.OnDisappearing();
-            _viewModel.StopClock();
-        }
+    protected override void OnDisappearing()
+    {
+        _viewModel.Deactivate();
+        base.OnDisappearing();
     }
 }

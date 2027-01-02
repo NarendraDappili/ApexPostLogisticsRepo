@@ -1,131 +1,122 @@
-using System;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Windows.Input;
-using Acr.UserDialogs;
+using ApexPost.Courier.Messages;
 using ApexPost.Courier.Models;
+using ApexPost.Courier.Navigation;
 using ApexPost.Courier.Services;
-using ApexPost.Courier.Views;
-using Xamarin.Essentials;
-using Xamarin.Forms;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
-namespace ApexPost.Courier.ViewModels
+namespace ApexPost.Courier.ViewModels;
+
+public sealed partial class DeliveriesViewModel : ObservableObject, IRecipient<DeliveryCompletedMessage>
 {
-    public class DeliveriesViewModel : BaseViewModel
+    private readonly IDeliveryStore _store;
+    private readonly INavigationService _navigation;
+    private readonly IMessenger _messenger;
+    private readonly IConnectivity _connectivity;
+    private readonly IDispatcherTimer _clock;
+
+    public DeliveriesViewModel(
+        IDeliveryStore store,
+        IDeviceInfoService deviceInfo,
+        INavigationService navigation,
+        IMessenger messenger,
+        IConnectivity connectivity,
+        IDispatcher dispatcher)
     {
-        private string _clockText;
-        private string _connectionText;
-        private bool _timerRunning;
+        _store = store;
+        _navigation = navigation;
+        _messenger = messenger;
+        _connectivity = connectivity;
+        DeviceDescription = deviceInfo.GetDeviceDescription();
 
-        public DeliveriesViewModel()
+        _clock = dispatcher.CreateTimer();
+        _clock.Interval = TimeSpan.FromSeconds(1);
+        _clock.Tick += (_, _) => UpdateClock();
+    }
+
+    public ObservableCollection<Delivery> Deliveries { get; } = [];
+
+    public string DeviceDescription { get; }
+
+    public string RemainingText => $"{Deliveries.Count(delivery => !delivery.IsDelivered)} of {Deliveries.Count} still to deliver";
+
+    [ObservableProperty]
+    public partial string ClockText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ConnectionText { get; private set; } = string.Empty;
+
+    /// <summary>The deliveries are loading. The page shows its ActivityIndicator.</summary>
+    [ObservableProperty]
+    public partial bool IsBusy { get; private set; }
+
+    /// <summary>The list was pulled down. RefreshView sets it; loading clears it.</summary>
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
+    /// <summary>The page is on screen: run the clock, follow the connection, and load the list the first time.</summary>
+    public async Task ActivateAsync()
+    {
+        // Back from the details page, or never there: no message can come now.
+        _messenger.UnregisterAll(this);
+
+        UpdateClock();
+        _clock.Start();
+        _connectivity.ConnectivityChanged += OnConnectivityChanged;
+        UpdateConnection();
+
+        if (Deliveries.Count == 0) await LoadAsync();
+    }
+
+    /// <summary>The page is no longer on screen: nothing may keep this ViewModel alive.</summary>
+    public void Deactivate()
+    {
+        _clock.Stop();
+        _connectivity.ConnectivityChanged -= OnConnectivityChanged;
+    }
+
+    /// <summary>The details page marked the delivery. It is the same object as in the list, so its row is up to date.</summary>
+    public void Receive(DeliveryCompletedMessage message) => OnPropertyChanged(nameof(RemainingText));
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        if (IsBusy)
         {
-            DeviceDescription = DependencyService.Get<IDeviceInfoService>().GetDeviceDescription();
-
-            LoadCommand = new Command(async () => await LoadAsync());
-            OpenDeliveryCommand = new Command<Delivery>(async delivery =>
-            {
-                if (delivery == null)
-                {
-                    return;
-                }
-
-                await Application.Current.MainPage.Navigation.PushAsync(new DeliveryDetailsPage(delivery));
-            });
-
-            MessagingCenter.Subscribe<DeliveryDetailsViewModel, string>(this, Messages.DeliveryCompleted, (sender, trackingNumber) =>
-            {
-                var delivery = Deliveries.FirstOrDefault(d => d.TrackingNumber == trackingNumber);
-                if (delivery == null)
-                {
-                    return;
-                }
-
-                // Delivery does not raise PropertyChanged, so replace the item to refresh the row.
-                var index = Deliveries.IndexOf(delivery);
-                delivery.Status = "Delivered";
-                Deliveries[index] = delivery;
-                OnPropertyChanged(nameof(RemainingText));
-            });
-
-            Connectivity.ConnectivityChanged += (s, e) => UpdateConnectionText();
-            UpdateConnectionText();
+            IsRefreshing = false;
+            return;
         }
 
-        public ObservableCollection<Delivery> Deliveries { get; } = new ObservableCollection<Delivery>();
-
-        public ICommand LoadCommand { get; }
-
-        public ICommand OpenDeliveryCommand { get; }
-
-        public string DeviceDescription { get; }
-
-        public string RemainingText => $"{Deliveries.Count(d => !d.IsDelivered)} of {Deliveries.Count} still to deliver";
-
-        public string ClockText
+        IsBusy = true;
+        try
         {
-            get => _clockText;
-            set => SetProperty(ref _clockText, value);
+            var deliveries = await _store.LoadTodayAsync();
+            Deliveries.Clear();
+            foreach (var delivery in deliveries.OrderBy(delivery => delivery.DueBy)) Deliveries.Add(delivery);
+            OnPropertyChanged(nameof(RemainingText));
         }
-
-        public string ConnectionText
+        finally
         {
-            get => _connectionText;
-            set => SetProperty(ref _connectionText, value);
-        }
-
-        public void StartClock()
-        {
-            if (_timerRunning)
-            {
-                return;
-            }
-
-            _timerRunning = true;
-            Device.StartTimer(TimeSpan.FromSeconds(1), () =>
-            {
-                Device.BeginInvokeOnMainThread(() => ClockText = DateTime.Now.ToString("HH:mm:ss"));
-                return _timerRunning;
-            });
-        }
-
-        public void StopClock()
-        {
-            _timerRunning = false;
-        }
-
-        private async System.Threading.Tasks.Task LoadAsync()
-        {
-            if (IsBusy)
-            {
-                return;
-            }
-
-            IsBusy = true;
-            UserDialogs.Instance.ShowLoading("Loading today's deliveries...");
-            try
-            {
-                var items = await DeliveryStore.LoadTodayAsync();
-                Device.BeginInvokeOnMainThread(() =>
-                {
-                    Deliveries.Clear();
-                    foreach (var item in items.OrderBy(d => d.DueBy))
-                    {
-                        Deliveries.Add(item);
-                    }
-
-                    OnPropertyChanged(nameof(RemainingText));
-                });
-            }
-            finally
-            {
-                UserDialogs.Instance.HideLoading();
-                IsBusy = false;
-            }
-        }
-
-        private void UpdateConnectionText()
-        {
-            ConnectionText = Connectivity.NetworkAccess == NetworkAccess.Internet ? "Online" : "Offline";
+            IsBusy = false;
+            IsRefreshing = false;
         }
     }
+
+    [RelayCommand]
+    private async Task OpenDeliveryAsync(Delivery delivery)
+    {
+        // Messages come from the details page only, so this ViewModel listens just while that page is open.
+        _messenger.UnregisterAll(this);
+        _messenger.Register(this);
+        await _navigation.OpenDeliveryAsync(delivery);
+    }
+
+    private void UpdateClock() => ClockText = DateTime.Now.ToString("HH:mm:ss");
+
+    // The event can come on any thread.
+    private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) => MainThread.BeginInvokeOnMainThread(UpdateConnection);
+
+    private void UpdateConnection() => ConnectionText = _connectivity.NetworkAccess == NetworkAccess.Internet ? "Online" : "Offline";
 }
