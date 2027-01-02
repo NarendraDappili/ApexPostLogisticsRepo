@@ -17,13 +17,14 @@ public sealed class ControllerArchitectureTests
 {
     private static readonly Type[] Controllers = [.. typeof(ShipmentsController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract)];
 
-    // Additions to v2 only: the partner route (D3) and the admin sign-in (Week 6, B1). The others come in both versions.
-    private static readonly Type[] V2Additions = [typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController), typeof(ApexPost.Api.Controllers.V2.AuthController)];
+    // Additions to v2 only: the partner route (D3), the admin sign-in (Week 6, B1) and the intakes (Week 10). The others come in both versions.
+    private static readonly Type[] V2Additions = [typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController), typeof(ApexPost.Api.Controllers.V2.AuthController),
+        typeof(ApexPost.Api.Controllers.V2.IntakesController)];
 
     [Fact]
     public void Every_controller_is_an_api_controller_with_an_attribute_route()
     {
-        Assert.Equal(6, Controllers.Length);
+        Assert.Equal(7, Controllers.Length);
         Assert.All(Controllers, controller =>
         {
             Assert.NotNull(controller.GetCustomAttribute<ApiControllerAttribute>());
@@ -61,7 +62,8 @@ public sealed class ControllerArchitectureTests
             var expected = controller.Namespace!.EndsWith(".V1", StringComparison.Ordinal) ? (1, true) : (2, false);
             Assert.Equal(expected, (version.Versions.Single().MajorVersion!.Value, version.Deprecated));
             var route = controller == typeof(ApexPost.Api.Controllers.V2.PartnerShipmentsController) ? "api/v{version:apiVersion}/partner/shipments"
-                : controller == typeof(ApexPost.Api.Controllers.V2.AuthController) ? "api/v{version:apiVersion}/auth" : "api/v{version:apiVersion}/shipments";
+                : controller == typeof(ApexPost.Api.Controllers.V2.AuthController) ? "api/v{version:apiVersion}/auth"
+                : controller == typeof(ApexPost.Api.Controllers.V2.IntakesController) ? "api/v{version:apiVersion}/intakes" : "api/v{version:apiVersion}/shipments";
             Assert.StartsWith(route, controller.GetCustomAttribute<RouteAttribute>()!.Template, StringComparison.Ordinal);
         });
     }

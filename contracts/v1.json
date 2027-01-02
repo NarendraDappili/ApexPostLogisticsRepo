@@ -646,7 +646,7 @@
             }
           },
           "409": {
-            "description": "The shipment is no longer in Created status.",
+            "description": "The shipment is no longer in Created status, or a counter has received it.",
             "content": {
               "application/problem+json": {
                 "schema": {

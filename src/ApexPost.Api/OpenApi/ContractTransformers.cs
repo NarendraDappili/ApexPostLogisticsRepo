@@ -105,14 +105,16 @@ internal sealed class RequiredNotNullSchemaTransformer : IOpenApiSchemaTransform
 }
 
 /// <summary>
-/// A 201 response documents its Location header, the URL of what was created. The generator cannot know that
-/// CreatedAtAction sets it.
+/// The 201 of a created shipment documents its Location header, the shipment's URL. The generator cannot know that
+/// CreatedAtAction sets it. An intake has no URL of its own, so its 201 has no such header.
 /// </summary>
 internal sealed class CreatedLocationHeaderTransformer : IOpenApiOperationTransformer
 {
+    private const string CreateShipment = "CreateShipment";
+
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
-        if (operation.Responses?.TryGetValue("201", out var created) == true && created is OpenApiResponse response)
+        if (operation.OperationId == CreateShipment && operation.Responses?.TryGetValue("201", out var created) == true && created is OpenApiResponse response)
         {
             response.Headers ??= new Dictionary<string, IOpenApiHeader>();
             response.Headers["Location"] = new OpenApiHeader

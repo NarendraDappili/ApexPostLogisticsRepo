@@ -28,6 +28,7 @@ public sealed class AuthenticationTests
         { "DELETE", "/api/v1/shipments/APX-24000001" },
         { "GET", "/api/v2/shipments/APX-24000001/scans" },
         { "POST", "/api/v2/shipments/APX-24000001/scans" },
+        { "POST", "/api/v2/intakes" },
         { "GET", "/api/shipments" },
         // Without a token even a path that does not exist is a 401, so the answer reveals no routes.
         { "GET", "/api/v2/does-not-exist" },

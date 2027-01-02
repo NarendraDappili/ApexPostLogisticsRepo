@@ -48,6 +48,8 @@ public sealed class OpenApiMetadataTests
             }
             // The partner route (D3) is in v2 only; it takes an API key, so it has no 403.
             data.Add("v2", "GET /api/v2/partner/shipments/{trackingNumber}", "GetPartnerShipment", "Partner", [200, 401, 404, 500]);
+            // Intakes (Week 10) are in v2 only.
+            data.Add("v2", "POST /api/v2/intakes", "RecordIntake", "Intakes", [201, 401, 403, 400, 404, 415, 500]);
             return data;
         }
     }
@@ -71,7 +73,7 @@ public sealed class OpenApiMetadataTests
     {
         var ids = AllOperations(await DocumentAsync(version)).Select(operation => operation.Value.GetProperty("operationId").GetString()).ToList();
 
-        Assert.Equal(version == "v1" ? 8 : 10, ids.Count);
+        Assert.Equal(version == "v1" ? 8 : 11, ids.Count);
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
     }
 
@@ -157,6 +159,7 @@ public sealed class OpenApiMetadataTests
     [InlineData("v2", "UpdateShipmentRequest")]
     [InlineData("v2", "UpdateStatusRequest")]
     [InlineData("v2", "ScanUploadItem")]
+    [InlineData("v2", "RecordIntakeRequest")]
     public async Task Every_request_field_has_an_example_for_try_it_out(string version, string schemaName)
     {
         var properties = Schema(await DocumentAsync(version), schemaName).GetProperty("properties");

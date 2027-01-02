@@ -83,7 +83,7 @@ public sealed class OpenApiDocumentTests
         var operations = OpenApiMetadataTests.AllOperations(await OpenApiMetadataTests.DocumentAsync(version)).ToList();
 
         // v2 also has the partner route (D3) and the admin sign-in (Week 6, B1).
-        Assert.Equal(version == "v1" ? 8 : 10, operations.Count);
+        Assert.Equal(version == "v1" ? 8 : 11, operations.Count);
         Assert.All(operations, operation => Assert.Equal(deprecated, operation.Value.TryGetProperty("deprecated", out var flag) && flag.GetBoolean()));
     }
 
@@ -105,7 +105,7 @@ public sealed class OpenApiDocumentTests
             $"POST /api/{version}/shipments/{{trackingNumber}}/scans",
             $"PUT /api/{version}/shipments/{{trackingNumber}}",
             // v2 adds the read-only partner route (D3) and the admin sign-in (Week 6, B1).
-            .. version == "v2" ? ["GET /api/v2/partner/shipments/{trackingNumber}", "POST /api/v2/auth/token"] : Array.Empty<string>(),
+            .. version == "v2" ? ["GET /api/v2/partner/shipments/{trackingNumber}", "POST /api/v2/auth/token", "POST /api/v2/intakes"] : Array.Empty<string>(),
         ];
         Assert.Equal(expected.Order(StringComparer.Ordinal), operations);
     }

@@ -36,11 +36,11 @@ public sealed class ContractTests
         {
             Assert.True(JsonNode.DeepEquals(v1["components"]!["schemas"]![request], v2["components"]!["schemas"]![request]), request);
         }
-        // The operations are the same, path for path, apart from the version segment, and v2 adds the partner route and
-        // the admin sign-in (VERSIONING.md, changes 8 and 9).
+        // The operations are the same, path for path, apart from the version segment, and v2 adds the partner route,
+        // the admin sign-in and the intakes (VERSIONING.md, changes 8 to 10).
         Assert.Equal(
             v1["paths"]!.AsObject().Select(path => path.Key.Replace("/api/v1/", "/api/", StringComparison.Ordinal))
-                .Append("/api/partner/shipments/{trackingNumber}").Append("/api/auth/token").Order(StringComparer.Ordinal),
+                .Append("/api/partner/shipments/{trackingNumber}").Append("/api/auth/token").Append("/api/intakes").Order(StringComparer.Ordinal),
             v2["paths"]!.AsObject().Select(path => path.Key.Replace("/api/v2/", "/api/", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
         // The responses are where they differ (VERSIONING.md).
         Assert.False(JsonNode.DeepEquals(v1["components"]!["schemas"]!["ShipmentResponse"], v2["components"]!["schemas"]!["ShipmentResponse"]));

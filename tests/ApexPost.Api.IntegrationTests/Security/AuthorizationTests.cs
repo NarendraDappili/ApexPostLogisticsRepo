@@ -116,10 +116,12 @@ public sealed class AuthorizationTests
         ["GetPartnerShipment"] = null,
         // v2 only, open to anyone: it is where an admin gets a token (AdminSignInTests).
         ["CreateAccessToken"] = null,
+        // v2 only: whoever works at a counter.
+        ["RecordIntake"] = ApiRoles.CourierOrAdmin,
     };
 
     /// <summary>The actions that exist in v2 only.</summary>
-    private static readonly string[] V2Only = ["GetPartnerShipment", "CreateAccessToken"];
+    private static readonly string[] V2Only = ["GetPartnerShipment", "CreateAccessToken", "RecordIntake"];
 
     [Fact]
     public void Every_action_in_both_versions_has_its_role_and_declares_a_403_exactly_when_it_has_one()

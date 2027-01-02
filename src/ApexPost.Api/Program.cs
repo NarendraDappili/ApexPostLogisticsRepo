@@ -101,7 +101,10 @@ app.UseHttpsRedirection();
 // Part B published /api/shipments without a version. Those URLs keep answering as v1, with v1's deprecation and
 // sunset headers, until v1 is retired. A rewrite, not a second set of endpoints: it is not in any document. Routing
 // must come after it, so the rewritten path is the one matched.
-app.UseRewriter(new RewriteOptions().AddRewrite("^api/shipments(/.*)?$", "api/v1/shipments$1", skipRemainingRules: true));
+// Intakes (Week 10) came after v2, so /api/intakes, the address the brief gives them, answers as v2.
+app.UseRewriter(new RewriteOptions()
+    .AddRewrite("^api/shipments(/.*)?$", "api/v1/shipments$1", skipRemainingRules: true)
+    .AddRewrite("^api/intakes/?$", "api/v2/intakes", skipRemainingRules: true));
 app.UseRouting();
 // After routing, so it knows which endpoint asked for a limit ([EnableRateLimiting] on the admin sign-in).
 app.UseRateLimiter();
