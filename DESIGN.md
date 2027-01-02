@@ -399,6 +399,7 @@ flowchart LR
 [ADR 0017](docs/adr/0017-optimistic-concurrency-for-stock-and-transactions.md) explains the strategy; the main points:
 
 - **Optimistic concurrency.** `BranchStock` and `CounterTransactions` have a `rowversion`. A stale update affects no row, the whole `SaveChanges` rolls back, and the user gets **409**. Stock never goes negative: the domain refuses it, the CHECK constraint refuses it, and `usp_AdjustStock` checks inside its `UPDATE`.
+- **Versions across requests (Week 10).** `TrackedShipments` has a `rowversion` too. The tracking API's v2 gives it to the client, and a status change can send it back, so a change decided offline on an old copy is a 409 with the stored shipment ([API-NOTES.md](API-NOTES.md#row-versions)).
 - **Atomic use cases.** A checkout commits the stock decrements, the sale, its lines and its payment in one transaction. A void or refund commits the new status and the returned stock together. There are no compensating writes.
 - **Retries and isolation.** The execution strategy (`EnableRetryOnFailure`) retries transient errors, including deadlock victims, by replaying the whole unit. The database runs `READ_COMMITTED_SNAPSHOT`, so readers never wait for writers.
 - **Deadlock avoidance:** every writer touches stock rows first, in key order, and transactions are short. See the [blocking demo and deadlock note](sql/README.md).
