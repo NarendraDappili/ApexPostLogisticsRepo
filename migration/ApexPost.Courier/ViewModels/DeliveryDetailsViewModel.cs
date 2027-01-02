@@ -1,47 +1,57 @@
-using System.Windows.Input;
+using ApexPost.Courier.Messages;
 using ApexPost.Courier.Models;
+using ApexPost.Courier.Navigation;
 using ApexPost.Courier.Services;
-using Xamarin.Forms;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
-namespace ApexPost.Courier.ViewModels
+namespace ApexPost.Courier.ViewModels;
+
+public sealed partial class DeliveryDetailsViewModel(
+    IToastService toast,
+    IFileShareService fileShare,
+    INavigationService navigation,
+    IMessenger messenger) : ObservableObject, IQueryAttributable
 {
-    public class DeliveryDetailsViewModel : BaseViewModel
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MarkDeliveredCommand), nameof(ShareCommand))]
+    public partial Delivery? Delivery { get; private set; }
+
+    /// <summary>Shell passes the delivery that was tapped in the list.</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        public DeliveryDetailsViewModel(Delivery delivery)
-        {
-            Delivery = delivery;
+        if (query.TryGetValue(Routes.DeliveryParameter, out var value)) Delivery = value as Delivery;
+    }
 
-            MarkDeliveredCommand = new Command(async () =>
-            {
-                Delivery.Status = "Delivered";
-                OnPropertyChanged(nameof(Delivery));
-                OnPropertyChanged(nameof(CanMarkDelivered));
+    private bool CanMarkDelivered => Delivery is { IsDelivered: false };
 
-                MessagingCenter.Send(this, Messages.DeliveryCompleted, Delivery.TrackingNumber);
-                DependencyService.Get<IToastService>().Show($"{Delivery.TrackingNumber} marked as delivered");
+    private bool CanShare => Delivery is not null;
 
-                await Application.Current.MainPage.Navigation.PopAsync();
-            });
+    [RelayCommand(CanExecute = nameof(CanMarkDelivered))]
+    private async Task MarkDeliveredAsync()
+    {
+        if (Delivery is not { } delivery) return;
 
-            ShareCommand = new Command(async () =>
-            {
-                var summary =
-                    $"Tracking number: {Delivery.TrackingNumber}\n" +
-                    $"Recipient: {Delivery.RecipientName}\n" +
-                    $"Address: {Delivery.Address}, {Delivery.City}\n" +
-                    $"Status: {Delivery.Status}\n";
+        delivery.Status = Delivery.Delivered;
+        MarkDeliveredCommand.NotifyCanExecuteChanged();
 
-                await DependencyService.Get<IFileShareService>()
-                    .ShareTextFileAsync($"{Delivery.TrackingNumber}.txt", summary);
-            });
-        }
+        messenger.Send(new DeliveryCompletedMessage(delivery.TrackingNumber));
+        toast.Show($"{delivery.TrackingNumber} marked as delivered");
+        await navigation.GoBackAsync();
+    }
 
-        public Delivery Delivery { get; }
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private async Task ShareAsync()
+    {
+        if (Delivery is not { } delivery) return;
 
-        public bool CanMarkDelivered => !Delivery.IsDelivered;
+        var summary =
+            $"Tracking number: {delivery.TrackingNumber}\n" +
+            $"Recipient: {delivery.RecipientName}\n" +
+            $"Address: {delivery.Address}, {delivery.City}\n" +
+            $"Status: {delivery.Status}\n";
 
-        public ICommand MarkDeliveredCommand { get; }
-
-        public ICommand ShareCommand { get; }
+        await fileShare.ShareTextFileAsync($"{delivery.TrackingNumber}.txt", summary);
     }
 }
