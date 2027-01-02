@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<!-- allowBackup is off: nothing of a signed-in member of staff leaves the device in a backup. -->
-	<application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<!-- Nothing of a signed-in member of staff leaves the device: no backup, and (Android 12 and later) no transfer to another phone. -->
+	<application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<!-- The scanner and the photo of a parcel. The app asks for the camera at the moment it is needed, and works without one: a number can be typed, and a photo left out. -->
