@@ -1,5 +1,6 @@
 using ApexPost.Api.Composition;
 using ApexPost.Api.Errors;
+using ApexPost.Api.Idempotency;
 using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
@@ -144,4 +145,7 @@ app.UseAuthentication();
 // The courier ID and role on every event written from here on, including authorization failures.
 app.UseApexPostLogUser();
 app.UseAuthorization();
+// Last before the endpoints (Week 10, OF5): a POST or PATCH with an Idempotency-Key is handled once. After
+// authorization, so a refused request never reaches the key table.
+app.UseMiddleware<IdempotencyMiddleware>();
 await app.RunAsync();

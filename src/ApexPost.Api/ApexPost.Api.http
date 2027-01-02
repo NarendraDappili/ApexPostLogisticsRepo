@@ -1,7 +1,8 @@
 # ApexPost tracking API (Week 4, Parts B, C and D): one success and at least one failure request per endpoint, for both
 # API versions. Open in Visual Studio or VS Code (REST Client) and send the requests top to bottom; later requests use
 # the shipments the earlier ones create. Start the API first: dotnet run --project src/ApexPost.Api --launch-profile http
-# The tracking numbers below must not exist yet. On a database that already has them, change the five variables.
+# The tracking numbers below must not exist yet. On a database that already has them, change the five numbers
+# and the two keys.
 # All data is fictional.
 #
 # v2 is the current version. v1 is deprecated: each successful v1 response carries Deprecation, Sunset and Link
@@ -17,6 +18,9 @@
 @v2Number = APX-24200001
 @v2Deletable = APX-24200002
 @v2Received = APX-24200003
+@intakeKey = 0199a003-0000-7000-8000-000000000001
+@statusKey = 0199a003-0000-7000-8000-000000000002
+@deviceId = 0199a004-0000-7000-8000-000000000001
 @v1Number = APX-24100001
 @v1Deletable = APX-24100002
 # The token from the login request below (# @name login).
@@ -391,6 +395,63 @@ Content-Type: application/json
 ### DELETE /api/v2/shipments/{trackingNumber}: still Created, but a counter has received it -> 409 Conflict
 DELETE {{host}}/api/v2/shipments/{{v2Received}}
 Authorization: Bearer {{token}}
+
+# --------------------------------------------------------------------------------------------------------------
+# Exactly once (Week 10): a POST or PATCH with an Idempotency-Key that is sent again gets the first response
+# --------------------------------------------------------------------------------------------------------------
+
+### Once: an intake with a key -> 201 Created, a new id
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Opened", "capturedAtUtc": "2026-11-01T10:00:00Z" }
+
+### Once: the same request again -> 201 Created, the same id, Idempotency-Replayed: true, no second row
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Opened", "capturedAtUtc": "2026-11-01T10:00:00Z" }
+
+### Once: the same key for a different intake -> 400, key Idempotency-Key
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Wet", "capturedAtUtc": "2026-11-01T10:00:00Z" }
+
+### Once: a key that is not a GUID -> 400, key Idempotency-Key
+POST {{host}}/api/intakes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: 42
+
+{ "trackingNumber": "{{v2Received}}", "condition": "Opened", "capturedAtUtc": "2026-11-01T10:00:00Z" }
+
+### Once: a status change with a key -> 200 OK, "status": "PickedUp"
+PATCH {{host}}/api/v2/shipments/{{v2Received}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{statusKey}}
+X-Device-Id: {{deviceId}}
+
+{ "status": "PickedUp" }
+
+### Once: the same status change again -> 200 OK, Idempotency-Replayed: true (without the key: 409)
+PATCH {{host}}/api/v2/shipments/{{v2Received}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{statusKey}}
+X-Device-Id: {{deviceId}}
+
+{ "status": "PickedUp" }
 
 # --------------------------------------------------------------------------------------------------------------
 # Partner route (v2 only): read-only, with an X-Api-Key header instead of a bearer token
