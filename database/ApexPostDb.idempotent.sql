@@ -1393,3 +1393,42 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270102072902_AddIdempotencyKeys'
+)
+BEGIN
+    CREATE TABLE [IdempotencyKeys] (
+        [IdempotencyKeyId] bigint NOT NULL IDENTITY,
+        [IdempotencyKey] uniqueidentifier NOT NULL,
+        [DeviceId] uniqueidentifier NULL,
+        [HttpMethod] varchar(10) NOT NULL,
+        [Path] nvarchar(256) NOT NULL,
+        [RequestHash] binary(32) NOT NULL,
+        [StatusCode] int NOT NULL,
+        [ContentType] varchar(100) NULL,
+        [Location] nvarchar(256) NULL,
+        [ResponseBody] nvarchar(max) NOT NULL,
+        [CreatedAtUtc] datetime2(3) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [CreatedBy] varchar(48) NOT NULL DEFAULT 'system',
+        [ModifiedAtUtc] datetime2(3) NULL,
+        CONSTRAINT [PK_IdempotencyKeys] PRIMARY KEY ([IdempotencyKeyId]),
+        CONSTRAINT [AK_IdempotencyKeys_IdempotencyKey] UNIQUE ([IdempotencyKey]),
+        CONSTRAINT [CK_IdempotencyKeys_HttpMethod] CHECK ([HttpMethod] IN ('POST', 'PATCH')),
+        CONSTRAINT [CK_IdempotencyKeys_StatusCode] CHECK ([StatusCode] BETWEEN 200 AND 299)
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270102072902_AddIdempotencyKeys'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20270102072902_AddIdempotencyKeys', N'10.0.13');
+END;
+
+COMMIT;
+GO
+

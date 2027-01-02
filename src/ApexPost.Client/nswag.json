@@ -25,6 +25,10 @@
       "generateBaseUrlProperty": false,
       "generateOptionalParameters": true,
       "generateSyncMethods": false,
+      "excludedParameterNames": [
+        "Idempotency-Key",
+        "X-Device-Id"
+      ],
       "generateUpdateJsonSerializerSettingsMethod": true,
       "jsonLibrary": "SystemTextJson",
       "jsonLibraryVersion": 8.0,

@@ -181,3 +181,30 @@ public sealed class SecurityEventEntity
 
     public string CorrelationId { get; set; } = string.Empty;
 }
+
+/// <summary>
+/// One handled request with an Idempotency-Key, and its response for a repeat (Week 10, OF5). When it was handled is
+/// the audit column CreatedAtUtc.
+/// </summary>
+public sealed class IdempotencyKeyEntity
+{
+    public long IdempotencyKeyId { get; set; }
+
+    public Guid Key { get; set; }
+
+    public Guid? DeviceId { get; set; }
+
+    public string HttpMethod { get; set; } = string.Empty;
+
+    public string Path { get; set; } = string.Empty;
+
+    public byte[] RequestHash { get; set; } = [];
+
+    public int StatusCode { get; set; }
+
+    public string? ContentType { get; set; }
+
+    public string? Location { get; set; }
+
+    public string ResponseBody { get; set; } = string.Empty;
+}

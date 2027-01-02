@@ -2,6 +2,7 @@ using ApexPost.Application.Abstractions;
 using ApexPost.Application.Repositories;
 using ApexPost.Application.Tracking;
 using ApexPost.Infrastructure.Auditing;
+using ApexPost.Infrastructure.Idempotency;
 using ApexPost.Infrastructure.Persistence;
 using ApexPost.Infrastructure.Queries;
 using ApexPost.Infrastructure.Repositories;
@@ -33,6 +34,7 @@ internal static class PersistenceRegistration
             .UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure())
             .AddInterceptors(provider.GetRequiredService<DataChangeAuditInterceptor>(), provider.GetRequiredService<AuditColumnsInterceptor>()));
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         services.AddScoped<ITrackedShipmentRepository, EfTrackedShipmentRepository>();
         services.AddScoped<ITrackingQueries, EfTrackingQueries>();
         // The upload metrics (OBSERVABILITY.md §7), from the host's meter factory.

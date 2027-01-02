@@ -45,6 +45,8 @@ public sealed class ApexPostDbContext(DbContextOptions<ApexPostDbContext> option
 
     public DbSet<SecurityEventEntity> SecurityEvents => Set<SecurityEventEntity>();
 
+    public DbSet<IdempotencyKeyEntity> IdempotencyKeys => Set<IdempotencyKeyEntity>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Codes are short ASCII identifiers: varchar keeps them half the size of nvarchar and avoids implicit conversions.

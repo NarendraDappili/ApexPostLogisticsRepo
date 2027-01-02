@@ -73,6 +73,8 @@ Creating and replacing shipments are back-office work, so they need `Admin` as d
 
 **The courier's own scans.** A token with the `Courier` role for `CR-1042` can upload scans for `CR-1042` only. One scan under any other ID refuses the whole upload with 403, and nothing is stored. IDs are compared exactly, so `cr-1042` is another courier. A `Courier` token without a `courierId` claim cannot upload at all. The check needs the request body, which the authorization middleware has not read, so it is an action filter (`RequireOwnCourierIdAttribute`). It runs after a malformed body has been answered with 400, and before the shipment is looked up, so it answers 403 even for a shipment that does not exist.
 
+**A repeated request** with an `Idempotency-Key` ([API-NOTES.md](API-NOTES.md#idempotency-key)) is authorized again before its stored response is returned, so knowing a key is not enough to read one. The responses of the sign-in and of `/dev/token` are never stored, because they are access tokens.
+
 ### 403 responses
 
 A valid token that may not do what it asks gets a **403 ProblemDetails** with the title "Access is denied." and no `WWW-Authenticate` header: signing in again would not help.

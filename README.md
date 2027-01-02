@@ -224,7 +224,7 @@ With single-field indexes, the first two queries used their index but still sort
 **Run it:**
 
 ```powershell
-dotnet ef database update --project src/ApexPost.Infrastructure      # adds TrackedShipments, TrackingScans and Intakes
+dotnet ef database update --project src/ApexPost.Infrastructure      # adds TrackedShipments, TrackingScans, Intakes and IdempotencyKeys
 dotnet user-jwts create --project src/ApexPost.Api --role Admin      # once: creates the token signing key (and a token)
 dotnet run --project src/ApexPost.Api --launch-profile http          # http://localhost:5245
 # or, over HTTPS (trust the development certificate once: dotnet dev-certs https --trust)
@@ -233,7 +233,7 @@ dotnet run --project src/ApexPost.Api --launch-profile https         # https://l
 
 It reads the same `ConnectionStrings:ApexPostDb` user-secret as the web application. **Every API request needs a bearer token** ([SECURITY.md](SECURITY.md)): use the one `dotnet user-jwts` prints, or get one from the Development-only `POST /dev/token`.
 
-Then send the requests in [`ApexPost.Api.http`](src/ApexPost.Api/ApexPost.Api.http) from Visual Studio or VS Code (REST Client), top to bottom. The first request gets a token for the rest. Each endpoint has one success and at least one failure, for both versions, plus the 401, 403 and partner API key cases. All 72 requests were run against a fresh database and returned the codes in their titles. The partner requests need a partner key, set once in user-secrets and in the environment variable `APEXPOST_PARTNER_API_KEY` ([SECURITY.md](SECURITY.md#partner-api-keys)); without it, the valid-key requests answer 401.
+Then send the requests in [`ApexPost.Api.http`](src/ApexPost.Api/ApexPost.Api.http) from Visual Studio or VS Code (REST Client), top to bottom. The first request gets a token for the rest. Each endpoint has one success and at least one failure, for both versions, plus the 401, 403 and partner API key cases. All 78 requests were run against a fresh database and returned the codes in their titles. The partner requests need a partner key, set once in user-secrets and in the environment variable `APEXPOST_PARTNER_API_KEY` ([SECURITY.md](SECURITY.md#partner-api-keys)); without it, the valid-key requests answer 401.
 
 **Endpoints** (`{version}` is `2`, or `1` for the deprecated Part B contract; see [Versions](#api-documentation-openapi-and-swagger-ui-week-4-part-c)):
 
@@ -249,6 +249,8 @@ Then send the requests in [`ApexPost.Api.http`](src/ApexPost.Api/ApexPost.Api.ht
 | GET | `/api/v{version}/shipments/{trackingNumber}/scans` | 200, oldest first |
 | POST | `/api/v2/intakes`, also `/api/intakes` | 201; v2 only, a parcel received at a counter (Week 10) |
 | GET | `/api/v2/partner/shipments/{trackingNumber}` | 200; v2 only, for partners, with an `X-Api-Key` header instead of a token |
+
+A POST or PATCH that is sent twice with the same `Idempotency-Key` changes things once; the second answer is the first one again ([API-NOTES.md](API-NOTES.md#idempotency-key)).
 
 **Errors and validation:**
 - **Every error is ProblemDetails:** 400, 404, 405, 409, 415 and 500.

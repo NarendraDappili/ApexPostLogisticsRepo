@@ -35,5 +35,6 @@ internal static class OpenApiRegistration
         options.AddSchemaTransformer<NumberSchemaTransformer>();
         options.AddSchemaTransformer<RequiredNotNullSchemaTransformer>();
         options.AddOperationTransformer<CreatedLocationHeaderTransformer>();
+        options.AddOperationTransformer<IdempotencyKeyTransformer>();
     }
 }

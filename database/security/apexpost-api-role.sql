@@ -10,6 +10,7 @@
 --     still Created. The service enforces that rule; the database only allows the statement.
 --   * TrackingScans: SELECT and INSERT only. An accepted scan is history and never changes.
 --   * Intakes (Week 10): SELECT and INSERT only, for the same reason.
+--   * IdempotencyKeys (Week 10): SELECT and INSERT only. A handled key and its response never change.
 --   * DataChanges: SELECT and INSERT, because every API change records its history in the same transaction.
 --     SELECT is needed for the OUTPUT clause EF Core uses to read back the new row's identity.
 --   * Nothing else: no Week 3 table, no procedure, no DDL, no schema-wide grant.
@@ -22,6 +23,9 @@ IF DATABASE_PRINCIPAL_ID(N'apexpost_api') IS NULL
 GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.TrackedShipments TO apexpost_api;
 GRANT SELECT, INSERT ON dbo.TrackingScans TO apexpost_api;
 GRANT SELECT, INSERT ON dbo.Intakes TO apexpost_api;
+
+-- Requests handled once
+GRANT SELECT, INSERT ON dbo.IdempotencyKeys TO apexpost_api;
 
 -- Audit trail: append and read back only
 GRANT SELECT, INSERT ON dbo.DataChanges TO apexpost_api;

@@ -3,7 +3,7 @@
 `ApexPost.Api` (Week 4, Parts B and C) exposes tracked shipments and their courier scans over REST. It reuses the Week 3 SQL Server database and data layer through dependency injection. Every request in this file is in [`src/ApexPost.Api/ApexPost.Api.http`](src/ApexPost.Api/ApexPost.Api.http), with one success and at least one failure per endpoint for both API versions.
 
 ```powershell
-dotnet ef database update --project src/ApexPost.Infrastructure      # adds the TrackedShipments, TrackingScans and Intakes tables
+dotnet ef database update --project src/ApexPost.Infrastructure      # adds the TrackedShipments, TrackingScans, Intakes and IdempotencyKeys tables
 dotnet run --project src/ApexPost.Api --launch-profile http          # http://localhost:5245 (https profile: https://localhost:7245)
 ```
 
@@ -42,6 +42,8 @@ The unversioned Part B URLs (`/api/shipments…`) answer as v1 until v1's sunset
 | GET | `/api/v2/partner/shipments/{trackingNumber}` | **200** status, city and latest scan | **401** no or invalid `X-Api-Key`; 404 unknown | For partner companies, v2 only, read-only. Takes a partner API key in `X-Api-Key` instead of a bearer token. No recipient name, phone or address, and no scan locations |
 
 Any endpoint can also return **500** for a failure that is not the caller's (see [Errors](#errors)). A route that does not exist, or a version that does not exist (`/api/v3/…`), is a 404, and a wrong method a 405.
+
+Every POST and PATCH above also takes an optional `Idempotency-Key`, so that sending it twice changes things once ([Idempotency-Key](#idempotency-key)).
 
 ### Status codes
 
@@ -195,11 +197,52 @@ The answer is **201** with the same fields, plus the intake's `id` and `received
 - **`/api/intakes` is `/api/v2/intakes`.** The address in the brief has no version. It is rewritten to v2, because v1 is deprecated and gets no new features.
 - **The database has the same rules.** `CK_Intakes_Condition` and `CK_Intakes_Position` refuse what the domain refuses.
 
+## Idempotency-Key
+
+A device that loses the connection after sending a change cannot know whether it arrived, so it has to send it again. With an `Idempotency-Key` the second request changes nothing (Week 10, OF5):
+
+```http
+POST /api/intakes
+Idempotency-Key: 0199a003-0000-7000-8000-000000000001
+X-Device-Id: 0199a004-0000-7000-8000-000000000001
+```
+
+| Header | Meaning |
+|---|---|
+| `Idempotency-Key` | Optional. A GUID for this change; the Branch app sends the ID of its outbox entry |
+| `X-Device-Id` | Optional. The GUID of the device, stored with the key |
+| `Idempotency-Replayed: true` | In the response: this is the first response again, and nothing was changed now |
+
+It works for every POST and PATCH that needs a token, in v1 and v2. PUT and DELETE do not need it, and a request without the header works as before.
+
+| Case | Answer |
+|---|---|
+| A new key | The request runs. If it succeeds (2xx), its key and response are stored in `IdempotencyKeys` |
+| The same request with the same key | The first status code, body and `Location` again |
+| Two with the same key at the same moment | The second waits for the first, then gets the first's response |
+| The request failed (4xx or 5xx) | Nothing is stored, so the same key can be sent again once the cause is gone |
+| The same key for a different method, path or body | 400, key `Idempotency-Key` |
+| A key or device ID that is not one GUID | 400, key = the header's name |
+
+- **Together or not at all.** The change, its key and the response are saved in one transaction, and the response is sent only after the commit. If the server stops in between, neither is there, and the next attempt does the work. Within a request with a key, EF Core does not retry a lost connection by itself: the device does.
+- **A lock per key** (`sp_getapplock`) makes the second of two requests wait. After 15 seconds it gives up with a 500, and the device tries again later.
+- **Authorization comes first.** A repeat needs a valid token and the role, like the first request.
+- **A sign-in is never stored,** because its response is an access token.
+- **The stored response can hold the recipient's name, phone and address.** It is not copied into the `DataChanges` history. Keys are not cleaned up yet: a device may send an entry again long after it was created.
+- **The version headers** (`api-supported-versions`, and v1's `Deprecation` and `Sunset`) are not in a repeated response.
+
+To see that each change arrived once:
+
+```sql
+SELECT IdempotencyKey, DeviceId, HttpMethod, Path, StatusCode, JSON_VALUE(ResponseBody, '$.trackingNumber') AS TrackingNumber, CreatedAtUtc
+FROM dbo.IdempotencyKeys ORDER BY IdempotencyKeyId;
+```
+
 ## Design notes
 
 - **Thin controllers.** `ShipmentsController` and `ScansController`, once per version (`Controllers/V1`, `Controllers/V2`), bind the request, call `ShipmentTrackingService` once and return `Ok`, `CreatedAtAction` or `NoContent`. They catch nothing. Tests check that the service is their only dependency, and that v1 and v2 have the same routes, operation IDs and requests.
 - **Separate tracking model.** `TrackedShipment` is separate from the counter's Week 3 `Shipment`, which is priced and billed at a branch, has no recipient or status, and caps weight at 30 kg. The migration `AddShipmentTracking` only adds tables ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)).
-- **Audit and least privilege.** API changes are recorded in the Week 3 `DataChanges` history, with the request's trace ID as the correlation ID. [`database/security/apexpost-api-role.sql`](database/security/apexpost-api-role.sql) is the API's least-privilege role: the tracking tables, the intakes (add and read only) and the audit table.
+- **Audit and least privilege.** API changes are recorded in the Week 3 `DataChanges` history, with the request's trace ID as the correlation ID. [`database/security/apexpost-api-role.sql`](database/security/apexpost-api-role.sql) is the API's least-privilege role: the tracking tables, the intakes and idempotency keys (add and read only) and the audit table.
 - **Enums.** Requests accept enums as names or numbers in both versions. v1 responses write numbers (`"status": 1`) and v2 responses write names (`"status": "PickedUp"`). Changing a response's type breaks clients, which is why v2 is a new version ([VERSIONING.md](VERSIONING.md)).
 - **Documented contract.** The OpenAPI documents are generated from the controllers and the XML comments. They are committed as [`contracts/v1.json`](contracts/v1.json) and [`contracts/v2.json`](contracts/v2.json), and a test fails when the API no longer matches them. The typed C# client [`ApexPost.Client`](src/ApexPost.Client) is generated from `contracts/v2.json` ([ADR 0028](docs/adr/0028-openapi-contracts-and-generated-client.md)).
 - **Fictional data only.** No secret is in a committed file.

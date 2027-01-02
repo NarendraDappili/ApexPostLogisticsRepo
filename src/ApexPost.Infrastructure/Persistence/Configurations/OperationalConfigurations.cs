@@ -93,3 +93,26 @@ internal sealed class SecurityEventConfiguration : IEntityTypeConfiguration<Secu
         builder.HasAuditColumns();
     }
 }
+
+/// <summary>Requests the API has handled once (Week 10, OF5).</summary>
+internal sealed class IdempotencyKeyConfiguration : IEntityTypeConfiguration<IdempotencyKeyEntity>
+{
+    public void Configure(EntityTypeBuilder<IdempotencyKeyEntity> builder)
+    {
+        builder.ToTable("IdempotencyKeys", table =>
+        {
+            table.HasCheckConstraint("CK_IdempotencyKeys_HttpMethod", In("HttpMethod", ["POST", "PATCH"]));
+            // Only a success is kept: a failed request changed nothing and may be sent again.
+            table.HasCheckConstraint("CK_IdempotencyKeys_StatusCode", "[StatusCode] BETWEEN 200 AND 299");
+        });
+        builder.HasKey(row => row.IdempotencyKeyId);
+        builder.Property(row => row.Key).HasColumnName("IdempotencyKey");
+        builder.HasAlternateKey(row => row.Key).HasName("AK_IdempotencyKeys_IdempotencyKey");
+        builder.Property(row => row.HttpMethod).HasMaxLength(10).IsUnicode(false);
+        builder.Property(row => row.Path).HasMaxLength(256);
+        builder.Property(row => row.RequestHash).HasColumnType("binary(32)");
+        builder.Property(row => row.ContentType).HasMaxLength(100).IsUnicode(false);
+        builder.Property(row => row.Location).HasMaxLength(256);
+        builder.HasAuditColumns();
+    }
+}

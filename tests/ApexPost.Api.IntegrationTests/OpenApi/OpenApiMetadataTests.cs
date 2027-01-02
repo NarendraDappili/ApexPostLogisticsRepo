@@ -67,6 +67,25 @@ public sealed class OpenApiMetadataTests
             operation.GetProperty("responses").EnumerateObject().Select(response => response.Name).Order());
     }
 
+    // Every POST and PATCH, except the sign-in, whose answer is never stored.
+    [Theory]
+    [MemberData(nameof(Versions))]
+    public async Task Exactly_the_operations_that_are_handled_once_document_the_key_and_the_device(string version)
+    {
+        var document = await DocumentAsync(version);
+
+        foreach (var (route, operation) in AllOperations(document))
+        {
+            var headers = operation.TryGetProperty("parameters", out var parameters)
+                ? parameters.EnumerateArray().Where(parameter => parameter.GetProperty("in").GetString() == "header").ToList()
+                : [];
+            var handledOnce = (route.StartsWith("POST ", StringComparison.Ordinal) || route.StartsWith("PATCH ", StringComparison.Ordinal)) && !route.EndsWith("/auth/token", StringComparison.Ordinal);
+
+            Assert.Equal(handledOnce ? ["Idempotency-Key", "X-Device-Id"] : [], headers.Select(header => header.GetProperty("name").GetString()));
+            Assert.All(headers, header => Assert.False(header.TryGetProperty("required", out var required) && required.GetBoolean()));
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Versions))]
     public async Task Operation_ids_are_unique(string version)

@@ -98,6 +98,26 @@
         "summary": "Record a parcel received at a counter",
         "description": "Records that a counter received the parcel: its condition, notes, place and time. The shipment's status does not\nchange, and a shipment can have several intakes. A shipment with an intake can no longer be deleted.",
         "operationId": "RecordIntake",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A GUID for this change. Sending the same request again with the same key changes nothing: the first response comes back, with `Idempotency-Replayed: true`. Only a success is remembered, so a failed request can be sent again with its key. A key that was used for a different request is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Device-Id",
+            "in": "header",
+            "description": "The GUID of the device that sends the change. It is stored with the key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "description": "The tracking number, the condition, the optional notes and position, and the time.",
           "content": {
@@ -340,6 +360,24 @@
               "type": "string"
             },
             "example": "APX-24000001"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A GUID for this change. Sending the same request again with the same key changes nothing: the first response comes back, with `Idempotency-Replayed: true`. Only a success is remembered, so a failed request can be sent again with its key. A key that was used for a different request is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Device-Id",
+            "in": "header",
+            "description": "The GUID of the device that sends the change. It is stored with the key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {
@@ -542,6 +580,26 @@
         "summary": "Create a shipment",
         "description": "A new shipment starts in Created status. The tracking number is chosen by the caller and must be unused.",
         "operationId": "CreateShipment",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A GUID for this change. Sending the same request again with the same key changes nothing: the first response comes back, with `Idempotency-Replayed: true`. Only a success is remembered, so a failed request can be sent again with its key. A key that was used for a different request is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Device-Id",
+            "in": "header",
+            "description": "The GUID of the device that sends the change. It is stored with the key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "description": "The tracking number, the recipient and the weight.",
           "content": {
@@ -916,6 +974,24 @@
               "type": "string"
             },
             "example": "APX-24000001"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A GUID for this change. Sending the same request again with the same key changes nothing: the first response comes back, with `Idempotency-Replayed: true`. Only a success is remembered, so a failed request can be sent again with its key. A key that was used for a different request is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Device-Id",
+            "in": "header",
+            "description": "The GUID of the device that sends the change. It is stored with the key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {

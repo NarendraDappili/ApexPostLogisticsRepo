@@ -4,6 +4,7 @@ using ApexPost.Application.Tracking;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.Enums;
 using ApexPost.Domain.ValueObjects;
+using ApexPost.Infrastructure.Idempotency;
 using ApexPost.Infrastructure.Persistence;
 using ApexPost.Infrastructure.Persistence.Configurations;
 using ApexPost.Infrastructure.Queries;
@@ -341,6 +342,12 @@ public sealed class TrackingPersistenceTests(SqlServerTestDatabase database)
                 Assert.False(await repository.HasIntakesAsync(new(deleted)));
                 repository.Remove((await repository.FindAsync(new(deleted)))!);
                 await new EfUnitOfWork(db).SaveChangesAsync();
+
+                // The lock and the key row of a request that is handled once.
+                var once = new IdempotentRequest(Guid.NewGuid(), null, "POST", "/api/v2/intakes", new byte[32]);
+                IdempotentResponse response = new(201, null, null, string.Empty);
+                Assert.Null(await new EfIdempotencyStore(db).RunOnceAsync(once, () => Task.FromResult<IdempotentResponse?>(response)));
+                Assert.Equal(response, await new EfIdempotencyStore(db).RunOnceAsync(once, () => Task.FromResult<IdempotentResponse?>(null)));
 
                 Assert.Single((await new EfTrackingQueries(db).GetScanHistoryAsync(new(kept)))!);
                 var refused = await Assert.ThrowsAsync<SqlException>(() => db.Branches.AnyAsync());
