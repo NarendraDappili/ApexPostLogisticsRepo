@@ -336,3 +336,91 @@ The two error counts do not measure the same thing: the tool had already updated
 ### Which one was continued with
 
 **The manual project**, because it gives a cleaner project that is easier to maintain. This is decision D6 in `DECISIONS-W10.md`.
+
+## E-5 Namespaces and old APIs
+
+These commands run in the root of the repository, not in the legacy folder.
+
+```powershell
+git grep -n "Xamarin\." -- "*.cs" "*.xaml" "*.csproj" ":!legacy"
+```
+
+**Result: no lines.** No C#, XAML or project file outside `legacy/` uses a `Xamarin.*` namespace or package.
+
+The same search over all files, `git grep -n "Xamarin\." -- ":!legacy"`, finds text only:
+
+| File | Why the word is there |
+|---|---|
+| `MIGRATION-ASSESSMENT.md`, `DECISIONS-W10.md` | They describe the old code |
+| `docs/week10/upgrade-assistant-log.txt`, `docs/week10/build-automated.txt` | The output of the Upgrade Assistant, and the build of its result |
+| `MAUI-DESIGN.md` | Week 7 and 8: compares handlers with the renderers of Xamarin.Forms |
+
+What replaced each old API, with the numbers of D-3:
+
+| # | Old | New | Where |
+|---|---|---|---|
+| 1 | `MessagingCenter` | `WeakReferenceMessenger` and the record `DeliveryCompletedMessage` | Both ViewModels |
+| 2 | `RelativeLayout` | `Grid` with columns `*,80` | Header of `DeliveriesPage.xaml` |
+| 3 | `Device.BeginInvokeOnMainThread` | `MainThread.BeginInvokeOnMainThread` for the connection. The clock does not need it, because its timer already runs on the main thread | `DeliveriesViewModel.cs` |
+| 4 | `Device.StartTimer` | `IDispatcherTimer`, from the injected `IDispatcher`. It stops when the page closes | `DeliveriesViewModel.cs` |
+| 5 | `Device.RuntimePlatform` | Removed: it was for iOS, and there is no iOS app. The platform name and version come from `DeviceInfo` | `AndroidDeviceInfoService.cs`, `WindowsDeviceInfoService.cs` |
+| 6 | `Color.FromHex` | `Color.FromArgb` | `StatusToColorConverter.cs` |
+| 7 | `Frame` | `Border` with a `RoundRectangle` and a `Shadow` | `App.xaml` (style `CardBorder`), both pages |
+| 8 | `ListView` | `CollectionView` in a `RefreshView` | `DeliveriesPage.xaml` |
+| 9 | `Application.MainPage` | `CreateWindow` with a Shell. The ViewModels navigate through `INavigationService` | `App.xaml.cs`, `ShellNavigationService.cs` |
+| 10 | `*AndExpand` | `Grid` with a `*` row or column | Both pages |
+| 11 | `DependencyService` | Constructor injection, see F-1 | `MauiProgram.cs` |
+| 12 | `Forms.Init`, `LoadApplication` | `MauiProgram.CreateMauiApp` | `MauiProgram.cs` |
+| 13, 14 | The Xamarin namespaces | `http://schemas.microsoft.com/dotnet/2021/maui` in all 4 XAML files of the app, and implicit usings in C#. `Platforms/Windows/App.xaml` is a WinUI file and has the WinUI namespace | All files |
+| | `Acr.UserDialogs` | `ActivityIndicator` bound to `IsBusy` | `DeliveriesPage.xaml` |
+| | `Newtonsoft.Json` | `System.Text.Json` | `DeliveryStore.cs`, `Delivery.cs` |
+
+Some of these build without a warning (see D-3), so they were searched for too. This also gives no lines:
+
+```powershell
+git grep -n -e "<Frame" -e "TargetType=.Frame" -e "<ListView" -e "RelativeLayout" -e "AndExpand" -e "MessagingCenter" -e "FromHex" -e "MainPage" -e "Device\.Be" -e "Device\.St" -e "Device\.Run" -e "UserDialogs" -e "Newtonsoft" -- "migration/*.cs" "migration/*.xaml" "migration/*.csproj"
+```
+
+### The final build
+
+```powershell
+dotnet build migration/ApexPost.Courier.slnx --nologo -tl:off --no-incremental
+```
+
+**Result: 0 errors and 0 warnings**, for Android and Windows. The full output is in [build-final.txt](docs/week10/build-final.txt).
+
+**Packages.** The project names three: `Microsoft.Maui.Controls`, `CommunityToolkit.Maui` and `CommunityToolkit.Mvvm`. Xamarin.Forms, Xamarin.Essentials and Xamarin.CommunityToolkit are gone. `dotnet list package --include-transitive` still shows names such as `Xamarin.AndroidX.Core`. Those are Google's AndroidX libraries for .NET, which .NET MAUI itself needs on Android and which are still maintained under their old name.
+
+### Does it behave as the legacy app did?
+
+Checked on an Android 16 emulator and on Windows 11:
+
+| What | Android | Windows |
+|---|---|---|
+| The list loads the 6 deliveries, ordered by due time | Yes | Yes |
+| The header shows the device, the number left and a running clock | Yes | Yes |
+| The header changes between Online and Offline | Yes, with airplane mode | Not tested: shows Online |
+| Pull to refresh loads the list again | Yes | Not tested |
+| Mark as delivered updates the row and the number left, and goes back | Yes | Yes |
+| A delivered one cannot be marked again | Yes | Yes |
+| The short message after marking | Yes | Not shown on the test machine, see below |
+| Share summary opens the share sheet with the text file | Yes | The file is saved and the share window opens, see below |
+
+The legacy app had no Windows version, so Windows is new. Two limits were found on the Windows test machine, which runs every app as administrator:
+
+- Windows says that it has no notifications for the app, and the toolkit's toast is a Windows notification. At first this closed the app. `WindowsToastService` now asks Windows first, and leaves the message out when there are none.
+- The share window opens, and then `ShellExperienceHost.exe`, a part of Windows, stops. The app keeps running.
+
+## F-1 DependencyService removed
+
+```powershell
+git grep -n -e "DependencyService" -e "assembly: *Dependency" -e "assembly: *Xamarin" -- "*.cs" "*.xaml" ":!legacy"
+```
+
+**Result: no lines.** The legacy app had 3 lookups and 3 registrations.
+
+| Legacy lookup | Now |
+|---|---|
+| `IDeviceInfoService` in `DeliveriesViewModel` | A parameter of the constructor |
+| `IToastService` and `IFileShareService` in `DeliveryDetailsViewModel` | Parameters of the constructor |
+| `[assembly: Dependency]` in the three Android services | Registered in `MauiProgram.AddPlatformServices`, with one class for Android and one for Windows |
