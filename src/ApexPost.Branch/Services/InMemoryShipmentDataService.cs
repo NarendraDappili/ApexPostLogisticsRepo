@@ -18,6 +18,8 @@ public sealed class InMemoryShipmentDataService(TimeSpan delay) : IShipmentDataS
     // The sample session never ends, so nothing raises this.
     public event EventHandler? SessionExpired { add { } remove { } }
 
+    public Task RestoreSessionAsync() => Task.CompletedTask;
+
     public async Task<SignedInUser> SignInAsync(string userName, string password)
     {
         await Task.Delay(delay);

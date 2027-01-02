@@ -4,21 +4,23 @@ using ApexPost.Client;
 namespace ApexPost.Branch.Services;
 
 /// <summary>
-/// The ApexPost API behind <see cref="IShipmentDataService"/>, through the Week 4 typed client. It signs in, keeps the
-/// token in memory for the session only, and translates: the API's contracts to the app's models, and its refusals to
+/// The ApexPost API behind <see cref="IShipmentDataService"/>, through the Week 4 typed client. It signs in, gives the
+/// token to <see cref="ITokenStorageService"/> and keeps no copy, and translates: the API's contracts to the app's models, and its refusals to
 /// <see cref="DataServiceException"/>. It holds no shipments and checks no rules.
 /// </summary>
 public sealed class ApiShipmentDataService : IShipmentDataService
 {
     private readonly IApexPostClient _api;
-    private Session? _session;
+    private readonly ITokenStorageService _tokens;
 
     /// <param name="address">The root of the API, ending with a slash.</param>
-    public ApiShipmentDataService(Uri address)
+    public ApiShipmentDataService(Uri address, ITokenStorageService tokens)
     {
+        ArgumentNullException.ThrowIfNull(tokens);
+        _tokens = tokens;
         // One HttpClient for as long as the app runs, so it is never disposed. The default time-out of 100 seconds is
         // too long to leave someone at a counter waiting; 30 is enough for a server that has only just started.
-        _api = new ApexPostClient(new HttpClient(new SessionTokenHandler(() => _session?.Token) { InnerHandler = new HttpClientHandler() })
+        _api = new ApexPostClient(new HttpClient(new AuthTokenHandler(tokens) { InnerHandler = new HttpClientHandler() })
         {
             BaseAddress = address,
             Timeout = TimeSpan.FromSeconds(30),
@@ -27,17 +29,22 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
     public event EventHandler? SessionExpired;
 
-    public SignedInUser? User => _session?.User;
+    public SignedInUser? User { get; private set; }
+
+    public async Task RestoreSessionAsync()
+    {
+        if (await _tokens.ReadAsync() is { } session) User = new SignedInUser(session.UserName, session.ExpiresAtUtc);
+    }
 
     public async Task<SignedInUser> SignInAsync(string userName, string password)
     {
-        // No old token goes with a sign-in.
-        _session = null;
+        // The last session ends here, also when this sign-in is refused.
+        SignOut();
         try
         {
             var token = await _api.CreateAccessTokenAsync(new TokenRequest { UserName = userName, Password = password });
-            _session = new Session(token.AccessToken, new SignedInUser(userName, token.ExpiresAtUtc));
-            return _session.User;
+            await _tokens.SaveAsync(new StoredSession(token.AccessToken, userName, token.ExpiresAtUtc));
+            return User = new SignedInUser(userName, token.ExpiresAtUtc);
         }
         catch (Exception exception) when (ApiErrors.From(exception) is { } failure)
         {
@@ -46,7 +53,11 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         }
     }
 
-    public void SignOut() => _session = null;
+    public void SignOut()
+    {
+        User = null;
+        _tokens.Clear();
+    }
 
     /// <summary>The API has no summary endpoint, so each number is the total of a list of one shipment, asked for together.</summary>
     public Task<ShipmentTotals> GetTotalsAsync() => CallAsync(async () =>
@@ -113,7 +124,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService
     /// <summary>Makes a call as the signed-in user. A 401 ends the session, whichever screen made the call.</summary>
     private async Task<T> CallAsync<T>(Func<Task<T>> call)
     {
-        var session = _session;
+        var user = User;
         try
         {
             return await call();
@@ -121,9 +132,9 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         catch (Exception exception) when (ApiErrors.From(exception) is { } failure)
         {
             // Only the first 401 of this session: a late one must not end the session of whoever signed in after it.
-            if (failure.Error == DataServiceError.SessionExpired && session is not null && session == _session)
+            if (failure.Error == DataServiceError.SessionExpired && user is not null && ReferenceEquals(user, User))
             {
-                _session = null;
+                SignOut();
                 SessionExpired?.Invoke(this, EventArgs.Empty);
             }
 
@@ -147,11 +158,4 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         shipment.Recipient.Address,
         shipment.Recipient.City,
         shipment.LatestScan is { } scan ? new LatestScan(ToModel(scan.ScanType), scan.Location, scan.ScannedAtUtc) : null);
-
-    /// <summary>The signed-in user and their token, which is never written to the device, logged or shown.</summary>
-    private sealed record Session(string Token, SignedInUser User)
-    {
-        // A record would otherwise print the token.
-        public override string ToString() => User.UserName;
-    }
 }

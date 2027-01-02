@@ -97,6 +97,7 @@ public static class UserMessages
             DataServiceError.Conflict => failure.Detail ?? "The shipment has changed. Open it again and retry.",
             DataServiceError.TooManyAttempts => "Too many attempts. Wait a minute, then try again.",
             DataServiceError.Unreachable => "Can't reach the server. Check the connection and try again.",
+            DataServiceError.StorageFailed => "This device cannot store your sign-in safely. Restart it and try again.",
             _ => "The server had a problem. Please try again.",
         };
     }

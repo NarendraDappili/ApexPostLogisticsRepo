@@ -20,6 +20,8 @@ internal static class ApiErrors
     /// <summary>The app's exception for a failed call, or null for anything else, which is a mistake in the app.</summary>
     public static DataServiceException? From(Exception exception) => exception switch
     {
+        // The app's own: there was no token to send (AuthTokenHandler), or it could not be stored (TokenStorageService).
+        DataServiceException own => own,
         ApexPostApiException<ValidationProblemDetails> invalid => Invalid(invalid),
         ApexPostApiException<ProblemDetails> problem => new DataServiceException(KindOf(problem.StatusCode), problem.Result?.Detail, innerException: problem),
         // The 409 of a status change has its own type, because it can carry the stored shipment.

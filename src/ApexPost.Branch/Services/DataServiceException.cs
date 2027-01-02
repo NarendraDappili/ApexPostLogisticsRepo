@@ -27,6 +27,9 @@ public enum DataServiceError
     /// <summary>No answer: no network, the server is down, or it took too long.</summary>
     Unreachable,
 
+    /// <summary>The device's secure storage does not work, so the session cannot be kept.</summary>
+    StorageFailed,
+
     /// <summary>5xx, or an answer the app does not know.</summary>
     ServerProblem,
 }
