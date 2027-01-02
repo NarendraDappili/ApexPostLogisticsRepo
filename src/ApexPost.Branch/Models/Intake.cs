@@ -13,7 +13,7 @@ public enum ParcelCondition
 public sealed record GeoPosition(double Latitude, double Longitude, double? AccuracyMeters, DateTimeOffset ReadAtUtc);
 
 /// <summary>
-/// A parcel received at the counter. The API has no place for it, so it stays on this device. <see cref="PhotoFile"/>
+/// A parcel received at the counter. The app keeps it on this device. <see cref="PhotoFile"/>
 /// is only the name of the file: the folder of the app's data can change when the app is updated.
 /// </summary>
 public sealed record Intake(

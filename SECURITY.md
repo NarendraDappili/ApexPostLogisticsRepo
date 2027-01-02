@@ -67,8 +67,9 @@ Authentication says who the caller is; authorization says what they may do. Each
 | `POST` (create), `PUT` (replace) and `DELETE` a shipment | `Admin` |
 | `PATCH …/status` | `Courier` |
 | `POST …/scans` (upload) | `Courier`, and every scan's `courierId` must be the token's `courierId` claim |
+| `POST /api/v2/intakes` and `/api/intakes` (v2 only) | `Courier` or `Admin`: whoever works at the counter |
 
-Creating and replacing shipments are back-office work, so they need `Admin` as delete does; the brief leaves them open. A test pins this table for every action in both versions, and checks that exactly these five declare a 403 in the OpenAPI documents.
+Creating and replacing shipments are back-office work, so they need `Admin` as delete does; the brief leaves them open. A test pins this table for every action in both versions, and checks that exactly these operations declare a 403 in the OpenAPI documents.
 
 **The courier's own scans.** A token with the `Courier` role for `CR-1042` can upload scans for `CR-1042` only. One scan under any other ID refuses the whole upload with 403, and nothing is stored. IDs are compared exactly, so `cr-1042` is another courier. A `Courier` token without a `courierId` claim cannot upload at all. The check needs the request body, which the authorization middleware has not read, so it is an action filter (`RequireOwnCourierIdAttribute`). It runs after a malformed body has been answered with 400, and before the shipment is looked up, so it answers 403 even for a shipment that does not exist.
 
