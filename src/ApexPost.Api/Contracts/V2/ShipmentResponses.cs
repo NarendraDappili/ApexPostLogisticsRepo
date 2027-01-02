@@ -1,23 +1,25 @@
 using System.Text.Json.Serialization;
 using ApexPost.Application.Tracking;
 using ApexPost.Domain.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ApexPost.Api.Contracts.V2;
 
 // Version 2 response bodies. What changed from v1 (VERSIONING.md): the recipient fields are one nested object, the
-// shipment carries a summary of its latest scan, and every enum is written by name. Requests are the same in both
-// versions. Like v1's, these are built from the service's read models, never from entities.
+// shipment carries a summary of its latest scan and its row version, and every enum is written by name. Like v1's, these are built from the service's read models, never from entities.
 
 /// <summary>A shipment, who it is for, and where it was last scanned.</summary>
 /// <param name="TrackingNumber">APX- followed by eight digits.</param>
 /// <param name="Status">The status: Created, PickedUp, InTransit, OutForDelivery, Delivered or Failed.</param>
 /// <param name="WeightKg">The parcel's weight in kilograms.</param>
+/// <param name="RowVersion">The version of the stored shipment; every change gives it a new one. Send it back as it is with a status change.</param>
 /// <param name="Recipient">Who the parcel is for and where it goes.</param>
 /// <param name="LatestScan">The most recent scan by scan time; null until the parcel is first scanned.</param>
 public sealed record ShipmentResponse(
     string TrackingNumber,
     [property: JsonConverter(typeof(JsonStringEnumConverter<TrackingStatus>))] TrackingStatus Status,
     decimal WeightKg,
+    string RowVersion,
     RecipientResponse Recipient,
     LatestScanResponse? LatestScan)
 {
@@ -25,8 +27,20 @@ public sealed record ShipmentResponse(
         view.TrackingNumber,
         view.Status,
         ResponseValues.Weight(view.WeightKg),
+        view.RowVersion,
         new RecipientResponse(view.RecipientName, view.RecipientPhone, view.RecipientAddress, view.City),
         view.LatestScan is { } scan ? new LatestScanResponse(scan.ScanType, scan.Location, scan.ScannedAtUtc) : null);
+}
+
+/// <summary>
+/// The 409 of a status change. When the shipment is no longer at the version the caller sent, it carries the stored
+/// shipment, so a client can show both and send the change again with the new version.
+/// </summary>
+public sealed class ShipmentConflictProblemDetails : ProblemDetails
+{
+    /// <summary>The shipment as it is stored now. Only present when someone else has changed it; not when the status rules refuse the change.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ShipmentResponse? CurrentShipment { get; init; }
 }
 
 /// <summary>The recipient of a shipment.</summary>

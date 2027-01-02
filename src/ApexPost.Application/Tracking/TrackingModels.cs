@@ -22,6 +22,7 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSi
 }
 
 /// <summary>A tracked shipment with its latest scan (by scan time), if any.</summary>
+/// <param name="RowVersion">The stored version, as Base64. SQL Server changes it with every change to the shipment's row; a scan or an intake that leaves the row as it is does not change it.</param>
 public sealed record TrackedShipmentView(
     string TrackingNumber,
     TrackingStatus Status,
@@ -30,11 +31,12 @@ public sealed record TrackedShipmentView(
     string RecipientPhone,
     string RecipientAddress,
     string City,
+    string RowVersion,
     TrackingScanView? LatestScan)
 {
-    public static TrackedShipmentView From(TrackedShipment shipment, TrackingScanView? latestScan = null) => new(
+    public static TrackedShipmentView From(TrackedShipment shipment, string rowVersion, TrackingScanView? latestScan = null) => new(
         shipment.TrackingNumber.Value, shipment.Status, shipment.WeightKg,
-        shipment.Recipient.Name, shipment.Recipient.Phone, shipment.Recipient.Address, shipment.Recipient.City, latestScan);
+        shipment.Recipient.Name, shipment.Recipient.Phone, shipment.Recipient.Address, shipment.Recipient.City, rowVersion, latestScan);
 }
 
 public sealed record TrackingScanView(

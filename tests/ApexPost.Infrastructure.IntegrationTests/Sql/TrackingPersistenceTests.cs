@@ -67,6 +67,43 @@ public sealed class TrackingPersistenceTests(SqlServerTestDatabase database)
     }
 
     [Fact]
+    public async Task The_row_version_is_the_same_for_reads_and_commands_and_changes_only_with_the_row()
+    {
+        var number = NextNumber();
+        await SaveAsync(db => new EfTrackedShipmentRepository(db).Add(Shipment(number)));
+        var created = await RowVersionAsync(number);
+
+        // An intake leaves the shipment's row as it is.
+        await SaveAsync(db =>
+        {
+            var repository = new EfTrackedShipmentRepository(db);
+            repository.AddIntake(new Intake(Guid.CreateVersion7(), new(number), ParcelCondition.Good, null, null, null, null, ScanTime, ScanTime));
+        });
+        var received = await RowVersionAsync(number);
+        string saved;
+        await using (var db = database.CreateContext())
+        {
+            var repository = new EfTrackedShipmentRepository(db);
+            var shipment = (await repository.FindAsync(new(number)))!;
+            Assert.Equal(created, repository.RowVersionOf(shipment));
+            shipment.MoveTo(TrackingStatus.PickedUp);
+            await new EfUnitOfWork(db).SaveChangesAsync();
+            saved = repository.RowVersionOf(shipment);
+        }
+
+        Assert.Equal(12, created.Length);
+        Assert.Equal(created, received);
+        Assert.NotEqual(created, saved);
+        Assert.Equal(saved, await RowVersionAsync(number));
+    }
+
+    private async Task<string> RowVersionAsync(string number)
+    {
+        await using var db = database.CreateContext();
+        return (await new EfTrackingQueries(db).GetAsync(new(number)))!.RowVersion;
+    }
+
+    [Fact]
     public async Task Changing_the_recipient_is_one_audited_update_of_the_shipment_row()
     {
         var number = NextNumber();

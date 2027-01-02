@@ -1,15 +1,17 @@
 using System.Net.Mime;
 using ApexPost.Api.Contracts;
+using ApexPost.Api.Contracts.V2;
 using ApexPost.Api.Security;
 using ApexPost.Api.Versioning;
 using ApexPost.Application.Tracking;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-// v2's response DTOs have v1's names; these aliases pick v2's over the v1 ones in ApexPost.Api.Contracts.
+// v2's DTOs have v1's names; these aliases pick v2's over the v1 ones in ApexPost.Api.Contracts.
 using ScanResponse = ApexPost.Api.Contracts.V2.ScanResponse;
 using ScanUploadResponse = ApexPost.Api.Contracts.V2.ScanUploadResponse;
 using ShipmentResponse = ApexPost.Api.Contracts.V2.ShipmentResponse;
+using UpdateStatusRequest = ApexPost.Api.Contracts.V2.UpdateStatusRequest;
 
 namespace ApexPost.Api.Controllers.V2;
 
@@ -113,15 +115,16 @@ public sealed class ShipmentsController(ShipmentTrackingService tracking) : Cont
 
     /// <remarks>
     /// Moves the shipment one step along Created → PickedUp → InTransit → OutForDelivery → Delivered or Failed.
-    /// Skipping a step, going back or leaving Delivered or Failed is refused.
+    /// Skipping a step, going back or leaving Delivered or Failed is refused. With the rowVersion the caller read, the
+    /// change is also refused when someone else has changed the shipment since.
     /// </remarks>
     /// <param name="trackingNumber" example="APX-24000001">The shipment's tracking number: APX- and eight digits.</param>
-    /// <param name="request">The next status.</param>
+    /// <param name="request">The next status and, optionally, the version it was decided on.</param>
     /// <response code="200">The shipment in its new status.</response>
-    /// <response code="400">The status is missing or not a known status.</response>
+    /// <response code="400">The status is missing or not a known status, or rowVersion is not a row version.</response>
     /// <response code="403">The access token does not have the Courier role.</response>
     /// <response code="404">No shipment has this tracking number, or it is not in the APX-######## form.</response>
-    /// <response code="409">The shipment cannot move from its current status to this one.</response>
+    /// <response code="409">Someone else has changed the shipment since the rowVersion sent: currentShipment is the stored one. Or, without currentShipment, the shipment cannot move from its current status to this one.</response>
     /// <response code="415">The body is not application/json.</response>
     /// <response code="500">An unexpected server error. Quote the traceId when reporting it.</response>
     [Authorize(Roles = ApiRoles.Courier)]
@@ -132,10 +135,10 @@ public sealed class ShipmentsController(ShipmentTrackingService tracking) : Cont
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ShipmentConflictProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, MediaTypeNames.Application.ProblemJson)]
     public async Task<ActionResult<ShipmentResponse>> UpdateShipmentStatus(string trackingNumber, UpdateStatusRequest request, CancellationToken cancellationToken) =>
-        Ok(ShipmentResponse.From(await tracking.ChangeStatusAsync(trackingNumber, request.Status!.Value, cancellationToken)));
+        Ok(ShipmentResponse.From(await tracking.ChangeStatusAsync(trackingNumber, request.Status!.Value, request.RowVersion, cancellationToken)));
 
     /// <remarks>Only a shipment still in Created status can be deleted; after pickup it has a history to keep.</remarks>
     /// <param name="trackingNumber" example="APX-24000002">The shipment's tracking number: APX- and eight digits.</param>

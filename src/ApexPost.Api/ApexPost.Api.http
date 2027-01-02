@@ -454,6 +454,50 @@ X-Device-Id: {{deviceId}}
 { "status": "PickedUp" }
 
 # --------------------------------------------------------------------------------------------------------------
+# Row versions (v2 only, Week 10): a status change decided on an old version of the shipment is refused
+# --------------------------------------------------------------------------------------------------------------
+
+### Version: read the shipment -> 200 OK, with its rowVersion
+# @name versionRead
+GET {{host}}/api/v2/shipments/{{v2Received}}
+Authorization: Bearer {{token}}
+
+### Version: someone else corrects the recipient -> 200 OK, another rowVersion
+# @name versionCorrected
+PUT {{host}}/api/v2/shipments/{{v2Received}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "recipientName": "Kofi Mensah",
+  "recipientPhone": "(020) 7946-0001",
+  "recipientAddress": "3 Quay Street",
+  "city": "Portside",
+  "weightKg": 4.5
+}
+
+### Version: a status change with the version read before that -> 409 Conflict, currentShipment is the stored shipment
+PATCH {{host}}/api/v2/shipments/{{v2Received}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "InTransit", "rowVersion": "{{versionRead.response.body.$.rowVersion}}" }
+
+### Version: the same change with the current version -> 200 OK, "status": "InTransit"
+PATCH {{host}}/api/v2/shipments/{{v2Received}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "InTransit", "rowVersion": "{{versionCorrected.response.body.$.rowVersion}}" }
+
+### Version: a value that is no row version -> 400, key rowVersion
+PATCH {{host}}/api/v2/shipments/{{v2Received}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "OutForDelivery", "rowVersion": "1" }
+
+# --------------------------------------------------------------------------------------------------------------
 # Partner route (v2 only): read-only, with an X-Api-Key header instead of a bearer token
 # --------------------------------------------------------------------------------------------------------------
 

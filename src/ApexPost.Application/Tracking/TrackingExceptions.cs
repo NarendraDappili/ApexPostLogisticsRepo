@@ -29,6 +29,16 @@ public sealed class InvalidStatusTransitionException(TrackingStatus from, Tracki
     public IReadOnlyList<TrackingStatus> Allowed { get; } = allowed;
 }
 
+/// <summary>
+/// The caller decided on a version of the shipment that is no longer the stored one. <see cref="Current"/> is the stored
+/// one, so the caller can compare the two and decide again.
+/// </summary>
+public sealed class ShipmentVersionConflictException(TrackedShipmentView current, Exception? innerException = null)
+    : ConflictException($"Someone else changed shipment {current.TrackingNumber} after you read it. It is now {current.Status}.", innerException)
+{
+    public TrackedShipmentView Current { get; } = current;
+}
+
 public sealed class ShipmentNotDeletableException(TrackingStatus status)
     : ConflictException($"Only a shipment in Created status can be deleted; this one is {status}.")
 {
