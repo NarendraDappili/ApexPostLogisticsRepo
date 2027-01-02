@@ -117,7 +117,9 @@ public sealed class OpenApiMetadataTests
                 if (code >= 400)
                 {
                     Assert.Equal(ProblemJson, schema.Name);
-                    Assert.Equal(code == 400 ? "#/components/schemas/ValidationProblemDetails" : "#/components/schemas/ProblemDetails", reference);
+                    // The 409 of v2's status change can carry the stored shipment.
+                    var problem = code == 400 ? "ValidationProblemDetails" : code == 409 && route == "PATCH /api/v2/shipments/{trackingNumber}/status" ? "ShipmentConflictProblemDetails" : "ProblemDetails";
+                    Assert.Equal($"#/components/schemas/{problem}", reference);
                 }
                 else
                 {
@@ -230,7 +232,7 @@ public sealed class OpenApiMetadataTests
         var document = await DocumentAsync("v2");
         var shipment = Schema(document, "ShipmentResponse").GetProperty("properties");
 
-        Assert.Equal(["latestScan", "recipient", "status", "trackingNumber", "weightKg"], shipment.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["latestScan", "recipient", "rowVersion", "status", "trackingNumber", "weightKg"], shipment.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
         Assert.Equal("#/components/schemas/RecipientResponse", Reference(shipment.GetProperty("recipient")));
         Assert.Equal(["address", "city", "name", "phone"], Schema(document, "RecipientResponse").GetProperty("properties").EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
         Assert.Equal(["location", "scanType", "scannedAtUtc"], Schema(document, "LatestScanResponse").GetProperty("properties").EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));

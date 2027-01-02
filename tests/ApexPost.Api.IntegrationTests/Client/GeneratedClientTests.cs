@@ -65,6 +65,19 @@ public sealed class GeneratedClientTests(SqlApiFactory factory)
     }
 
     [Fact]
+    public async Task A_status_change_with_an_old_row_version_throws_the_stored_shipment()
+    {
+        var created = await _client.CreateShipmentAsync(NewShipment(SqlApiFactory.NextTrackingNumber()));
+        var others = await _client.UpdateShipmentStatusAsync(created.TrackingNumber, new UpdateStatusRequest { Status = TrackingStatus.PickedUp, RowVersion = created.RowVersion });
+
+        var exception = await Assert.ThrowsAsync<ApexPostApiException<ShipmentConflictProblemDetails>>(() =>
+            _client.UpdateShipmentStatusAsync(created.TrackingNumber, new UpdateStatusRequest { Status = TrackingStatus.PickedUp, RowVersion = created.RowVersion }));
+
+        Assert.True(exception.IsConflict);
+        Assert.Equal((TrackingStatus.PickedUp, others.RowVersion), (exception.Result.CurrentShipment!.Status, exception.Result.CurrentShipment.RowVersion));
+    }
+
+    [Fact]
     public async Task Try_get_turns_only_the_404_into_null()
     {
         var number = SqlApiFactory.NextTrackingNumber();

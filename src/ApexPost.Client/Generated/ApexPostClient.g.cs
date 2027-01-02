@@ -168,10 +168,11 @@ namespace ApexPost.Client
         /// </summary>
         /// <remarks>
         /// Moves the shipment one step along Created → PickedUp → InTransit → OutForDelivery → Delivered or Failed.
-        /// <br/>Skipping a step, going back or leaving Delivered or Failed is refused.
+        /// <br/>Skipping a step, going back or leaving Delivered or Failed is refused. With the rowVersion the caller read, the
+        /// <br/>change is also refused when someone else has changed the shipment since.
         /// </remarks>
         /// <param name="trackingNumber">The shipment's tracking number: APX- and eight digits.</param>
-        /// <param name="body">The next status.</param>
+        /// <param name="body">The next status and, optionally, the version it was decided on.</param>
         /// <returns>The shipment in its new status.</returns>
         /// <exception cref="ApexPostApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ShipmentResponse> UpdateShipmentStatusAsync(string trackingNumber, UpdateStatusRequest body, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -1551,10 +1552,11 @@ namespace ApexPost.Client
         /// </summary>
         /// <remarks>
         /// Moves the shipment one step along Created → PickedUp → InTransit → OutForDelivery → Delivered or Failed.
-        /// <br/>Skipping a step, going back or leaving Delivered or Failed is refused.
+        /// <br/>Skipping a step, going back or leaving Delivered or Failed is refused. With the rowVersion the caller read, the
+        /// <br/>change is also refused when someone else has changed the shipment since.
         /// </remarks>
         /// <param name="trackingNumber">The shipment's tracking number: APX- and eight digits.</param>
-        /// <param name="body">The next status.</param>
+        /// <param name="body">The next status and, optionally, the version it was decided on.</param>
         /// <returns>The shipment in its new status.</returns>
         /// <exception cref="ApexPostApiException">A server side error occurred.</exception>
         public virtual async System.Threading.Tasks.Task<ShipmentResponse> UpdateShipmentStatusAsync(string trackingNumber, UpdateStatusRequest body, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
@@ -1625,7 +1627,7 @@ namespace ApexPost.Client
                             {
                                 throw new ApexPostApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            throw new ApexPostApiException<ValidationProblemDetails>("The status is missing or not a known status.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                            throw new ApexPostApiException<ValidationProblemDetails>("The status is missing or not a known status, or rowVersion is not a row version.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 401)
@@ -1660,12 +1662,12 @@ namespace ApexPost.Client
                         else
                         if (status_ == 409)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<ShipmentConflictProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApexPostApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            throw new ApexPostApiException<ProblemDetails>("The shipment cannot move from its current status to this one.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                            throw new ApexPostApiException<ShipmentConflictProblemDetails>("Someone else has changed the shipment since the rowVersion sent: currentShipment is the stored one. Or, without currentShipment, the shipment cannot move from its current status to this one.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 415)
@@ -2549,6 +2551,43 @@ namespace ApexPost.Client
     }
 
     /// <summary>
+    /// The 409 of a status change. When the shipment is no longer at the version the caller sent, it carries the stored
+    /// <br/>shipment, so a client can show both and send the change again with the new version.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ShipmentConflictProblemDetails
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("title")]
+        public string? Title { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public int? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("detail")]
+        public string? Detail { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("instance")]
+        public string? Instance { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("currentShipment")]
+        public ShipmentResponse? CurrentShipment { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
     /// A shipment, who it is for, and where it was last scanned.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -2575,6 +2614,13 @@ namespace ApexPost.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("weightKg")]
         public decimal WeightKg { get; set; } = default!;
+
+        /// <summary>
+        /// The version of the stored shipment; every change gives it a new one. Send it back as it is with a status change.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rowVersion")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string RowVersion { get; set; } = default!;
 
         /// <summary>
         /// Who the parcel is for and where it goes.
@@ -2769,7 +2815,7 @@ namespace ApexPost.Client
     }
 
     /// <summary>
-    /// The status to move a shipment to.
+    /// The status to move a shipment to, and the version of the shipment it was decided on.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UpdateStatusRequest
@@ -2782,6 +2828,13 @@ namespace ApexPost.Client
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TrackingStatus>))]
         public TrackingStatus Status { get; set; } = default!;
+
+        /// <summary>
+        /// Optional: the rowVersion of the shipment as the caller last read it. If the stored shipment is newer, nothing changes and the answer is a 409 with the stored shipment.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rowVersion")]
+        [System.ComponentModel.DataAnnotations.StringLength(12, MinimumLength = 12)]
+        public string? RowVersion { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

@@ -962,7 +962,7 @@
           "Shipments"
         ],
         "summary": "Change a shipment's status",
-        "description": "Moves the shipment one step along Created → PickedUp → InTransit → OutForDelivery → Delivered or Failed.\nSkipping a step, going back or leaving Delivered or Failed is refused.",
+        "description": "Moves the shipment one step along Created → PickedUp → InTransit → OutForDelivery → Delivered or Failed.\nSkipping a step, going back or leaving Delivered or Failed is refused. With the rowVersion the caller read, the\nchange is also refused when someone else has changed the shipment since.",
         "operationId": "UpdateShipmentStatus",
         "parameters": [
           {
@@ -995,7 +995,7 @@
           }
         ],
         "requestBody": {
-          "description": "The next status.",
+          "description": "The next status and, optionally, the version it was decided on.",
           "content": {
             "application/json": {
               "schema": {
@@ -1042,7 +1042,7 @@
             }
           },
           "400": {
-            "description": "The status is missing or not a known status.",
+            "description": "The status is missing or not a known status, or rowVersion is not a row version.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1072,11 +1072,11 @@
             }
           },
           "409": {
-            "description": "The shipment cannot move from its current status to this one.",
+            "description": "Someone else has changed the shipment since the rowVersion sent: currentShipment is the stored one. Or, without currentShipment, the shipment cannot move from its current status to this one.",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/ShipmentConflictProblemDetails"
                 }
               }
             }
@@ -1698,11 +1698,60 @@
         },
         "description": "What happened to an upload's scans. Accepted and skipped scans are both stored, so the device marks every scan\nsynced except the ones listed in rejections."
       },
+      "ShipmentConflictProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentShipment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The shipment as it is stored now. Only present when someone else has changed it; not when the status rules refuse the change.",
+                "$ref": "#/components/schemas/ShipmentResponse"
+              }
+            ]
+          }
+        },
+        "description": "The 409 of a status change. When the shipment is no longer at the version the caller sent, it carries the stored\nshipment, so a client can show both and send the change again with the new version."
+      },
       "ShipmentResponse": {
         "required": [
           "trackingNumber",
           "status",
           "weightKg",
+          "rowVersion",
           "recipient",
           "latestScan"
         ],
@@ -1720,6 +1769,10 @@
             "type": "number",
             "description": "The parcel's weight in kilograms.",
             "format": "decimal"
+          },
+          "rowVersion": {
+            "type": "string",
+            "description": "The version of the stored shipment; every change gives it a new one. Send it back as it is with a status change."
           },
           "recipient": {
             "description": "Who the parcel is for and where it goes.",
@@ -1880,9 +1933,21 @@
               "PickedUp"
             ],
             "$ref": "#/components/schemas/TrackingStatus"
+          },
+          "rowVersion": {
+            "examples": [
+              null
+            ],
+            "maxLength": 12,
+            "minLength": 12,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional: the rowVersion of the shipment as the caller last read it. If the stored shipment is newer, nothing changes and the answer is a 409 with the stored shipment."
           }
         },
-        "description": "The status to move a shipment to."
+        "description": "The status to move a shipment to, and the version of the shipment it was decided on."
       },
       "ValidationProblemDetails": {
         "type": "object",

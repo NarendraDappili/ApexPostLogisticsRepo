@@ -38,7 +38,10 @@ public sealed class ContractCompatibilityTests
     {
         var sent = JsonNode.Parse(JsonSerializer.Serialize(new UpdateStatusRequest("OutForDelivery"), CourierJsonContext.Default.UpdateStatusRequest))!.AsObject();
 
-        Assert.Equal(Names(Schemas["UpdateStatusRequest"]!["properties"]!.AsObject()), Names(sent));
+        // The app sends the change while it is online, straight after its scans, so it does not send the optional rowVersion.
+        Assert.Equal(["rowVersion", "status"], Names(Schemas["UpdateStatusRequest"]!["properties"]!.AsObject()));
+        Assert.Equal(["status"], Schemas["UpdateStatusRequest"]!["required"]!.AsArray().Select(name => name!.GetValue<string>()));
+        Assert.Equal(["status"], Names(sent));
         Assert.Contains("OutForDelivery", Schemas["TrackingStatus"]!["enum"]!.AsArray().Select(value => value!.ToString()));
     }
 
