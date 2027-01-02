@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>The settings: the theme, the API address in use and signing out. It makes no call to the back end.</summary>
+/// <summary>The settings: the theme, the API address in use, the device id and signing out. It makes no call to the back end.</summary>
 public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeService _theme;
@@ -15,18 +15,20 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly IDispatchBagStore _bags;
 
     public SettingsViewModel(
-        IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location, IDispatchBagStore bags)
+        IShipmentDataService data, INavigationService navigation, IThemeService theme, ILocationService location, IDispatchBagStore bags, IDeviceIdService device)
         : base(data, navigation)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(bags);
+        ArgumentNullException.ThrowIfNull(device);
         _theme = theme;
         _bags = bags;
         BagLimit = bags.Limit.ToString(CultureInfo.InvariantCulture);
         _location = location;
         GpsAccuracy = location.Accuracy;
         Theme = theme.Mode;
+        _ = GuardAsync(async () => DeviceIdEnding = (await device.GetAsync()).ToString()[^6..]);
     }
 
 #if SAMPLE_DATA
@@ -36,6 +38,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
 #endif
 
     public string? UserName => Data.User?.UserName;
+
+    /// <summary>The last six characters of the device id: enough to find this device's rows, and not the whole id.</summary>
+    [ObservableProperty]
+    public partial string? DeviceIdEnding { get; private set; }
 
     /// <summary>System, Light or Dark. Bound two ways to the options; choosing one repaints the app at once.</summary>
     [ObservableProperty]

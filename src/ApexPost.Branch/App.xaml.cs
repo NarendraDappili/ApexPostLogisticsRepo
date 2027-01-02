@@ -13,6 +13,7 @@ namespace ApexPost.Branch;
 public partial class App : Application
 {
     private readonly IServiceProvider _services;
+    private readonly IShipmentDataService _data;
 
     public App(IServiceProvider services, IShipmentDataService data, INavigationService navigation)
     {
@@ -21,6 +22,7 @@ public partial class App : Application
         ArgumentNullException.ThrowIfNull(navigation);
         InitializeComponent();
         _services = services;
+        _data = data;
         AppThemes.Start(this);
         // Any 401, from any screen, ends here.
         data.SessionExpired += (_, _) => Dispatcher.Dispatch(() => navigation.ShowSignIn(UserMessages.SessionExpired));
@@ -34,10 +36,20 @@ public partial class App : Application
         titleBar.SetDynamicResource(VisualElement.BackgroundColorProperty, "Surface");
         titleBar.SetDynamicResource(TitleBar.ForegroundColorProperty, "TextPrimary");
 
-        // Android creates the window again after it has closed the screen but not the app: stay signed in then.
-        Page root = _services.GetRequiredService<IShipmentDataService>().User is null
-            ? _services.GetRequiredService<SignInPage>()
-            : _services.GetRequiredService<AppShell>();
-        return new Window(root) { Title = title, TitleBar = titleBar, MinimumWidth = 360, MinimumHeight = 560 };
+        // Empty until the secure storage has been read, a moment after the splash screen.
+        var window = new Window(new ContentPage()) { Title = title, TitleBar = titleBar, MinimumWidth = 360, MinimumHeight = 560 };
+        // Android creates the window again after it has closed the screen but not the app: the user is still known then.
+        if (_data.User is null) StartAsync(window);
+        else window.Page = _services.GetRequiredService<AppShell>();
+        return window;
+    }
+
+    // "async void", because nothing can wait for it: a page that cannot be built has to stop the app, as it would in CreateWindow.
+    private async void StartAsync(Window window)
+    {
+        // The first launch makes the device id.
+        await _services.GetRequiredService<IDeviceIdService>().GetAsync();
+        await _data.RestoreSessionAsync();
+        window.Page = _data.User is null ? _services.GetRequiredService<SignInPage>() : _services.GetRequiredService<AppShell>();
     }
 }

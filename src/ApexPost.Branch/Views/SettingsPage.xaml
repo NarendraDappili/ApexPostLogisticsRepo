@@ -78,6 +78,16 @@
                 </Border>
 
                 <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Label Text="{x:Static res:Icons.Device}" Style="{StaticResource Icon}" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="This device" FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding DeviceIdEnding, StringFormat='ID ending in {0}'}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Label Text="{x:Static res:Icons.Person}" Style="{StaticResource Icon}" />
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">

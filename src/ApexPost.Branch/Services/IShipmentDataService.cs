@@ -11,11 +11,18 @@ namespace ApexPost.Branch.Services;
 /// </summary>
 public interface IShipmentDataService
 {
-    /// <summary>The signed-in user, or null. The session is kept in memory only.</summary>
+    /// <summary>The signed-in user, or null.</summary>
     SignedInUser? User { get; }
 
     /// <summary>The back end no longer accepts the session (401). The session has already been cleared.</summary>
     event EventHandler? SessionExpired;
+
+    /// <summary>
+    /// Once, when the app starts: signs the user of the last run in again. Without a stored session, or with one that
+    /// cannot be read, <see cref="User"/> stays null. A session that has run out is kept: only the back end ends it, so
+    /// the app still opens without a network. Never throws.
+    /// </summary>
+    Task RestoreSessionAsync();
 
     Task<SignedInUser> SignInAsync(string userName, string password);
 

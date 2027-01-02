@@ -44,8 +44,11 @@ public static class MauiProgram
 #if SAMPLE_DATA
         services.AddSingleton<IShipmentDataService>(_ => new InMemoryShipmentDataService(TimeSpan.FromMilliseconds(400)));
 #else
-        services.AddSingleton<IShipmentDataService>(_ => new ApiShipmentDataService(new Uri(ApiAddress.Value)));
+        services.AddSingleton<IShipmentDataService>(provider => new ApiShipmentDataService(new Uri(ApiAddress.Value), provider.GetRequiredService<ITokenStorageService>()));
 #endif
+        services.AddSingleton(SecureStorage.Default);
+        services.AddSingleton<ITokenStorageService, TokenStorageService>();
+        services.AddSingleton<IDeviceIdService, DeviceIdService>();
         services.AddSingleton<INavigationService, ShellNavigationService>();
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IDeviceAccess, DeviceAccess>();
