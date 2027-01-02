@@ -29,7 +29,7 @@ public sealed class VersioningTests(SqlApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         Assert.Equal($"/api/v2/shipments/{number}", created.Headers.Location!.AbsolutePath);
-        Assert.Equal(["latestScan", "recipient", "status", "trackingNumber", "weightKg"], body.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["latestScan", "recipient", "rowVersion", "status", "trackingNumber", "weightKg"], body.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
         Assert.Equal("Created", body.GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.Null, body.GetProperty("latestScan").ValueKind);
         var recipient = body.GetProperty("recipient");
@@ -57,6 +57,7 @@ public sealed class VersioningTests(SqlApiFactory factory)
 
         Assert.Equal((2, "Ama Mensah"), (v1.GetProperty("status").GetInt32(), v1.GetProperty("recipientName").GetString()));
         Assert.False(v1.TryGetProperty("latestScan", out _));
+        Assert.False(v1.TryGetProperty("rowVersion", out _));
         Assert.Equal(("InTransit", "Ama Mensah"), (v2.GetProperty("status").GetString(), v2.GetProperty("recipient").GetProperty("name").GetString()));
         var latest = v2.GetProperty("latestScan");
         Assert.Equal(["location", "scanType", "scannedAtUtc"], latest.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));

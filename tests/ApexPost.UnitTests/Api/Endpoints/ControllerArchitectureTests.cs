@@ -87,10 +87,14 @@ public sealed class ControllerArchitectureTests
         Assert.Equal(expected, Routes(".V2"));
     }
 
+    // Only v2's responses give a row version, so only v2's status change takes one.
     [Fact]
-    public void Both_versions_take_the_same_requests()
+    public void Both_versions_take_the_same_requests_except_for_the_status_change()
     {
-        Assert.Equal(Parameters(".V1"), Parameters(".V2"));
+        var v2StatusChange = typeof(ApexPost.Api.Contracts.V2.UpdateStatusRequest).FullName!;
+
+        Assert.Contains(Parameters(".V2"), action => action.Contains(v2StatusChange, StringComparison.Ordinal));
+        Assert.Equal(Parameters(".V1"), Parameters(".V2").Select(action => action.Replace(v2StatusChange, typeof(ApexPost.Api.Contracts.UpdateStatusRequest).FullName, StringComparison.Ordinal)));
     }
 
     [Fact]

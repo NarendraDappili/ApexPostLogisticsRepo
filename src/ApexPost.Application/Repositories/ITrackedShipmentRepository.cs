@@ -9,6 +9,9 @@ public interface ITrackedShipmentRepository
     /// <summary>The shipment, tracked so a change to it is saved by the unit of work; null when it does not exist.</summary>
     Task<TrackedShipment?> FindAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default);
 
+    /// <summary>The stored version of a shipment that was loaded or saved here; see <see cref="ApexPost.Application.Tracking.TrackedShipmentView.RowVersion"/>.</summary>
+    string RowVersionOf(TrackedShipment shipment);
+
     void Add(TrackedShipment shipment);
 
     void Remove(TrackedShipment shipment);

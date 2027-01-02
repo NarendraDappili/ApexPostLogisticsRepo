@@ -2,6 +2,7 @@ using ApexPost.Application.Repositories;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.ValueObjects;
 using ApexPost.Infrastructure.Persistence;
+using ApexPost.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace ApexPost.Infrastructure.Repositories;
@@ -15,6 +16,9 @@ public sealed class EfTrackedShipmentRepository(ApexPostDbContext db) : ITracked
     // Tracked: the caller changes the shipment and the unit of work saves it against the version it read.
     public Task<TrackedShipment?> FindAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
         db.Set<TrackedShipment>().SingleOrDefaultAsync(shipment => shipment.TrackingNumber == trackingNumber, cancellationToken);
+
+    public string RowVersionOf(TrackedShipment shipment) =>
+        Convert.ToBase64String(db.Entry(shipment).Property<byte[]>(ShadowColumns.RowVersion).CurrentValue);
 
     public void Add(TrackedShipment shipment) => db.Set<TrackedShipment>().Add(shipment);
 

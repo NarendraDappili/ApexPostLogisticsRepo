@@ -207,6 +207,42 @@ public sealed class ShipmentTrackingServiceTests
     }
 
     [Fact]
+    public async Task Change_status_with_the_version_just_read_moves_the_shipment_and_gives_it_a_new_version()
+    {
+        _store.Seed(TrackedShipmentFactory.Create("APX-24000001"));
+        var read = await Service().GetAsync("APX-24000001");
+
+        var view = await Service().ChangeStatusAsync("APX-24000001", TrackingStatus.PickedUp, read.RowVersion);
+
+        Assert.Equal(TrackingStatus.PickedUp, view.Status);
+        Assert.NotEqual(read.RowVersion, view.RowVersion);
+    }
+
+    // PickedUp is also no longer the next status here. The version is checked first, because it is the reason.
+    [Fact]
+    public async Task Change_status_with_an_old_version_is_a_conflict_that_carries_the_stored_shipment()
+    {
+        _store.Seed(TrackedShipmentFactory.Create("APX-24000001"));
+        var read = await Service().GetAsync("APX-24000001");
+        var others = await Service().ChangeStatusAsync("APX-24000001", TrackingStatus.PickedUp);
+
+        var exception = await Assert.ThrowsAsync<ShipmentVersionConflictException>(() => Service().ChangeStatusAsync("APX-24000001", TrackingStatus.PickedUp, read.RowVersion));
+
+        Assert.Equal(others, exception.Current);
+        Assert.Equal("Someone else changed shipment APX-24000001 after you read it. It is now PickedUp.", exception.Message);
+        Assert.Equal(1, _unitOfWork.Attempts);
+    }
+
+    [Fact]
+    public async Task Change_status_that_skips_a_stage_is_refused_by_the_status_rules_even_with_the_current_version()
+    {
+        _store.Seed(TrackedShipmentFactory.Create("APX-24000001"));
+        var read = await Service().GetAsync("APX-24000001");
+
+        await Assert.ThrowsAsync<InvalidStatusTransitionException>(() => Service().ChangeStatusAsync("APX-24000001", TrackingStatus.Delivered, read.RowVersion));
+    }
+
+    [Fact]
     public async Task Delete_removes_a_created_shipment()
     {
         _store.Seed(TrackedShipmentFactory.Create("APX-24000001"));
@@ -296,6 +332,9 @@ internal sealed class InMemoryTrackingStore : ITrackedShipmentRepository, ITrack
     public Task<TrackedShipment?> FindAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
         Task.FromResult(Find(trackingNumber.Value));
 
+    // Like SQL Server's: another value after a change, the same one while nothing changed.
+    public string RowVersionOf(TrackedShipment shipment) => Convert.ToBase64String(BitConverter.GetBytes(HashCode.Combine(shipment.Status, shipment.WeightKg, shipment.Recipient) + 0L));
+
     public void Add(TrackedShipment shipment) => _shipments.Add(shipment);
 
     public void Remove(TrackedShipment shipment) => _shipments.Remove(shipment);
@@ -317,11 +356,11 @@ internal sealed class InMemoryTrackingStore : ITrackedShipmentRepository, ITrack
     public Task<PagedResult<TrackedShipmentView>> ListAsync(TrackingListQuery query, CancellationToken cancellationToken = default)
     {
         LastListQuery = query;
-        return Task.FromResult(new PagedResult<TrackedShipmentView>([.. _shipments.Select(shipment => TrackedShipmentView.From(shipment))], query.Page, query.PageSize, _shipments.Count));
+        return Task.FromResult(new PagedResult<TrackedShipmentView>([.. _shipments.Select(shipment => TrackedShipmentView.From(shipment, RowVersionOf(shipment)))], query.Page, query.PageSize, _shipments.Count));
     }
 
     public Task<TrackedShipmentView?> GetAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Find(trackingNumber.Value) is { } shipment ? TrackedShipmentView.From(shipment) : null);
+        Task.FromResult(Find(trackingNumber.Value) is { } shipment ? TrackedShipmentView.From(shipment, RowVersionOf(shipment)) : null);
 
     public Task<IReadOnlyList<TrackingScanView>?> GetScanHistoryAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<TrackingScanView>?>(Find(trackingNumber.Value) is null ? null : []);

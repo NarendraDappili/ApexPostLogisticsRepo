@@ -1,4 +1,6 @@
+using ApexPost.Api.Contracts.V2;
 using ApexPost.Application.Abstractions;
+using ApexPost.Application.Tracking;
 using ApexPost.Application.Validation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +12,7 @@ namespace ApexPost.Api.Errors;
 /// <list type="bullet">
 /// <item>The application's typed errors are the caller's to fix: a validation error is a 400 with the fields that
 /// failed, a missing record a 404 and a conflict with the stored state a 409. Their messages are written for the
-/// caller, so they are returned in every environment.</item>
+/// caller, so they are returned in every environment. A 409 about the shipment's version also carries the stored shipment.</item>
 /// <item>Anything else is a 500. The decision is by type only, so a .NET or SQL exception is never mistaken for a
 /// client error, even an ArgumentException. It is logged with its stack trace; the response only says that an error
 /// happened and gives the traceId to quote. Only in Development does the response also carry the exception's type,
@@ -46,11 +48,15 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails,
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = problem, Exception = exception });
     }
 
+    private const string ConflictTitle = "The request conflicts with the current data.";
+
     private static ProblemDetails? ClientProblem(Exception exception) => exception switch
     {
         RequestValidationException validation => ValidationProblem(validation),
         NotFoundException => new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "The requested record was not found.", Detail = exception.Message },
-        ConflictException => new ProblemDetails { Status = StatusCodes.Status409Conflict, Title = "The request conflicts with the current data.", Detail = exception.Message },
+        // Only v2 takes a row version, so only v2 callers get here.
+        ShipmentVersionConflictException conflict => new ShipmentConflictProblemDetails { Status = StatusCodes.Status409Conflict, Title = ConflictTitle, Detail = conflict.Message, CurrentShipment = ShipmentResponse.From(conflict.Current) },
+        ConflictException => new ProblemDetails { Status = StatusCodes.Status409Conflict, Title = ConflictTitle, Detail = exception.Message },
         _ => null,
     };
 

@@ -34,7 +34,7 @@ The unversioned Part B URLs (`/api/shipments…`) answer as v1 until v1's sunset
 | GET | `/api/v{version}/shipments/{trackingNumber}` | **200** the shipment | 404 unknown | One shipment |
 | POST | `/api/v{version}/shipments` | **201** the shipment, `Location: /api/v{version}/shipments/{trackingNumber}` | 400 invalid body; **409** tracking number in use; 415 not JSON | Creates a shipment in status Created |
 | PUT | `/api/v{version}/shipments/{trackingNumber}` | **200** the shipment | 400; 404; **409** shipment Delivered or Failed; 415 | Replaces the recipient and weight; every field is sent |
-| PATCH | `/api/v{version}/shipments/{trackingNumber}/status` | **200** the shipment | 400 unknown status; 404; **409** not the next status; 415 | Changes the status only |
+| PATCH | `/api/v{version}/shipments/{trackingNumber}/status` | **200** the shipment | 400 unknown status; 404; **409** not the next status, or someone else changed the shipment ([Row versions](#row-versions)); 415 | Changes the status only |
 | DELETE | `/api/v{version}/shipments/{trackingNumber}` | **204** no body | 404; **409** not in Created status, or received at a counter | Deletes a shipment that no courier has handled and no counter has received |
 | POST | `/api/v{version}/shipments/{trackingNumber}/scans` | **200** the upload result | 400 malformed scans; 404; **409** a parallel upload won (send again); 415 | Bulk upload of a courier's offline scans (Part A); idempotent |
 | GET | `/api/v{version}/shipments/{trackingNumber}/scans` | **200** the scans, oldest first | 404 unknown | Scan history |
@@ -57,7 +57,7 @@ Every POST and PATCH above also takes an optional `Idempotency-Key`, so that sen
 | 403 Forbidden | A valid token without the role the action needs (Admin to create, replace or delete; Courier to change a status or upload scans; one of the two to record an intake), or a scan upload under another courier's ID |
 | 404 Not Found | Unknown tracking number, malformed tracking number, unknown route, unknown API version |
 | 405 Method Not Allowed | A known route with a verb it does not support, for example `DELETE /api/v2/shipments` |
-| 409 Conflict | Duplicate tracking number; a status move that is not allowed; deleting a shipment that is not Created or that a counter has received; changing a finished shipment; a concurrent change won |
+| 409 Conflict | Duplicate tracking number; a status move that is not allowed; deleting a shipment that is not Created or that a counter has received; changing a finished shipment; a concurrent change won; a status change with an old `rowVersion` |
 | 415 Unsupported Media Type | A body that is not `application/json` |
 | 500 Internal Server Error | Any unexpected failure, through the global exception handler |
 
@@ -95,6 +95,7 @@ The request DTOs are `CreateShipmentRequest`, `UpdateShipmentRequest`, `UpdateSt
 | `recipientName`, `recipientAddress`, `city` | Required, not blank; at most 100, 200 and 80 characters |
 | `recipientPhone` | Required; **custom `[PhoneNumber]`**: 7 to 15 digits, with an optional leading `+`, spaces, hyphens and brackets. It is the domain's own rule, so the two cannot disagree. |
 | `status` | Required; a known status, by name (`"PickedUp"`) or number (`1`) |
+| `rowVersion` (v2 status change) | Optional; 12 characters, as a shipment response gave it |
 | `scans` | 1 to 100 scans. **Custom `IValidatableObject`**: a scan ID appears only once per upload. |
 | `scans[i].scanId` | Required; `scan::` followed by a GUID, the ID the courier's device gave the scan |
 | `scans[i].scanType` | Required; `Pickup`, `InTransit`, `Delivered` or `Failed` |
@@ -238,9 +239,43 @@ SELECT IdempotencyKey, DeviceId, HttpMethod, Path, StatusCode, JSON_VALUE(Respon
 FROM dbo.IdempotencyKeys ORDER BY IdempotencyKeyId;
 ```
 
+## Row versions
+
+A device that changes a status offline decides on the shipment as it last saw it. By the time the change is sent, someone else may have changed the shipment. The row version finds this out (Week 10, OF6, v2 only):
+
+1. Every v2 shipment response has a `rowVersion`, from the `rowversion` column of `TrackedShipments`. SQL Server gives the row a new value with every change.
+2. The device keeps it with the shipment and sends it back with the status change: `{ "status": "InTransit", "rowVersion": "AAAAAAAAB9E=" }`.
+3. If the stored shipment has another version, nothing is changed and the answer is a 409 with the stored shipment:
+
+```json
+{
+  "title": "The request conflicts with the current data.",
+  "status": 409,
+  "detail": "Someone else changed shipment APX-24200003 after you read it. It is now PickedUp.",
+  "instance": "PATCH /api/v2/shipments/APX-24200003/status",
+  "currentShipment": { "trackingNumber": "APX-24200003", "status": "PickedUp", "rowVersion": "AAAAAAAAB9I=", "recipient": { } }
+}
+```
+
+(`type`, `traceId` and some fields of the shipment are left out here.) The client can show both versions, and send its change again with the new `rowVersion`.
+
+| Status change | Answer |
+|---|---|
+| With the current version | 200 with the next version |
+| With an old version | 409 with `currentShipment`, also when the status would be allowed |
+| With the current version, but not the next status | 409 without `currentShipment`: the status rules refuse it |
+| Without a version | Only the status rules apply, as before |
+| `rowVersion` that is not 12 characters | 400, key `rowVersion` |
+
+- **No gap between the check and the save.** The `UPDATE` itself asks for the version that was checked (`WHERE RowVersion = ...`). A change that arrives in between also ends as this 409.
+- **In the body, not as `If-Match`.** HTTP defines 412 as the answer to a failed `If-Match`, and this API answers 409 for every conflict with the stored data.
+- **A new address is also a change.** The version belongs to the whole row, so a corrected recipient gives a conflict as well. A scan that does not move the status and an intake leave the row as it is.
+- **With an `Idempotency-Key`** a repeat gets the first response, so a device never conflicts with its own change. A 409 is not stored.
+- **PUT and DELETE take no version.** They are not queued offline.
+
 ## Design notes
 
-- **Thin controllers.** `ShipmentsController` and `ScansController`, once per version (`Controllers/V1`, `Controllers/V2`), bind the request, call `ShipmentTrackingService` once and return `Ok`, `CreatedAtAction` or `NoContent`. They catch nothing. Tests check that the service is their only dependency, and that v1 and v2 have the same routes, operation IDs and requests.
+- **Thin controllers.** `ShipmentsController` and `ScansController`, once per version (`Controllers/V1`, `Controllers/V2`), bind the request, call `ShipmentTrackingService` once and return `Ok`, `CreatedAtAction` or `NoContent`. They catch nothing. Tests check that the service is their only dependency, and that v1 and v2 have the same routes, operation IDs and requests (only v2's status change also takes a `rowVersion`).
 - **Separate tracking model.** `TrackedShipment` is separate from the counter's Week 3 `Shipment`, which is priced and billed at a branch, has no recipient or status, and caps weight at 30 kg. The migration `AddShipmentTracking` only adds tables ([ADR 0025](docs/adr/0025-tracked-shipments-beside-counter-shipments.md)).
 - **Audit and least privilege.** API changes are recorded in the Week 3 `DataChanges` history, with the request's trace ID as the correlation ID. [`database/security/apexpost-api-role.sql`](database/security/apexpost-api-role.sql) is the API's least-privilege role: the tracking tables, the intakes and idempotency keys (add and read only) and the audit table.
 - **Enums.** Requests accept enums as names or numbers in both versions. v1 responses write numbers (`"status": 1`) and v2 responses write names (`"status": "PickedUp"`). Changing a response's type breaks clients, which is why v2 is a new version ([VERSIONING.md](VERSIONING.md)).

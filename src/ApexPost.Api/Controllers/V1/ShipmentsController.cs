@@ -131,7 +131,7 @@ public sealed class ShipmentsController(ShipmentTrackingService tracking) : Cont
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, MediaTypeNames.Application.ProblemJson)]
     public async Task<ActionResult<ShipmentResponse>> UpdateShipmentStatus(string trackingNumber, UpdateStatusRequest request, CancellationToken cancellationToken) =>
-        Ok(ShipmentResponse.From(await tracking.ChangeStatusAsync(trackingNumber, request.Status!.Value, cancellationToken)));
+        Ok(ShipmentResponse.From(await tracking.ChangeStatusAsync(trackingNumber, request.Status!.Value, cancellationToken: cancellationToken)));
 
     /// <remarks>Only a shipment still in Created status can be deleted; after pickup it has a history to keep.</remarks>
     /// <param name="trackingNumber" example="APX-24000002">The shipment's tracking number: APX- and eight digits.</param>

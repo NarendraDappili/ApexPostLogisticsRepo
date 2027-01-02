@@ -22,6 +22,8 @@ internal static class ApiErrors
     {
         ApexPostApiException<ValidationProblemDetails> invalid => Invalid(invalid),
         ApexPostApiException<ProblemDetails> problem => new DataServiceException(KindOf(problem.StatusCode), problem.Result?.Detail, innerException: problem),
+        // The 409 of a status change has its own type, because it can carry the stored shipment.
+        ApexPostApiException<ShipmentConflictProblemDetails> conflict => new DataServiceException(KindOf(conflict.StatusCode), conflict.Result?.Detail, innerException: conflict),
         ApexPostApiException other => new DataServiceException(KindOf(other.StatusCode), innerException: other),
         // No connection, or no answer in time: HttpClient reports its time-out as a cancelled task. Android's own HTTP
         // stack reports a refused connection as a WebException.

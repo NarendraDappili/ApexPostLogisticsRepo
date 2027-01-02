@@ -31,8 +31,8 @@ public sealed class ContractTests
         var v1 = JsonNode.Parse(await File.ReadAllTextAsync(RepositoryFiles.PathOf("contracts", "v1.json")))!;
         var v2 = JsonNode.Parse(await File.ReadAllTextAsync(RepositoryFiles.PathOf("contracts", "v2.json")))!;
 
-        // The requests are the same in both versions.
-        foreach (var request in new[] { "CreateShipmentRequest", "UpdateShipmentRequest", "UpdateStatusRequest", "ScanUploadRequest", "ScanUploadItem", "TrackingStatus", "TrackingScanType", "ProblemDetails", "ValidationProblemDetails" })
+        // The requests are the same in both versions, except that v2's status change takes a rowVersion (change 11).
+        foreach (var request in new[] { "CreateShipmentRequest", "UpdateShipmentRequest", "ScanUploadRequest", "ScanUploadItem", "TrackingStatus", "TrackingScanType", "ProblemDetails", "ValidationProblemDetails" })
         {
             Assert.True(JsonNode.DeepEquals(v1["components"]!["schemas"]![request], v2["components"]!["schemas"]![request]), request);
         }

@@ -63,7 +63,7 @@ public sealed partial class ShipmentTrackingService
             throw new TrackingNumberInUseException(shipment.TrackingNumber.Value, exception);
         }
 
-        return TrackedShipmentView.From(shipment);
+        return TrackedShipmentView.From(shipment, _shipments.RowVersionOf(shipment));
     }
 
     public async Task<TrackedShipmentView> GetAsync(string trackingNumber, CancellationToken cancellationToken = default)
@@ -99,17 +99,36 @@ public sealed partial class ShipmentTrackingService
         return await ViewAsync(shipment, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<TrackedShipmentView> ChangeStatusAsync(string trackingNumber, TrackingStatus status, CancellationToken cancellationToken = default)
+    /// <param name="rowVersion">
+    /// The version of the shipment the caller read. If the stored one is newer, nothing is changed and
+    /// <see cref="ShipmentVersionConflictException"/> carries the stored shipment. Without a version only the status rules apply.
+    /// </param>
+    public async Task<TrackedShipmentView> ChangeStatusAsync(string trackingNumber, TrackingStatus status, string? rowVersion = null, CancellationToken cancellationToken = default)
     {
         if (!Enum.IsDefined(status)) throw new RequestValidationException(["status is not a known shipment status."]);
         var shipment = await LoadAsync(trackingNumber, cancellationToken).ConfigureAwait(false);
+        // Before the status rules: after someone else's change, "not the next status" would hide the real reason.
+        if (rowVersion is not null && rowVersion != _shipments.RowVersionOf(shipment))
+        {
+            throw new ShipmentVersionConflictException(await ViewAsync(shipment, cancellationToken).ConfigureAwait(false));
+        }
+
         if (!shipment.CanMoveTo(status))
         {
             throw new InvalidStatusTransitionException(shipment.Status, status, TrackingStatusRules.AllowedAfter(shipment.Status));
         }
 
         shipment.MoveTo(status);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConcurrencyConflictException exception) when (rowVersion is not null)
+        {
+            // The other change was saved between the check above and this commit; the answer is the same.
+            throw new ShipmentVersionConflictException(await GetAsync(trackingNumber, cancellationToken).ConfigureAwait(false), exception);
+        }
+
         return await ViewAsync(shipment, cancellationToken).ConfigureAwait(false);
     }
 
@@ -258,7 +277,7 @@ public sealed partial class ShipmentTrackingService
 
     // The answer to an update includes the latest scan, which the loaded aggregate does not hold.
     private async Task<TrackedShipmentView> ViewAsync(TrackedShipment shipment, CancellationToken cancellationToken) =>
-        await _queries.GetAsync(shipment.TrackingNumber, cancellationToken).ConfigureAwait(false) ?? TrackedShipmentView.From(shipment);
+        await _queries.GetAsync(shipment.TrackingNumber, cancellationToken).ConfigureAwait(false) ?? TrackedShipmentView.From(shipment, _shipments.RowVersionOf(shipment));
 
     private static TrackingNumber Number(string trackingNumber) => Input(() => new TrackingNumber(trackingNumber));
 

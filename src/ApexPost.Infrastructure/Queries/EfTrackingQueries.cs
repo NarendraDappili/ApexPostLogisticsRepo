@@ -2,6 +2,7 @@ using ApexPost.Application.Tracking;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.ValueObjects;
 using ApexPost.Infrastructure.Persistence;
+using ApexPost.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace ApexPost.Infrastructure.Queries;
@@ -63,7 +64,17 @@ public sealed class EfTrackingQueries(ApexPostDbContext db) : ITrackingQueries
     private async Task<List<TrackedShipmentView>> WithLatestScansAsync(IQueryable<TrackedShipment> shipments, CancellationToken cancellationToken)
     {
         var rows = await shipments
-            .Select(shipment => new { shipment.TrackingNumber, shipment.Status, shipment.WeightKg, shipment.Recipient.Name, shipment.Recipient.Phone, shipment.Recipient.Address, shipment.Recipient.City })
+            .Select(shipment => new
+            {
+                shipment.TrackingNumber,
+                shipment.Status,
+                shipment.WeightKg,
+                shipment.Recipient.Name,
+                shipment.Recipient.Phone,
+                shipment.Recipient.Address,
+                shipment.Recipient.City,
+                RowVersion = EF.Property<byte[]>(shipment, ShadowColumns.RowVersion),
+            })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         if (rows.Count == 0) return [];
 
@@ -78,6 +89,6 @@ public sealed class EfTrackingQueries(ApexPostDbContext db) : ITrackingQueries
 
         return [.. rows.Select(row => new TrackedShipmentView(
             row.TrackingNumber.Value, row.Status, row.WeightKg, row.Name, row.Phone, row.Address, row.City,
-            latest.GetValueOrDefault(row.TrackingNumber)))];
+            Convert.ToBase64String(row.RowVersion), latest.GetValueOrDefault(row.TrackingNumber)))];
     }
 }

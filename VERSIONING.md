@@ -50,11 +50,14 @@ A new response field counts as non-breaking because clients are expected to igno
 | 3 | `scanType` in the scan history is written as a name: `"Pickup"` instead of `0` | **Breaking** | Same reason as change 2 |
 | 4 | `shipmentStatus` in the scan upload result is written as a name | **Breaking** | Same reason as change 2 |
 | 5 | A shipment gains `latestScan { scanType, location, scannedAtUtc }`, which is `null` until the first scan | Non-breaking on its own | A new field that clients ignore if they do not know it. It came with v2 because it belongs to v2's new shipment shape; on its own it could have been added to v1. |
-| 6 | The requests do not change: create, replace, status change and scan upload take the same bodies and query parameters, with enums as names or numbers | Non-breaking (no change) | A v1 client's requests work unchanged against v2. Only its reading of responses has to change. |
-| 7 | Errors do not change: the same status codes and the same ProblemDetails bodies | Non-breaking (no change) | |
+| 6 | The requests do not change (until change 12): create, replace, status change and scan upload take the same bodies and query parameters, with enums as names or numbers | Non-breaking (no change) | A v1 client's requests work unchanged against v2. Only its reading of responses has to change. |
+| 7 | Errors do not change (until change 13): the same status codes and the same ProblemDetails bodies | Non-breaking (no change) | |
 | 8 | v2 adds a read-only partner route, `GET /api/v2/partner/shipments/{trackingNumber}`, which takes an `X-Api-Key` header (Part D) | Non-breaking | A new operation; nothing a v1 client calls changes. It is not added to v1, because v1 is deprecated and gets no new features. |
 | 9 | v2 adds the admin sign-in, `POST /api/v2/auth/token`: a user name and password in, a one-hour Admin token out, open to callers without a token (Week 6, B1) | Non-breaking | A new operation, with an empty security requirement in the document so a client sends no token to it. Not in v1, for the reason in row 8; the Week 6 plan's draft said `/api/v1/auth/token`, and was changed for that reason. |
 | 10 | v2 adds `POST /api/v2/intakes`: a parcel received at a counter (Week 10, Part B). `/api/intakes` without a version is the same endpoint | Non-breaking | A new operation. Not in v1, for the reason in row 8, so the unversioned address means v2 here. The unversioned `/api/shipments` still means v1 |
+| 11 | A shipment gains `rowVersion`, a string that changes with every change to the shipment (Week 10) | Non-breaking | A new response field |
+| 12 | The status change takes an optional `rowVersion` (Week 10). If someone else has changed the shipment since, the answer is 409 | Non-breaking | A new optional field. A client that does not send it sees no difference. Not in v1, because v1's responses have no version to send back |
+| 13 | That 409 carries the stored shipment as `currentShipment`. The document describes the 409 of the status change as `ShipmentConflictProblemDetails`: ProblemDetails plus this field (Week 10) | Non-breaking over HTTP | The status code and the other fields are the same. In the generated client the exception of this one call is now `ApexPostApiException<ShipmentConflictProblemDetails>`, so C# code that catches `ApexPostApiException<ProblemDetails>` there must catch the new type when it takes the new client. The Branch app does |
 
 ### Changes inside v1 since Part B
 
@@ -93,7 +96,8 @@ These apply to **v1 and v2 alike**, and to the unversioned Part B URLs. Security
 1. Change the base path from `/api/v1/` (or `/api/`) to `/api/v2/`. Requests stay the same.
 2. Read the recipient from `recipient.name`, `recipient.phone`, `recipient.address` and `recipient.city`.
 3. Read `status`, `scanType` and `shipmentStatus` as names: `Created`, `PickedUp`, `InTransit`, `OutForDelivery`, `Delivered`, `Failed`; and `Pickup`, `InTransit`, `Delivered`, `Failed`.
-4. Optionally, use `latestScan` instead of fetching the scan history to show where a parcel is.
+4. Optionally, send the `rowVersion` of the shipment back with a status change, to be told when someone else has changed it.
+5. Optionally, use `latestScan` instead of fetching the scan history to show where a parcel is.
 
 A .NET client can use [`ApexPost.Client`](src/ApexPost.Client) instead. It is generated from `contracts/v2.json`, and `AddApexPostClient(baseAddress)` registers it.
 

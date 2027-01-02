@@ -113,6 +113,44 @@ public sealed class ShipmentTrackingServiceInteractionTests
     }
 
     [Fact]
+    public async Task ChangeStatusAsync_AnotherChangeWinsTheRaceAtSave_WithAVersionThrowsTheVersionConflictWithTheStoredShipment()
+    {
+        // Arrange: the version is still current at the check, then the commit finds a newer row.
+        var lost = ArrangeLostRace(out var stored);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ShipmentVersionConflictException>(() => Service().ChangeStatusAsync("APX-24000005", TrackingStatus.PickedUp, "AAAAAAAAB9E="));
+
+        // Assert
+        Assert.Same(stored, exception.Current);
+        Assert.Same(lost, exception.InnerException);
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_AnotherChangeWinsTheRaceAtSave_WithoutAVersionThrowsTheConcurrencyConflictAsBefore()
+    {
+        // Arrange
+        var lost = ArrangeLostRace(out _);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ConcurrencyConflictException>(() => Service().ChangeStatusAsync("APX-24000005", TrackingStatus.PickedUp));
+
+        // Assert
+        Assert.Same(lost, exception);
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_ShipmentDeletedDuringTheRace_ThrowsNotFound()
+    {
+        // Arrange
+        ArrangeLostRace(out _);
+        _queries.Setup(queries => queries.GetAsync(It.IsAny<TrackingNumber>(), It.IsAny<CancellationToken>())).ReturnsAsync((TrackedShipmentView?)null);
+
+        // Act, Assert
+        await Assert.ThrowsAsync<TrackedShipmentNotFoundException>(() => Service().ChangeStatusAsync("APX-24000005", TrackingStatus.PickedUp, "AAAAAAAAB9E="));
+    }
+
+    [Fact]
     public async Task ChangeStatusAsync_UnknownTrackingNumber_ThrowsNotFoundAndNeverSaves()
     {
         // Arrange
@@ -140,6 +178,18 @@ public sealed class ShipmentTrackingServiceInteractionTests
         // Assert
         _shipments.Verify(repository => repository.Remove(It.IsAny<TrackedShipment>()), Times.Never);
         _unitOfWork.Verify(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private ConcurrencyConflictException ArrangeLostRace(out TrackedShipmentView stored)
+    {
+        var shipment = TrackedShipmentTests.Shipment("APX-24000005");
+        var lost = new ConcurrencyConflictException("Someone else changed this data.");
+        stored = TrackedShipmentView.From(shipment, "AAAAAAAAB9I=");
+        _shipments.Setup(repository => repository.FindAsync(It.IsAny<TrackingNumber>(), It.IsAny<CancellationToken>())).ReturnsAsync(shipment);
+        _shipments.Setup(repository => repository.RowVersionOf(shipment)).Returns("AAAAAAAAB9E=");
+        _unitOfWork.Setup(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(lost);
+        _queries.Setup(queries => queries.GetAsync(It.IsAny<TrackingNumber>(), It.IsAny<CancellationToken>())).ReturnsAsync(stored);
+        return lost;
     }
 
     private ShipmentTrackingService Service() =>
