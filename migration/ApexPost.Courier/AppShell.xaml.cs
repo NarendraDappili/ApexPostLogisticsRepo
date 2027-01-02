@@ -1,9 +1,6 @@
-﻿namespace ApexPost.Courier;
+namespace ApexPost.Courier;
 
 public partial class AppShell : Shell
 {
-	public AppShell()
-	{
-		InitializeComponent();
-	}
+    public AppShell() => InitializeComponent();
 }

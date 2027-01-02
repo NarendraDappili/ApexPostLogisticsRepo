@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Application xmlns="http://xamarin.com/schemas/2014/forms"
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ApexPost.Courier.App">
     <Application.Resources>
@@ -8,16 +8,26 @@
             <Color x:Key="ApexAmber">#F2A900</Color>
             <Color x:Key="PageBackground">#F4F6F9</Color>
 
-            <Style TargetType="NavigationPage">
-                <Setter Property="BarBackgroundColor" Value="{StaticResource ApexNavy}" />
-                <Setter Property="BarTextColor" Value="White" />
+            <Style TargetType="Shell" ApplyToDerivedTypes="True">
+                <Setter Property="Shell.BackgroundColor" Value="{StaticResource ApexNavy}" />
+                <Setter Property="Shell.ForegroundColor" Value="White" />
+                <Setter Property="Shell.TitleColor" Value="White" />
             </Style>
 
-            <Style x:Key="CardFrame" TargetType="Frame">
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="HasShadow" Value="True" />
+            <Style TargetType="Label">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="TextColor" Value="#1C2430" />
+            </Style>
+
+            <!-- The legacy CardFrame: a Border has no corner radius or shadow of its own. -->
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+                <Setter Property="StrokeThickness" Value="0" />
                 <Setter Property="Padding" Value="14" />
                 <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Shadow">
+                    <Shadow Brush="Black" Offset="0,2" Radius="6" Opacity="0.2" />
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

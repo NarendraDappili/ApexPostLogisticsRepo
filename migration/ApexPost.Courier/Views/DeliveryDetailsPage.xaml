@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:converters="clr-namespace:ApexPost.Courier.Converters"
+             xmlns:viewModels="clr-namespace:ApexPost.Courier.ViewModels"
              x:Class="ApexPost.Courier.Views.DeliveryDetailsPage"
+             x:DataType="viewModels:DeliveryDetailsViewModel"
              Title="{Binding Delivery.TrackingNumber}"
              BackgroundColor="{StaticResource PageBackground}">
 
@@ -11,38 +13,31 @@
     </ContentPage.Resources>
 
     <ScrollView>
-        <StackLayout Padding="16" Spacing="12">
+        <VerticalStackLayout Padding="16" Spacing="12">
 
-            <Frame Style="{StaticResource CardFrame}">
-                <StackLayout Spacing="6">
-                    <Label Text="{Binding Delivery.RecipientName}" FontSize="20" FontAttributes="Bold" />
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding Delivery.RecipientName}" FontSize="20" FontFamily="OpenSansSemibold" />
                     <Label Text="{Binding Delivery.Address}" />
                     <Label Text="{Binding Delivery.City}" />
-                    <Label Text="{Binding Delivery.WeightKg, StringFormat='{0:0.0} kg'}" TextColor="Gray" />
-                    <Label Text="{Binding Delivery.DueBy, StringFormat='Due by {0:HH:mm}'}" TextColor="Gray" />
-                </StackLayout>
-            </Frame>
+                    <Label Text="{Binding Delivery.WeightKg, StringFormat='{0:0.0} kg'}" TextColor="#5F6B7A" />
+                    <Label Text="{Binding Delivery.DueBy, StringFormat='Due by {0:HH:mm}'}" TextColor="#5F6B7A" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Frame Style="{StaticResource CardFrame}"
-                   BackgroundColor="{Binding Delivery.Status, Converter={StaticResource StatusToColor}}">
-                <Label Text="{Binding Delivery.Status, StringFormat='Status: {0}'}"
-                       TextColor="White"
-                       FontAttributes="Bold"
-                       HorizontalOptions="CenterAndExpand" />
-            </Frame>
+            <Border Style="{StaticResource CardBorder}" BackgroundColor="{Binding Delivery.Status, Converter={StaticResource StatusToColor}}">
+                <Label Text="{Binding Delivery.Status, StringFormat='Status: {0}'}" TextColor="White" FontFamily="OpenSansSemibold" HorizontalOptions="Center" />
+            </Border>
 
-            <Button Text="Mark as delivered"
-                    Command="{Binding MarkDeliveredCommand}"
-                    IsEnabled="{Binding CanMarkDelivered}"
-                    BackgroundColor="{StaticResource ApexNavy}"
-                    TextColor="White"
-                    HorizontalOptions="FillAndExpand" />
+            <Button Text="Mark as delivered" Command="{Binding MarkDeliveredCommand}" BackgroundColor="{StaticResource ApexNavy}" TextColor="White">
+                <Button.Triggers>
+                    <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.5" />
+                    </Trigger>
+                </Button.Triggers>
+            </Button>
 
-            <Button Text="Share summary"
-                    Command="{Binding ShareCommand}"
-                    BackgroundColor="{StaticResource ApexAmber}"
-                    TextColor="{StaticResource ApexNavy}"
-                    HorizontalOptions="FillAndExpand" />
-        </StackLayout>
+            <Button Text="Share summary" Command="{Binding ShareCommand}" BackgroundColor="{StaticResource ApexAmber}" TextColor="{StaticResource ApexNavy}" />
+        </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

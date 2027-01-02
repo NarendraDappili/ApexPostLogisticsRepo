@@ -1,15 +1,12 @@
-using ApexPost.Courier.Models;
 using ApexPost.Courier.ViewModels;
-using Xamarin.Forms;
 
-namespace ApexPost.Courier.Views
+namespace ApexPost.Courier.Views;
+
+public partial class DeliveryDetailsPage : ContentPage
 {
-    public partial class DeliveryDetailsPage : ContentPage
+    public DeliveryDetailsPage(DeliveryDetailsViewModel viewModel)
     {
-        public DeliveryDetailsPage(Delivery delivery)
-        {
-            InitializeComponent();
-            BindingContext = new DeliveryDetailsViewModel(delivery);
-        }
+        InitializeComponent();
+        BindingContext = viewModel;
     }
 }

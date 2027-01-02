@@ -1,30 +1,15 @@
-using ApexPost.Courier.Views;
-using Xamarin.Forms;
-using Xamarin.Forms.Xaml;
+namespace ApexPost.Courier;
 
-[assembly: XamlCompilation(XamlCompilationOptions.Compile)]
-
-namespace ApexPost.Courier
+public partial class App : Application
 {
-    public partial class App : Application
+    public App()
     {
-        public App()
-        {
-            InitializeComponent();
+        InitializeComponent();
 
-            MainPage = new NavigationPage(new DeliveriesPage());
-        }
-
-        protected override void OnStart()
-        {
-        }
-
-        protected override void OnSleep()
-        {
-        }
-
-        protected override void OnResume()
-        {
-        }
+        // The legacy app had light colours only. Without this, a device in dark mode would put light text on white cards.
+        UserAppTheme = AppTheme.Light;
     }
+
+    protected override Window CreateWindow(IActivationState? activationState) =>
+        new(new AppShell()) { Title = "ApexPost Courier" };
 }
