@@ -630,6 +630,7 @@ curl -H "X-Api-Key: <local-integration-key>" "http://localhost:5145/integration/
 - [MAUI-DESIGN.md](MAUI-DESIGN.md): the Branch App of Weeks 7 to 9 for Android and Windows: project structure, handlers, XAML, layouts, MVVM, navigation, the API endpoints per screen, each error, and what the API does not support. The screenshots are indexed in [docs/week7-8/README.md](docs/week7-8/README.md).
 - [DECISIONS.md](DECISIONS.md): the Week 9 decisions D1 to D8, each with its options, measurements, choice and trade-off.
 - [WEEK9-DESIGN.md](WEEK9-DESIGN.md): the Week 9 Branch Operations Toolkit: the route table, passing objects between ViewModels, the move to the Community Toolkit, converters and behaviors, each use case with its permissions and what it does on Windows, the themes, and what the API does not support. The screenshots are indexed in [docs/week9/README.md](docs/week9/README.md).
+- [WEEK10-DESIGN.md](WEEK10-DESIGN.md): Week 10: the secure storage of the Branch App, what happens when it fails, the Android backup rules, and the OWASP M1, M9 and M10 table
 - [VERSIONING.md](VERSIONING.md): the tracking API's versions: every change from v1 to v2, breaking or not and why, v1's deprecation and sunset plan, how to change the contract. The contracts are in [contracts/](contracts).
 - [PERFORMANCE.md](PERFORMANCE.md): execution plans, before/after measurements, index trade-offs, generated SQL.
 - [sql/README.md](sql/README.md): reporting queries, the atomic T-SQL sale, the blocking demo, deadlock avoidance.

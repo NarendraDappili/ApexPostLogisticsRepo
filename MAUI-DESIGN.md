@@ -422,7 +422,7 @@ flowchart TD
 | Import shipments | `POST /api/v2/shipments` | one call per valid row; a 400 or 409 is shown at its row |
 | Find a branch | none | the branches come with the app |
 | Day report | none | the intakes are on the device |
-| Settings | none | shows the user, the API address, the theme, the location accuracy and the bag limit |
+| Settings | none | shows the user, the API address, the end of the device ID, the theme, the location accuracy and the bag limit |
 
 ## 9. Errors: what the user sees
 
@@ -437,6 +437,7 @@ flowchart TD
 | 404 | "Shipment not found." | `07-shipments-404-not-found` |
 | 409 | the API's own sentence: the tracking number already exists, a Delivered or Failed shipment can no longer be edited, or only a `Created` shipment can be deleted | `12-create-409-duplicate`, `24-edit-409-delivered`, `25-delete-409-in-transit` |
 | 429 | "Too many attempts. Wait a minute, then try again." | `22-sign-in-429-too-many-attempts` |
+| None: the device cannot store the session | "This device cannot store your sign-in safely. Restart it and try again." | — |
 | 500 and others | "The server had a problem. Please try again." | — |
 | No connection, or no answer in 30 seconds | "Can't reach the server. Check the connection and try again.", with a "Try again" button | `20-server-unreachable` |
 
@@ -448,9 +449,9 @@ flowchart TD
 | Android emulator | `http://10.0.2.2:5245/` | `10.0.2.2` is the PC as the emulator sees it; its own `localhost` is the emulated phone. The emulator does not trust the PC's development certificate |
 | Android phone on a USB cable | `http://localhost:5245/` | `adb reverse tcp:5245 tcp:5245` makes this port of the phone lead to the PC. The phone does not trust the development certificate either |
 
-**Plain HTTP is a development exception, and a narrow one.** `network_security_config.xml` allows it for `10.0.2.2` and `localhost` only, and only Debug builds use that file. [`SessionTokenHandler`](src/ApexPost.Branch/Services/SessionTokenHandler.cs) refuses to send the password or the token over plain HTTP to any other machine. A real deployment needs an HTTPS address in `ApiAddress`.
+**Plain HTTP is a development exception, and a narrow one.** `network_security_config.xml` allows it for `10.0.2.2` and `localhost` only, and only Debug builds use that file. [`AuthTokenHandler`](src/ApexPost.Branch/Services/AuthTokenHandler.cs) refuses to send the password or the token over plain HTTP to any other machine. A real deployment needs an HTTPS address in `ApiAddress`.
 
-**The token stays in memory.** It is never written to the device, so closing the app signs the user out. The API's tokens last one hour; the next call after that gets a 401 and leads to the sign-in page.
+**The token is in the device's secure storage** since Week 10, so closing the app no longer signs the user out. The API's tokens last one hour; the next call after that gets a 401 and leads to the sign-in page. [WEEK10-DESIGN.md](WEEK10-DESIGN.md#1-secure-storage) describes the storage and what happens when it fails.
 
 ## 11. What the app cannot do, because the API does not support it
 
