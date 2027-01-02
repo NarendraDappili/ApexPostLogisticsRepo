@@ -18,4 +18,10 @@ public interface ITrackedShipmentRepository
 
     /// <summary>Stages a scan that <see cref="TrackedShipment.RecordScan"/> accepted.</summary>
     void AddScan(TrackingScan scan);
+
+    /// <summary>Stages an intake for a shipment that exists.</summary>
+    void AddIntake(Intake intake);
+
+    /// <summary>Whether a counter has received this shipment.</summary>
+    Task<bool> HasIntakesAsync(TrackingNumber trackingNumber, CancellationToken cancellationToken = default);
 }

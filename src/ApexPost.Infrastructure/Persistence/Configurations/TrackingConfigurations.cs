@@ -78,3 +78,38 @@ internal sealed class TrackingScanConfiguration : IEntityTypeConfiguration<Track
         builder.HasAuditColumns();
     }
 }
+
+/// <summary>Parcels received at a counter (Week 10).</summary>
+internal sealed class IntakeConfiguration : IEntityTypeConfiguration<Intake>
+{
+    public void Configure(EntityTypeBuilder<Intake> builder)
+    {
+        builder.ToTable("Intakes", table =>
+        {
+            table.HasCheckConstraint("CK_Intakes_Condition", InEnum<ParcelCondition>("Condition"));
+            // Mirrors the domain: a whole position or none. NULL in a comparison would pass the check, so it is asked for.
+            table.HasCheckConstraint("CK_Intakes_Position",
+                "([Latitude] IS NULL AND [Longitude] IS NULL AND [AccuracyMeters] IS NULL) OR "
+                + "([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180 AND ([AccuracyMeters] IS NULL OR [AccuracyMeters] >= 0))");
+        });
+        builder.HasSurrogateKey("IntakeId", large: true);
+        builder.Property(intake => intake.Id).HasColumnName("PublicId").ValueGeneratedNever();
+        builder.HasAlternateKey(intake => intake.Id).HasName("AK_Intakes_PublicId");
+        builder.Property(intake => intake.TrackingNumber).HasConversion<TrackingNumberConverter>().HasMaxLength(TrackingNumber.Length).IsUnicode(false);
+        // Restrict: a received shipment cannot be deleted (ShipmentTrackingService.DeleteAsync says so first).
+        builder.HasOne<TrackedShipment>().WithMany()
+            .HasForeignKey(intake => intake.TrackingNumber)
+            .HasPrincipalKey(shipment => shipment.TrackingNumber)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(intake => intake.Condition).HasConversion<string>().HasMaxLength(8).IsUnicode(false);
+        builder.Property(intake => intake.Notes).HasMaxLength(Intake.NotesMaxLength);
+        builder.Property(intake => intake.Latitude);
+        builder.Property(intake => intake.Longitude);
+        builder.Property(intake => intake.AccuracyMeters);
+        builder.Property(intake => intake.CapturedAtUtc);
+        builder.Property(intake => intake.ReceivedAtUtc);
+        // A shipment's intakes in time order. It starts with the FK column, so it also replaces EF's own FK index.
+        builder.HasIndex(intake => new { intake.TrackingNumber, intake.CapturedAtUtc }).HasDatabaseName("IX_Intakes_TrackingNumber_CapturedAtUtc");
+        builder.HasAuditColumns();
+    }
+}

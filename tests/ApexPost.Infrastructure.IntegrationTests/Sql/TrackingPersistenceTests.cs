@@ -290,6 +290,27 @@ public sealed class TrackingPersistenceTests(SqlServerTestDatabase database)
         Assert.Contains(constraint, exception.Message);
     }
 
+    // The CHECKs hold even for a statement that goes around the domain; NULL halves are the easy ones to miss.
+    [Theory]
+    [InlineData("Lost", null, null, null, "CK_Intakes_Condition")]
+    [InlineData("Good", 91d, 0d, null, "CK_Intakes_Position")]
+    [InlineData("Good", 0d, 181d, null, "CK_Intakes_Position")]
+    [InlineData("Good", 10d, null, null, "CK_Intakes_Position")]
+    [InlineData("Good", null, 10d, null, "CK_Intakes_Position")]
+    [InlineData("Good", null, null, 5d, "CK_Intakes_Position")]
+    [InlineData("Good", 0d, 0d, -1d, "CK_Intakes_Position")]
+    public async Task The_database_refuses_intakes_the_domain_refuses(string condition, double? latitude, double? longitude, double? accuracy, string constraint)
+    {
+        var number = NextNumber();
+        await SaveAsync(db => new EfTrackedShipmentRepository(db).Add(Shipment(number)));
+        await using var db = database.CreateContext();
+
+        var exception = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlAsync(
+            $"INSERT INTO dbo.Intakes (PublicId, TrackingNumber, Condition, Latitude, Longitude, AccuracyMeters, CapturedAtUtc, ReceivedAtUtc) VALUES (NEWID(), {number}, {condition}, {latitude}, {longitude}, {accuracy}, SYSUTCDATETIME(), SYSUTCDATETIME())"));
+
+        Assert.Contains(constraint, exception.Message);
+    }
+
     [Fact]
     public async Task The_api_role_can_do_the_tracking_work_and_nothing_else()
     {
@@ -316,6 +337,8 @@ public sealed class TrackingPersistenceTests(SqlServerTestDatabase database)
 
                 var shipment = (await repository.FindAsync(new(kept)))!;
                 db.Add(shipment.RecordScan(ScanId(), TrackingScanType.Pickup, "Depot 4", "CR-001", ScanTime, null, ScanTime));
+                repository.AddIntake(new Intake(Guid.CreateVersion7(), new(kept), ParcelCondition.Good, null, null, null, null, ScanTime, ScanTime));
+                Assert.False(await repository.HasIntakesAsync(new(deleted)));
                 repository.Remove((await repository.FindAsync(new(deleted)))!);
                 await new EfUnitOfWork(db).SaveChangesAsync();
 

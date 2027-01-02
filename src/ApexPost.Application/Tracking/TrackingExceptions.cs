@@ -35,6 +35,10 @@ public sealed class ShipmentNotDeletableException(TrackingStatus status)
     public TrackingStatus Status { get; } = status;
 }
 
+/// <summary>A counter has the parcel, so the shipment and its intakes are kept.</summary>
+public sealed class ShipmentReceivedException(string trackingNumber)
+    : ConflictException($"Shipment {trackingNumber} has been received at a counter, so it can no longer be deleted.");
+
 public sealed class ShipmentFinishedException(TrackingStatus status)
     : ConflictException($"The shipment is {status}; its details can no longer change.")
 {
